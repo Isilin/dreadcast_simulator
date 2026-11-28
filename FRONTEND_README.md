@@ -35,16 +35,16 @@ API_PROXY_TARGET=http://localhost:3001 yarn dev # front branche dessus
 la production. La reference de l'API est servie sur `/api/docs`.
 
 Quand le panneau Catalogue affiche `Catalogue indisponible`, le client a recu
-une erreur de service: verifier la variable de base de donnees du projet Vercel et les
-journaux de la fonction `api/server.ts`. L'interface reste utilisable pour les builds
+une erreur de service: verifier `/api/health` (503 quand la base ne repond
+pas), puis les journaux du conteneur dans Coolify (prod) ou de la fonction
+`api/server.ts` (preview Vercel). L'interface reste utilisable pour les builds
 deja enregistres localement.
 
 ### Variables d'environnement
 
 Le serveur (`yarn dev:api`, fonction Vercel, conteneur) lit la base Postgres
-dans `DATABASE_URL`, a defaut dans `SIMULATOR_POSTGRES_URL` (ancienne
-integration Supabase de Vercel). `sslmode=require` y est lu comme dans libpq
-(chiffre, certificat non verifie).
+dans `DATABASE_URL`, et nulle part ailleurs. `sslmode=require` y est lu comme
+dans libpq (chiffre, certificat non verifie).
 
 - **Prod** (conteneur sur forge) : `DATABASE_URL` dans Coolify vise
   `forge-pg`, migre au demarrage (`DB_MIGRATE=1`, par defaut dans l'image).
@@ -55,8 +55,9 @@ integration Supabase de Vercel). `sslmode=require` y est lu comme dans libpq
   rejouables) et cree le compte de preview `PREVIEW_ACCOUNT_EMAIL` /
   `PREVIEW_ACCOUNT_PASSWORD` (variables Vercel, environnement Preview). Hors
   preview, l'etape ne fait rien.
-- **Local** : `.env.local` vise la branche principale de Neon. Pour la
-  preparer de la meme facon :
+- **Local** : `.env.local` (`vercel env pull .env.local`, environnement
+  Development) vise la branche principale de Neon. Pour la preparer de la
+  meme facon :
   `VERCEL_ENV=preview yarn tsx --env-file=.env.local server/db/preview-setup.ts`.
 
 La connexion passe par le serveur : mot de passe verifie (bcrypt) dans
@@ -71,8 +72,8 @@ node dist-server/admin.js subscription:pending
 node dist-server/admin.js subscription:validate <id>
 ```
 
-Le schema et les regles d'acces de la base sont decrits dans
-[supabase/README.md](supabase/README.md).
+Le schema, les migrations, les seeds et les regles d'acces de la base sont
+decrits dans [server/db/README.md](server/db/README.md).
 
 ### Scripts
 
@@ -175,10 +176,11 @@ l'atelier est demonte (navigation vers la Communaute par exemple).
 Le slot actif est memorise pour l'onglet (`sessionStorage`) et `/?slot=N`
 ouvre un slot precis, par exemple apres une copie depuis la Communaute.
 
-L'authentification expose une facade compatible dans `auth.service.ts`.
-`auth.session.ts` porte bootstrap, listener et lecture de session;
-`auth.credentials.ts` porte connexion et deconnexion; `auth.client.ts` garde la
-creation et la validation du client Supabase.
+L'authentification expose une facade dans `auth.service.ts`. `auth.api.ts`
+appelle `/api/auth/login`, `/me` et `/logout` (la session voyage dans le cookie
+HttpOnly, invisible au JS); `auth.session.ts` lit la session au demarrage et
+oublie l'utilisateur sur un 401; `auth.credentials.ts` porte connexion et
+deconnexion.
 
 ## Communaute
 
@@ -196,7 +198,7 @@ points d'entree (`PublishBuildButton`, `SimilarBuildsButton`) en lazy depuis
 - Les fiches et comparaisons rendent un build a partir de props: les stores
   de l'atelier ne sont jamais ecrases par un build consulte.
 - Les regles d'acces (abonne, auteur, pseudo) sont appliquees en base par RLS
-  et RPC (voir `supabase/README.md`); l'UI ne fait que les refleter.
+  et RPC (voir `server/db/README.md`); l'UI ne fait que les refleter.
 
 L'abonnement actif se lit uniquement via `useActiveSubscription()`
 (`feature/subscription`), meme regle que l'API et la base.
