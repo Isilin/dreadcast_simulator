@@ -7,7 +7,6 @@ dist-server
 .env*
 .vercel
 backups
-supabase
 
 # Tooling and local state.
 .git

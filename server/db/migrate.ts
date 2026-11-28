@@ -44,8 +44,9 @@ const readJournal = async (
 };
 
 /**
- * Refuses a database that already has tables but no migration history: the
- * Supabase database (until the switch) must never receive the baseline.
+ * Refuses a database that already has tables but no migration history: a
+ * database filled by other means (the old Supabase one) must never receive
+ * the baseline.
  */
 const assertManaged = async (connection: MigrationConnection) => {
   const { rows } = await connection.query(`

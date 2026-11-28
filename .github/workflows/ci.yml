@@ -88,13 +88,14 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/health)" = 503
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/assets/missing.js)" = 404
 
-      # Real Postgres 17, provisioned like forge-pg (the application role is
-      # not a superuser): the container migrates it at startup by default
-      # (DB_MIGRATE=1 in the image, as on forge), then serves.
-      - name: Smoke test with Postgres 17
+      # Real Postgres 18, provisioned like forge-pg (server/db/README.md: the
+      # application role is not a superuser, ICU collation): the container
+      # migrates it at startup by default (DB_MIGRATE=1 in the image, as on
+      # forge), then serves.
+      - name: Smoke test with Postgres 18
         run: |
           docker network create ci
-          docker run -d --name pg --network ci -e POSTGRES_PASSWORD=ci postgres:17-alpine
+          docker run -d --name pg --network ci -e POSTGRES_PASSWORD=ci postgres:18-alpine
           # Over TCP: the image first runs a temporary server for its init
           # (Unix socket only), then restarts it; only the final server
           # listens on TCP.
@@ -109,7 +110,8 @@ jobs:
             -c "CREATE ROLE anon NOLOGIN NOINHERIT" \
             -c "CREATE ROLE authenticated NOLOGIN NOINHERIT" \
             -c "GRANT anon, authenticated TO dc_app" \
-            -c "CREATE DATABASE dc_simulateur OWNER dc_app"
+            -c "CREATE DATABASE dc_simulateur OWNER dc_app LOCALE_PROVIDER icu ICU_LOCALE 'en-US' LOCALE 'en_US.utf8' TEMPLATE template0" \
+            -c "REVOKE CONNECT ON DATABASE dc_simulateur FROM PUBLIC"
           docker run -d --name app-pg --network ci -p 3001:3000 \
             -e DATABASE_URL=postgres://dc_app:ci@pg:5432/dc_simulateur \
             dreadcast-simulator:ci

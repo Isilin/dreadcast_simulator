@@ -295,16 +295,18 @@ server/
   through `jsonRows(...)` (`to_jsonb` of each row)
 - Validate loosely typed rows (function results, JSON and text columns) with
   `decodeRows(schema)` instead of casting them
-- Schema changes: edit `db/schema.ts`, then `drizzle-kit generate` (SQL by
-  hand for policies and functions) in `db/migrations/`. Applied at startup by
-  the container (`DB_MIGRATE=1`, the image default), and by the Vercel build on each preview
-  database branch (`yarn db:preview-setup`). The migrator refuses a database
-  without migration history (the old Supabase one)
+- Schema changes: edit `db/schema.ts`, then `yarn db:generate --name <change>`
+  (SQL by hand for policies and functions) in `db/migrations/`; never edit an
+  applied migration. Applied at startup by the container (`DB_MIGRATE=1`, the
+  image default), and by the Vercel build on each preview database branch
+  (`yarn db:preview-setup`). The migrator refuses a database without
+  migration history (the old Supabase one). Details in `server/db/README.md`
 - Catalogue seeds live in `db/seeds/` and must stay replayable
   (`ON CONFLICT`): preview builds replay them on every deployment
 - Repository tests run on PGlite (Postgres in WASM, no Docker):
   `makeTestDb()` of `db/testing/test-db.ts` migrates and seeds a fresh
-  database; CI also boots the image against a real Postgres 17
+  database; CI also boots the image against a real Postgres 18 provisioned
+  like forge-pg
 - Tests: `server/testing/test-api.ts` (`makeTestApi`) runs the whole API over
   fake repositories with the real auth middlewares; `yarn api:diff <ref> <candidate>`
   compares two deployments

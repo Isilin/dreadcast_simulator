@@ -18,7 +18,7 @@ export type Db = PgDatabase<NodePgQueryResultHKT, DbSchema>;
 /** Transaction of withAnon / withUser: queries run under its role. */
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
-/** Claims of the caller, as Supabase put them in its access tokens. */
+/** Claims of the caller, in the shape of Supabase access tokens (read by the policies). */
 export interface UserClaims {
   readonly userId: string;
   /** Read by the policies (`app_metadata.role = 'admin'`). */

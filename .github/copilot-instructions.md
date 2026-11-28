@@ -104,7 +104,7 @@ Located in `src/ui/` - reusable components following same folder structure (Comp
 
 ```bash
 # From the repository root
-yarn dev          # Vite dev server on :5173 (/api proxied to the Vercel deployment)
+yarn dev          # Vite dev server on :5173 (/api proxied to production, API_PROXY_TARGET to change it)
 yarn dev:api      # Local API on :3001 (API_PROXY_TARGET=http://localhost:3001 yarn dev)
 yarn build        # TypeScript check + Vite build
 yarn test         # Vitest unit tests
@@ -124,7 +124,7 @@ yarn format:check # Prettier check (no writes), as run in CI
 ## Important Notes
 
 - **French Language:** All UI text and data labels are in French
-- **Game Data:** Based on Dreadcast RPG mechanics (stats, implants, items from game), stored in Supabase
+- **Game Data:** Based on Dreadcast RPG mechanics (stats, implants, items from game), stored in Postgres (forge-pg in production, Neon for Vercel previews; see `server/db/README.md`)
 - **Tests:** Vitest unit tests co-located as `*.test.ts`
 - **Deployment:** production on forge (Coolify) at https://dc-simulator.isilinbn.fr/, deployed by the release workflow; Vercel only serves dev previews (`dreadcast-simulator-kappa.vercel.app` redirects to production)
 

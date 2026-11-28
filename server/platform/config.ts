@@ -15,9 +15,8 @@ export interface DatabaseConfig {
 }
 
 /**
- * A postgres:// URL, checked at startup: any other URL (the Supabase API URL
- * for instance) would leave connections hanging. Errors never show the
- * password.
+ * A postgres:// URL, checked at startup: any other URL (an HTTP API URL for
+ * instance) would leave connections hanging. Errors never show the password.
  */
 const parsePostgresUrl = (name: string, value: string): URL => {
   let url: URL;
@@ -36,8 +35,8 @@ const parsePostgresUrl = (name: string, value: string): URL => {
 
 /**
  * `sslmode=require` as libpq means it (encrypted, certificate not checked):
- * node-postgres checks the certificate otherwise, and the Supabase pooler's
- * is signed by Supabase's own CA.
+ * node-postgres would check the certificate otherwise, and fail on servers
+ * signed by a private CA.
  */
 const withLibpqSslModes = (url: URL): string => {
   if (
@@ -50,15 +49,14 @@ const withLibpqSslModes = (url: URL): string => {
 };
 
 /**
- * Postgres connection: DATABASE_URL, else the pooled URL of the Vercel
- * Supabase integration (SIMULATOR_POSTGRES_URL).
+ * Postgres connection: DATABASE_URL (forge-pg in production, set in Coolify;
+ * Neon on Vercel, set by its integration).
  */
 export const readDatabaseConfig = (env: Env = process.env): DatabaseConfig => {
   const poolMax = Number(env.DATABASE_POOL_MAX ?? 10);
   if (!Number.isInteger(poolMax) || poolMax < 1) {
     throw new Error('DATABASE_POOL_MAX must be a positive integer');
   }
-  const name = env.DATABASE_URL ? 'DATABASE_URL' : 'SIMULATOR_POSTGRES_URL';
-  const url = parsePostgresUrl(name, required(env, name));
+  const url = parsePostgresUrl('DATABASE_URL', required(env, 'DATABASE_URL'));
   return { url: withLibpqSslModes(url), poolMax };
 };

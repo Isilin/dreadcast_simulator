@@ -28,5 +28,5 @@ dist-ssr
 .vercel
 .env*.local
 
-# Dumps de base de donnees (supabase db dump)
+# Dumps de base de donnees (pg_dump)
 backups/

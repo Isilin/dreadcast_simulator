@@ -36,10 +36,6 @@ updates:
       # typescript-eslint supports TypeScript < 6.1, and TS 7 has no JS API.
       - dependency-name: 'typescript'
         versions: ['>=7']
-      # Dropped by the move to Hono + Drizzle on plain Postgres.
-      - dependency-name: 'effect'
-      - dependency-name: '@effect/*'
-      - dependency-name: '@supabase/supabase-js'
 
   - package-ecosystem: 'github-actions'
     directory: '/'

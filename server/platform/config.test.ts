@@ -3,28 +3,28 @@ import { describe, expect, it } from 'vitest';
 import { readDatabaseConfig } from './config.js';
 
 describe('readDatabaseConfig', () => {
-  it('reads DATABASE_URL first, then the Vercel integration URL', () => {
+  it('reads DATABASE_URL only, never the old Supabase integration URL', () => {
     expect(
       readDatabaseConfig({
         DATABASE_URL: 'postgres://app@db:5432/app',
         SIMULATOR_POSTGRES_URL: 'postgres://other@pooler:6543/postgres',
       }).url,
     ).toBe('postgres://app@db:5432/app');
-    expect(
+    expect(() =>
       readDatabaseConfig({
         SIMULATOR_POSTGRES_URL: 'postgres://other@pooler:6543/postgres',
-      }).url,
-    ).toBe('postgres://other@pooler:6543/postgres');
+      }),
+    ).toThrow('Missing environment variable DATABASE_URL');
   });
 
   it('gives sslmode=require its libpq meaning', () => {
     expect(
       readDatabaseConfig({
         DATABASE_URL:
-          'postgres://u:p@pooler:6543/postgres?sslmode=require&supa=x',
+          'postgres://u:p@pooler:6543/postgres?sslmode=require&channel_binding=require',
       }).url,
     ).toBe(
-      'postgres://u:p@pooler:6543/postgres?sslmode=require&supa=x&uselibpqcompat=true',
+      'postgres://u:p@pooler:6543/postgres?sslmode=require&channel_binding=require&uselibpqcompat=true',
     );
     expect(
       readDatabaseConfig({
@@ -35,9 +35,9 @@ describe('readDatabaseConfig', () => {
 
   it('refuses a URL that is not postgres://, without showing it', () => {
     expect(() =>
-      readDatabaseConfig({ DATABASE_URL: 'https://ref.supabase.co' }),
+      readDatabaseConfig({ DATABASE_URL: 'https://db.example.com' }),
     ).toThrow(
-      'DATABASE_URL must be a postgres:// URL, got https://ref.supabase.co',
+      'DATABASE_URL must be a postgres:// URL, got https://db.example.com',
     );
     expect(() =>
       readDatabaseConfig({ DATABASE_URL: 'secret-password-not-a-url' }),
@@ -48,7 +48,9 @@ describe('readDatabaseConfig', () => {
   });
 
   it('fails without database URL or with a bad pool size', () => {
-    expect(() => readDatabaseConfig({})).toThrow('SIMULATOR_POSTGRES_URL');
+    expect(() => readDatabaseConfig({})).toThrow(
+      'Missing environment variable DATABASE_URL',
+    );
     expect(() =>
       readDatabaseConfig({
         DATABASE_URL: 'postgres://h/db',

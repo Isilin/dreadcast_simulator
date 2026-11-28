@@ -1,6 +1,6 @@
 /**
  * Same rules as server/feature/profile/profile.rules.ts and the user_profile constraints
- * (supabase/schemas/025_table_user_profile.sql).
+ * (server/db/migrations/0000_baseline.sql).
  */
 const PSEUDO_MIN_LENGTH = 3;
 export const PSEUDO_MAX_LENGTH = 24;

@@ -13,7 +13,7 @@ import { readDatabaseConfig } from './platform/config.js';
  * Node server of the container (forge): the API under /api plus the built
  * front (dist/) with an SPA fallback. Locally, `yarn dev:api` runs it on
  * port 3001 for the Vite proxy (API_PROXY_TARGET=http://localhost:3001).
- * Warning: .env.local targets the production database.
+ * .env.local (`vercel env pull`) targets the Neon development database.
  */
 const PORT = Number(process.env.PORT ?? 3000);
 const STATIC_ROOT = process.env.STATIC_ROOT ?? './dist';

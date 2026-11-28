@@ -5,8 +5,8 @@ import { randomBytes } from 'node:crypto';
 import type { Db } from '../db/client.js';
 import { sessionInPrivate, subscription, usersInAuth } from '../db/schema.js';
 
-// Admin tasks of the Supabase dashboard era, for our own Postgres. They run
-// as the server's role, outside row level security.
+// Admin tasks once done in the Supabase dashboard. They run as the server's
+// role, outside row level security.
 
 export const USAGE = `Usage: node dist-server/admin.js <command>
 
