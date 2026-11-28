@@ -18,8 +18,9 @@ import { readDatabaseConfig } from './platform/config.js';
 const PORT = Number(process.env.PORT ?? 3000);
 const STATIC_ROOT = process.env.STATIC_ROOT ?? './dist';
 
-// DB_MIGRATE=1 applies the pending migrations before serving: only on our own
-// Postgres (forge-pg). The Supabase database is refused by the migrator.
+// DB_MIGRATE=1 applies the pending migrations before serving: set by default
+// in the Docker image, which runs on forge against forge-pg. `yarn dev:api`
+// and the Vercel functions never migrate (previews do it while building).
 if (process.env.DB_MIGRATE === '1') {
   const applied = await migrateDatabase(
     readDatabaseConfig().url,

@@ -297,7 +297,7 @@ server/
   `decodeRows(schema)` instead of casting them
 - Schema changes: edit `db/schema.ts`, then `drizzle-kit generate` (SQL by
   hand for policies and functions) in `db/migrations/`. Applied at startup by
-  the container with `DB_MIGRATE=1`, and by the Vercel build on each preview
+  the container (`DB_MIGRATE=1`, the image default), and by the Vercel build on each preview
   database branch (`yarn db:preview-setup`). The migrator refuses a database
   without migration history (the old Supabase one)
 - Catalogue seeds live in `db/seeds/` and must stay replayable

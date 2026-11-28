@@ -47,7 +47,7 @@ integration Supabase de Vercel). `sslmode=require` y est lu comme dans libpq
 (chiffre, certificat non verifie).
 
 - **Prod** (conteneur sur forge) : `DATABASE_URL` dans Coolify vise
-  `forge-pg`, migre au demarrage (`DB_MIGRATE=1`).
+  `forge-pg`, migre au demarrage (`DB_MIGRATE=1`, par defaut dans l'image).
 - **Previews Vercel** : l'integration Neon donne a chaque branche Git sa
   propre branche de base (`preview/<branche>`) et injecte `DATABASE_URL` /
   `DATABASE_URL_UNPOOLED`. Le build (`yarn db:preview-setup`, avant

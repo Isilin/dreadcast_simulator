@@ -76,6 +76,7 @@ jobs:
         run: |
           docker run -d --name app -p 3000:3000 \
             -e DATABASE_URL=postgres://ci:ci@127.0.0.1:9/ci \
+            -e DB_MIGRATE=0 \
             dreadcast-simulator:ci
           for _ in $(seq 1 30); do
             curl -sf -o /dev/null http://127.0.0.1:3000/api/docs && break
@@ -88,7 +89,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/assets/missing.js)" = 404
 
       # Real Postgres 17, provisioned like forge-pg (the application role is
-      # not a superuser): the container migrates it at startup, then serves.
+      # not a superuser): the container migrates it at startup by default
+      # (DB_MIGRATE=1 in the image, as on forge), then serves.
       - name: Smoke test with Postgres 17
         run: |
           docker network create ci
@@ -110,7 +112,6 @@ jobs:
             -c "CREATE DATABASE dc_simulateur OWNER dc_app"
           docker run -d --name app-pg --network ci -p 3001:3000 \
             -e DATABASE_URL=postgres://dc_app:ci@pg:5432/dc_simulateur \
-            -e DB_MIGRATE=1 \
             dreadcast-simulator:ci
           for _ in $(seq 1 30); do
             curl -sf -o /dev/null http://127.0.0.1:3001/api/health && break
