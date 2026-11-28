@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/Isilin/dreadcast_simulator/compare/v1.3.1...v1.3.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* **catalog:** return nested stats and lists in a fixed order ([#84](https://github.com/Isilin/dreadcast_simulator/issues/84)) ([d8ab209](https://github.com/Isilin/dreadcast_simulator/commit/d8ab20913af055b3911f45d2b032c085973ab254))
+
 ## [1.3.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.3.0...v1.3.1) (2026-11-28)
 
 
