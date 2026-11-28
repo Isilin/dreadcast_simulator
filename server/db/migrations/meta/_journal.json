@@ -15,6 +15,13 @@
       "when": 1795810306114,
       "tag": "0001_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795895054695,
+      "tag": "0002_role_set_option",
+      "breakpoints": true
     }
   ]
 }

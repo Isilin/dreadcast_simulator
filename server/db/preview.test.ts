@@ -54,7 +54,11 @@ describe('setupPreviewDatabase', () => {
   it('migrates, seeds the catalogue and creates the preview account', async () => {
     const report = await setup('first-password');
 
-    expect(report.applied).toEqual(['0000_baseline', '0001_sessions']);
+    expect(report.applied).toEqual([
+      '0000_baseline',
+      '0001_sessions',
+      '0002_role_set_option',
+    ]);
     expect(report.seeds.length).toBeGreaterThan(0);
     expect(report.account).toBe('preview@example.com');
     expect(await counts()).toMatchObject({ items: 408, kits: 220 });
