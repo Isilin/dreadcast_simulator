@@ -3,7 +3,8 @@
 Le frontend est une application React 19 + TypeScript construite avec Vite,
 TanStack Router, TanStack Query et Zustand. Les donnees passent par une API
 Hono (`server/`: fonction Vercel `api/server.ts` en dev, conteneur Node sur
-forge en prod) adossee a Postgres (base Supabase jusqu'a la bascule des donnees). Le code suit une organisation feature-sliced: chaque fonctionnalite
+forge en prod) adossee a Postgres (`forge-pg` en prod, Neon pour les
+previews). Le code suit une organisation feature-sliced: chaque fonctionnalite
 garde ses regles, ses donnees et son UI dans une frontiere explicite.
 
 Les conventions de code sont dans [CODING_STANDARDS.md](CODING_STANDARDS.md).
@@ -30,8 +31,8 @@ yarn dev:api                                    # API sur :3001 (.env.local)
 API_PROXY_TARGET=http://localhost:3001 yarn dev # front branche dessus
 ```
 
-Attention: `.env.local` pointe sur la base de production, les ecritures faites
-en local sont reelles. La reference de l'API est servie sur `/api/docs`.
+`.env.local` (`vercel env pull`) vise la base Neon de developpement, jamais
+la production. La reference de l'API est servie sur `/api/docs`.
 
 Quand le panneau Catalogue affiche `Catalogue indisponible`, le client a recu
 une erreur de service: verifier la variable de base de donnees du projet Vercel et les
@@ -41,10 +42,22 @@ deja enregistres localement.
 ### Variables d'environnement
 
 Le serveur (`yarn dev:api`, fonction Vercel, conteneur) lit la base Postgres
-dans `DATABASE_URL`, a defaut dans `SIMULATOR_POSTGRES_URL` (pooler injecte
-par l'integration Supabase de Vercel, recupere par `vercel env pull`). Jusqu'a
-la bascule vers forge, c'est la base de production. `sslmode=require` y est lu
-comme dans libpq (chiffre, certificat non verifie).
+dans `DATABASE_URL`, a defaut dans `SIMULATOR_POSTGRES_URL` (ancienne
+integration Supabase de Vercel). `sslmode=require` y est lu comme dans libpq
+(chiffre, certificat non verifie).
+
+- **Prod** (conteneur sur forge) : `DATABASE_URL` dans Coolify vise
+  `forge-pg`, migre au demarrage (`DB_MIGRATE=1`, par defaut dans l'image).
+- **Previews Vercel** : l'integration Neon donne a chaque branche Git sa
+  propre branche de base (`preview/<branche>`) et injecte `DATABASE_URL` /
+  `DATABASE_URL_UNPOOLED`. Le build (`yarn db:preview-setup`, avant
+  `yarn build`) la migre, rejoue les seeds du catalogue (`server/db/seeds`,
+  rejouables) et cree le compte de preview `PREVIEW_ACCOUNT_EMAIL` /
+  `PREVIEW_ACCOUNT_PASSWORD` (variables Vercel, environnement Preview). Hors
+  preview, l'etape ne fait rien.
+- **Local** : `.env.local` vise la branche principale de Neon. Pour la
+  preparer de la meme facon :
+  `VERCEL_ENV=preview yarn tsx --env-file=.env.local server/db/preview-setup.ts`.
 
 La connexion passe par le serveur : mot de passe verifie (bcrypt) dans
 `auth.users`, session dans un cookie HttpOnly `dc_session` (30 jours,

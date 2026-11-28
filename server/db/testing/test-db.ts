@@ -10,9 +10,7 @@ import { migrate } from '../migrate.js';
 export const MIGRATIONS_DIR = fileURLToPath(
   new URL('../migrations', import.meta.url),
 );
-const SEEDS_DIR = fileURLToPath(
-  new URL('../../../supabase/seeds', import.meta.url),
-);
+const SEEDS_DIR = fileURLToPath(new URL('../seeds', import.meta.url));
 
 export interface TestDb {
   /** Application database: queries go through withAnon / withUser. */

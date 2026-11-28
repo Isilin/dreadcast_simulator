@@ -32,14 +32,16 @@ RUN [ -n "$VITE_SUBSCRIPTION_CREDITS_ADDRESS" ] || unset VITE_SUBSCRIPTION_CREDI
 FROM node:26-alpine
 WORKDIR /app
 
+# The image only runs on forge, against its own database: it applies the
+# pending migrations at startup (server/node.ts), DB_MIGRATE=0 to skip.
 ENV NODE_ENV=production \
     PORT=3000 \
     STATIC_ROOT=/app/dist \
-    MIGRATIONS_DIR=/app/migrations
+    MIGRATIONS_DIR=/app/migrations \
+    DB_MIGRATE=1
 
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/dist-server ./dist-server
-# Applied at startup when DB_MIGRATE=1 (server/node.ts).
 COPY --from=build --chown=node:node /app/server/db/migrations ./migrations
 
 USER node

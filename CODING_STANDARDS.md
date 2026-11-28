@@ -297,8 +297,11 @@ server/
   `decodeRows(schema)` instead of casting them
 - Schema changes: edit `db/schema.ts`, then `drizzle-kit generate` (SQL by
   hand for policies and functions) in `db/migrations/`. Applied at startup by
-  the container with `DB_MIGRATE=1` (never against the Supabase database:
-  the migrator refuses a database without migration history)
+  the container (`DB_MIGRATE=1`, the image default), and by the Vercel build on each preview
+  database branch (`yarn db:preview-setup`). The migrator refuses a database
+  without migration history (the old Supabase one)
+- Catalogue seeds live in `db/seeds/` and must stay replayable
+  (`ON CONFLICT`): preview builds replay them on every deployment
 - Repository tests run on PGlite (Postgres in WASM, no Docker):
   `makeTestDb()` of `db/testing/test-db.ts` migrates and seeds a fresh
   database; CI also boots the image against a real Postgres 17
