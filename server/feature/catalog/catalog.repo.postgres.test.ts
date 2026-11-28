@@ -1,7 +1,22 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { makeCatalogRepo } from './catalog.repo.postgres.js';
+import { stat_property } from '../../db/schema.js';
 import { makeTestDb, type TestDb } from '../../db/testing/test-db.js';
+
+/** Stats come back in the stat_property enum order, whatever the plan. */
+const expectEnumOrder = (
+  lists: ReadonlyArray<ReadonlyArray<{ property: string }>>,
+) => {
+  const rank = (property: string) =>
+    stat_property.enumValues.indexOf(property as never);
+  const multi = lists.filter((list) => list.length > 1);
+  expect(multi.length).toBeGreaterThan(0);
+  for (const list of multi) {
+    const ranks = list.map(({ property }) => rank(property));
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+  }
+};
 
 let testDb: TestDb;
 
@@ -40,12 +55,16 @@ describe('catalog repository (Postgres, seeded)', () => {
       items.find((item) => item.id === prerequisite?.item_id)
         ?.item_prerequisite_implant,
     ).toEqual([{ implant: { name: prerequisite?.name } }]);
+    expectEnumOrder(items.map((item) => item.item_prerequisite));
+    expectEnumOrder(items.map((item) => item.item_effect));
   });
 
   it('reads kits, implants (numeric values as numbers) and races', async () => {
     const catalog = makeCatalogRepo(testDb.db);
 
-    expect(await catalog.kits()).toHaveLength(220);
+    const kits = await catalog.kits();
+    expect(kits).toHaveLength(220);
+    expectEnumOrder(kits.map((kit) => kit.kit_effect));
 
     const implants = await catalog.implants();
     expect(implants).toHaveLength(30);
@@ -54,6 +73,10 @@ describe('catalog repository (Postgres, seeded)', () => {
     );
     const withValues = implants.find((implant) => implant.implant_value.length);
     expect(typeof withValues?.implant_value[0]?.value).toBe('number');
+    for (const { implant_value } of implants) {
+      const levels = implant_value.map(({ level }) => level);
+      expect(levels).toEqual([...levels].sort((a, b) => a - b));
+    }
 
     const races = await catalog.races();
     expect(races).toHaveLength(11);
