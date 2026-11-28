@@ -24,7 +24,8 @@
     "build:server": "node scripts/build-server.mjs",
     "db:generate": "drizzle-kit generate --config server/db/drizzle.config.ts",
     "start": "node dist-server/index.js",
-    "api:diff": "tsx scripts/api-diff.ts"
+    "api:diff": "tsx scripts/api-diff.ts",
+    "db:preview-setup": "tsx server/db/preview-setup.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
