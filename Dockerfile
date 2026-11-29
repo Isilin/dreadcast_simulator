@@ -11,7 +11,9 @@ WORKDIR /app
 
 # Node 25+ no longer ships Corepack: install it to get the pnpm version of
 # package.json (packageManager).
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+# No git here: pnpm install must not set up the pre-commit hook (prepare).
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+    VP_GIT_HOOKS=0
 RUN npm install --global corepack@0.36.0 && corepack enable
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
