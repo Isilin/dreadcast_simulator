@@ -1,9 +1,9 @@
+import type { Implant } from '../model/implant.types';
 import {
   IMPLANT_REPOSITORY_ERROR_CODE,
   ImplantRepositoryError,
 } from './implant.errors';
 import { toDomain } from './implant.mapper';
-import type { Implant } from '../model/implant.types';
 
 import { callApi } from '@/utils/api-client';
 

@@ -30,7 +30,7 @@ export class ErrorBoundary extends Component<
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     // Log error for debugging in development
     if (import.meta.env.DEV) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.error('ErrorBoundary caught an error:', error, errorInfo);
     }
   }

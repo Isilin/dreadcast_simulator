@@ -1,5 +1,5 @@
-import styles from './FavoriteButton.module.css';
 import { useToggleFavorite } from '../../services';
+import styles from './FavoriteButton.module.css';
 
 interface FavoriteButtonProps {
   publicationId: string;

@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { useId, useMemo, useState } from 'react';
 
-import styles from './AdvancedFilters.module.css';
 import type { CommunityFilters } from '../../model';
+import styles from './AdvancedFilters.module.css';
 
 import { StatValues, type Stat } from '@/domain';
 import { useDrugs } from '@/feature/drug';

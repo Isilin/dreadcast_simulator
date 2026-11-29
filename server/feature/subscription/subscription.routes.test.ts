@@ -1,12 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
-import type { Subscription, SubscriptionPlan } from './subscription.schema.js';
 import { DbError, NO_ROWS } from '../../platform/db-error.js';
 import {
   makeTestApi,
   TEST_USER_ID,
   VALID_TOKEN,
 } from '../../testing/test-api.js';
+import type { Subscription, SubscriptionPlan } from './subscription.schema.js';
 
 const plan: SubscriptionPlan = {
   code: 'year',

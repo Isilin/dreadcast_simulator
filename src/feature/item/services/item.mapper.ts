@@ -1,8 +1,7 @@
-import type { Item as ItemDto } from '@server/feature/catalog/catalog.schema';
-
 import type { Item } from '../model/item.types';
 
 import { toPrerequisites } from '@/feature/prerequisite';
+import type { Item as ItemDto } from '@server/feature/catalog/catalog.schema';
 
 export const toDomain = (dto: ItemDto): Item => {
   const prerequisites = toPrerequisites({

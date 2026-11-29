@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 
-import styles from './WorkbenchWorkspace.module.css';
 import type { WorkbenchDragData } from '../../model/drag-drop.types';
 import {
   getWorkspaceTitle,
@@ -8,6 +7,7 @@ import {
   type CatalogueFilter,
 } from '../../model/workbench.types';
 import { WorkbenchBoard } from '../WorkbenchBoard';
+import styles from './WorkbenchWorkspace.module.css';
 
 import type { ItemSpot } from '@/domain';
 import type { Drug } from '@/feature/drug';
@@ -26,9 +26,11 @@ import { ArrowLeftIcon } from '@/ui/Icon';
 // The Communauté code stays out of the workbench chunk until the button
 // renders.
 const PublishBuildButton = lazy(() =>
-  import('@/feature/community/entry-points').then(({ PublishBuildButton: Button }) => ({
-    default: Button,
-  })),
+  import('@/feature/community/entry-points').then(
+    ({ PublishBuildButton: Button }) => ({
+      default: Button,
+    }),
+  ),
 );
 
 interface WorkbenchWorkspaceProps {

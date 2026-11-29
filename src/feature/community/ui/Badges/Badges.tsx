@@ -1,5 +1,5 @@
-import styles from './Badges.module.css';
 import { SPECIALIZATION_LABELS, type Specialization } from '../../model';
+import styles from './Badges.module.css';
 
 interface SpecializationBadgeProps {
   specialization: Specialization;

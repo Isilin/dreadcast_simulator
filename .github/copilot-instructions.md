@@ -104,14 +104,13 @@ Located in `src/ui/` - reusable components following same folder structure (Comp
 
 ```bash
 # From the repository root
-yarn dev          # Vite dev server on :5173 (/api proxied to production, API_PROXY_TARGET to change it)
-yarn dev:api      # Local API on :3001 (API_PROXY_TARGET=http://localhost:3001 yarn dev)
-yarn build        # TypeScript check + Vite build
-yarn test         # Vitest unit tests
-yarn lint         # ESLint check
-yarn lint:fix     # Auto-fix linting issues
-yarn format       # Prettier format all files
-yarn format:check # Prettier check (no writes), as run in CI
+pnpm dev          # Vite dev server on :5173 (/api proxied to production, API_PROXY_TARGET to change it)
+pnpm dev:api      # Local API on :3001 (API_PROXY_TARGET=http://localhost:3001 pnpm dev)
+pnpm check        # Format (Oxfmt) + lint (Oxlint) + types, as run in CI; check:fix fixes
+pnpm build        # Vite build
+pnpm test         # Vitest unit tests
+pnpm lint         # Oxlint only; lint:fix fixes
+pnpm format       # Oxfmt only; format:check does not write
 ```
 
 ## Persistence

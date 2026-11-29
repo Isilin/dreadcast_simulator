@@ -2,7 +2,6 @@ import { Dialog } from '@base-ui/react/dialog';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useMemo, useState } from 'react';
 
-import styles from './CompareDialog.module.css';
 import {
   buildStatComparison,
   computeSnapshotStats,
@@ -10,6 +9,7 @@ import {
   formatStatValue,
   type BuildCatalogs,
 } from '../../model';
+import styles from './CompareDialog.module.css';
 
 import type { Stat } from '@/domain';
 import {

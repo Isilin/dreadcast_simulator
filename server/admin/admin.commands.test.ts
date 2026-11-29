@@ -1,7 +1,6 @@
 import bcrypt from 'bcryptjs';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
-import { runAdminCommand, USAGE } from './admin.commands.js';
 import {
   createPlan,
   createUser,
@@ -10,6 +9,7 @@ import {
 } from '../db/testing/test-db.js';
 import { makeAuthRepo } from '../feature/auth/auth.repo.postgres.js';
 import { makeAuthService } from '../feature/auth/auth.service.live.js';
+import { runAdminCommand, USAGE } from './admin.commands.js';
 
 let testDb: TestDb;
 

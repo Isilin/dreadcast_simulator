@@ -1,5 +1,3 @@
-import { areBuildsEqual } from './persistence.selectors';
-import { isEmptyBuild } from './persistence.snapshot';
 import {
   fetchRemoteBuilds,
   saveRemoteBuild,
@@ -14,6 +12,8 @@ import {
   readBuilds,
   writeBuilds,
 } from '../services/persistence.service';
+import { areBuildsEqual } from './persistence.selectors';
+import { isEmptyBuild } from './persistence.snapshot';
 
 interface LoadBuildsParams {
   mode: BuildStorageMode;

@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router';
 
-import styles from './CommunityBuildCard.module.css';
 import {
   describeWeapons,
   formatCommunityDate,
@@ -12,6 +11,7 @@ import {
 import { SpecializationBadge, VersionBadge } from '../Badges';
 import { FavoriteButton } from '../FavoriteButton';
 import { StarRatingDisplay } from '../StarRating';
+import styles from './CommunityBuildCard.module.css';
 
 import { StatValues } from '@/domain';
 import Routes from '@/utils/routes';

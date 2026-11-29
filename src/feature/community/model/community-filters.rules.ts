@@ -1,5 +1,3 @@
-import type { SearchQueryInput } from '@server/feature/community/community.schema';
-
 import {
   CommunitySortValues,
   SpecializationValues,
@@ -15,6 +13,7 @@ import {
 import { StatValues, type Stat } from '@/domain';
 import { weaponFilterToItemTypes } from '@/feature/item';
 import { RaceTypeValues, type Gender, type RaceType } from '@/feature/profile';
+import type { SearchQueryInput } from '@server/feature/community/community.schema';
 
 const COMMUNITY_PAGE_SIZE = 24;
 const MAX_LIST_ENTRIES = 30;

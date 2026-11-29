@@ -1,8 +1,7 @@
-import type { Kit as KitDto } from '@server/feature/catalog/catalog.schema';
-
 import type { Kit } from '../model';
 
 import { toPrerequisites } from '@/feature/prerequisite';
+import type { Kit as KitDto } from '@server/feature/catalog/catalog.schema';
 
 export const toDomain = (dto: KitDto): Kit => {
   const prerequisites = toPrerequisites({

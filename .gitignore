@@ -30,3 +30,4 @@ dist-ssr
 
 # Dumps de base de donnees (pg_dump)
 backups/
+.vitest/

@@ -1,6 +1,6 @@
+import type { Kit } from '../model';
 import { KIT_REPOSITORY_ERROR_CODE, KitRepositoryError } from './kit.errors';
 import { toDomain } from './kit.mapper';
-import type { Kit } from '../model';
 
 import { callApi } from '@/utils/api-client';
 

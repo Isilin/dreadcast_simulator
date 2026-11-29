@@ -1,5 +1,5 @@
 import { createRoute, z } from '@hono/zod-openapi';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { isHttpError, unprocessable } from './http-errors.js';
 import { invalidRequestAs } from './request-validation.js';

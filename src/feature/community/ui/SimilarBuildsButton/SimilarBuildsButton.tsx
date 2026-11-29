@@ -1,10 +1,10 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { useState } from 'react';
 
-import styles from './SimilarBuildsButton.module.css';
 import { roundStats } from '../../model';
 import { useCommunityMeta, useSimilarBuilds } from '../../services';
 import { CommunityBuildCard } from '../CommunityBuildCard';
+import styles from './SimilarBuildsButton.module.css';
 
 import type { Stat } from '@/domain';
 import { useActiveSubscription } from '@/feature/subscription';

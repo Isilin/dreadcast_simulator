@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { DbError } from '../../platform/db-error.js';
 import { makeTestApi, VALID_TOKEN } from '../../testing/test-api.js';

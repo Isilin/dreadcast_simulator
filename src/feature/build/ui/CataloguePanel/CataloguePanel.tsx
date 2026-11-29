@@ -1,9 +1,5 @@
 import { useMemo, useState } from 'react';
 
-import { CatalogueFilters } from './CatalogueFilters';
-import { CatalogueGrid } from './CatalogueGrid';
-import styles from './CataloguePanel.module.css';
-import { useCatalogueResults } from './useCatalogueResults';
 import {
   EMPTY_EQUIPMENT_FILTERS,
   EMPTY_KIT_FILTERS,
@@ -13,6 +9,10 @@ import {
   type CatalogueFilter,
   type CatalogueTab,
 } from '../../model/workbench.types';
+import { CatalogueFilters } from './CatalogueFilters';
+import { CatalogueGrid } from './CatalogueGrid';
+import styles from './CataloguePanel.module.css';
+import { useCatalogueResults } from './useCatalogueResults';
 
 import type { ItemSpot } from '@/domain';
 import type { Drug } from '@/feature/drug';

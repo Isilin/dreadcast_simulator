@@ -1,7 +1,4 @@
-import type {
-  WorkbenchDragData,
-  WorkbenchDropTarget,
-} from './drag-drop.types';
+import type { WorkbenchDragData, WorkbenchDropTarget } from './drag-drop.types';
 import { workbenchSlotLabels } from './workbench.types';
 
 import { type ItemSpot, ItemSpotValue } from '@/domain';
@@ -22,8 +19,7 @@ const hasTextFields = (
   isRecord(value) && fields.every((field) => typeof value[field] === 'string');
 
 const isItemType = (value: unknown): value is Item['type'] =>
-  typeof value === 'string' &&
-  ItemTypeValues.includes(value as Item['type']);
+  typeof value === 'string' && ItemTypeValues.includes(value as Item['type']);
 
 const isItemData = (value: unknown): value is Item =>
   hasTextFields(value, ['id', 'name', 'image']) &&

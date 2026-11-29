@@ -1,12 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
-import { makeProfileRepo } from './profile.repo.postgres.js';
 import {
   createUser,
   makeTestDb,
   userClaims,
   type TestDb,
 } from '../../db/testing/test-db.js';
+import { makeProfileRepo } from './profile.repo.postgres.js';
 
 let testDb: TestDb;
 let alice: string;

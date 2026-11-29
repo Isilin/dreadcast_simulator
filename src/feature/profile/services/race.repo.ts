@@ -1,6 +1,6 @@
+import type { Race } from '../model';
 import { RACE_REPOSITORY_ERROR_CODE, RaceRepositoryError } from './race.errors';
 import { toDomain } from './race.mapper';
-import type { Race } from '../model';
 
 import { callApi } from '@/utils/api-client';
 

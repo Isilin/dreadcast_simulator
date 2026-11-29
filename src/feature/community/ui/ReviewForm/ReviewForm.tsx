@@ -1,9 +1,9 @@
 import { useId, useState, type FormEvent } from 'react';
 
-import styles from './ReviewForm.module.css';
 import { REVIEW_BODY_MAX_LENGTH, type CommunityReview } from '../../model';
 import { useDeleteReview, useSaveReview } from '../../services';
 import { StarRatingInput } from '../StarRating';
+import styles from './ReviewForm.module.css';
 
 interface ReviewFormProps {
   publicationId: string;

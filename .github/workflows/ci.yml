@@ -26,29 +26,26 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      # Same major as package.json engines (Vercel) and the Docker image.
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      # Vite+ (vp) with Node 26, same major as package.json engines (Vercel)
+      # and the Docker image, and the pnpm of package.json (packageManager).
+      # Installs the dependencies (frozen lockfile on CI).
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
         with:
           node-version: '26'
+          cache: true
 
-      - name: Enable Corepack (yarn 4.x)
-        run: corepack enable
-
-      - name: Install dependencies
-        run: yarn install --immutable
-
-      - name: Build (TypeScript + Vite)
-        run: yarn run build
-
-      - name: Lint
-        run: yarn run lint
-
-      - name: Format check
-        run: yarn run format:check
+      - name: Check (format, lint, types)
+        run: vp check
 
       - name: Tests
-        run: yarn run test
+        run: vp test run
+
+      - name: Build the front
+        run: vp build
+
+      - name: Bundle the server
+        run: vp pack
 
   # The production image builds and serves the app (front, API docs, health).
   image:

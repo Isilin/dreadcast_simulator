@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
-import type { BuildRow } from './build.rules.js';
 import { DbError } from '../../platform/db-error.js';
 import { makeTestApi, VALID_TOKEN } from '../../testing/test-api.js';
+import type { BuildRow } from './build.rules.js';
 
 let rows: BuildRow[] = [];
 let refuseDeletion = false;
@@ -12,7 +12,11 @@ beforeEach(() => {
   rows = [
     { id: 'a', snapshot: { name: 'first' }, saved_at: '2026-01-01T00:00:00Z' },
     // Legacy rows stored the snapshot as a JSON string.
-    { id: 'b', snapshot: '{"name":"second"}', saved_at: '2026-01-02T00:00:00Z' },
+    {
+      id: 'b',
+      snapshot: '{"name":"second"}',
+      saved_at: '2026-01-02T00:00:00Z',
+    },
   ];
   refuseDeletion = false;
   subscriber = false;
@@ -101,8 +105,16 @@ describe('GET /api/builds', () => {
     );
     expect(response.headers.get('pragma')).toBe('no-cache');
     expect(await response.json()).toEqual([
-      { slot: 1, snapshot: { name: 'first' }, saved_at: '2026-01-01T00:00:00Z' },
-      { slot: 2, snapshot: { name: 'second' }, saved_at: '2026-01-02T00:00:00Z' },
+      {
+        slot: 1,
+        snapshot: { name: 'first' },
+        saved_at: '2026-01-01T00:00:00Z',
+      },
+      {
+        slot: 2,
+        snapshot: { name: 'second' },
+        saved_at: '2026-01-02T00:00:00Z',
+      },
     ]);
   });
 });
@@ -160,7 +172,8 @@ describe('PUT /api/builds', () => {
 
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({
-      error: 'Limite de builds atteinte : abonnez-vous pour en créer davantage.',
+      error:
+        'Limite de builds atteinte : abonnez-vous pour en créer davantage.',
     });
     expect(rows).toHaveLength(5);
   });

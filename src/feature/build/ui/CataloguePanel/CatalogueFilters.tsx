@@ -1,6 +1,3 @@
-import styles from './CataloguePanel.module.css';
-import { EquipmentFiltersPanel } from './EquipmentFiltersPanel';
-import { KitFiltersPanel } from './KitFiltersPanel';
 import type {
   EquipmentFilters,
   KitFilters,
@@ -12,6 +9,9 @@ import {
   workbenchSlotLabels,
 } from '../../model/workbench.types';
 import { ModeTab } from '../ModeTab';
+import styles from './CataloguePanel.module.css';
+import { EquipmentFiltersPanel } from './EquipmentFiltersPanel';
+import { KitFiltersPanel } from './KitFiltersPanel';
 
 import { ItemSpotValue, type ItemSpot, type Stat } from '@/domain';
 import { isArmSpot, type ItemsState } from '@/feature/item';

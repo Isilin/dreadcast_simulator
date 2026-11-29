@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
+import type { BuildSnapshot } from '../services/persistence.service';
 import { resolveGuestBuildMerge } from './persistence.loader';
 import {
   createBuildSnapshot,
   readBuildStoreState,
 } from './persistence.snapshot';
-import type { BuildSnapshot } from '../services/persistence.service';
 
 const emptyBuild = createBuildSnapshot('1', readBuildStoreState());
 const build = (drug: string): BuildSnapshot => ({ ...emptyBuild, drug });

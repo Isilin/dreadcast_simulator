@@ -2,7 +2,6 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Link } from '@tanstack/react-router';
 import { useId, useMemo, useState, type FormEvent } from 'react';
 
-import styles from './PublishBuildDialog.module.css';
 import {
   buildPublishPayload,
   buildRefreshPayload,
@@ -18,6 +17,7 @@ import {
   type Specialization,
 } from '../../model';
 import { usePublishBuild, useUpdatePublication } from '../../services';
+import styles from './PublishBuildDialog.module.css';
 
 import { PseudoForm, useAccountProfile } from '@/feature/account';
 import { useItemsState } from '@/feature/item';

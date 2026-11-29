@@ -1,9 +1,9 @@
+import type { Title } from '../model/title.types';
 import {
   TITLE_REPOSITORY_ERROR_CODE,
   TitleRepositoryError,
 } from './title.errors';
 import { toDomain } from './title.mapper';
-import type { Title } from '../model/title.types';
 
 import { callApi } from '@/utils/api-client';
 

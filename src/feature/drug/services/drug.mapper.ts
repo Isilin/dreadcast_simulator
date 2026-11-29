@@ -1,6 +1,6 @@
-import type { Drug as DrugDto } from '@server/feature/catalog/catalog.schema';
-
 import type { Drug } from '../model/drug.types';
+
+import type { Drug as DrugDto } from '@server/feature/catalog/catalog.schema';
 
 export const toDomain = (dto: DrugDto): Drug => ({
   id: dto.id,

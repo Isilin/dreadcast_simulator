@@ -6,11 +6,6 @@ import {
   useRef,
 } from 'react';
 
-import { areBuildsEqual, isSameBuild } from './persistence.selectors';
-import {
-  createBuildSnapshot,
-  readBuildStoreState,
-} from './persistence.snapshot';
 import {
   getRemoteSaveState,
   saveRemoteBuild,
@@ -23,6 +18,11 @@ import {
   readBuilds,
   writeBuilds,
 } from '../services/persistence.service';
+import { areBuildsEqual, isSameBuild } from './persistence.selectors';
+import {
+  createBuildSnapshot,
+  readBuildStoreState,
+} from './persistence.snapshot';
 
 import { useDrugStore } from '@/feature/drug/model/drug.store';
 import { useImplantStore } from '@/feature/implant/model/implant.store';

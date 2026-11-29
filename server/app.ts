@@ -48,7 +48,7 @@ export const createApp = (deps: Deps) => {
       const invalid = unreadableBodyError(c);
       return c.json(invalid.body, invalid.status);
     }
-    // eslint-disable-next-line no-console -- server log of unexpected errors
+    // oxlint-disable-next-line no-console -- server log of unexpected errors
     console.error(error);
     return c.json({ error: 'Erreur interne.' }, 500);
   });

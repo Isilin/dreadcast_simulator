@@ -1,5 +1,5 @@
-import styles from './RemoveButton.module.css';
 import { TrashIcon } from '../Icon';
+import styles from './RemoveButton.module.css';
 
 interface RemoveButtonProps {
   /** Accessible name and tooltip, e.g. "Supprimer Lunette". */

@@ -1,13 +1,13 @@
 import bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'node:crypto';
 
-import type { Account, AuthRepo } from './auth.repo.js';
-import { SESSION_TTL_SECONDS, type AuthService } from './auth.service.js';
 import { tooManyRequests, unauthorized } from '../../platform/http-errors.js';
 import {
   makeFailureLimiter,
   type FailureLimiter,
 } from '../../platform/rate-limit.js';
+import type { Account, AuthRepo } from './auth.repo.js';
+import { SESSION_TTL_SECONDS, type AuthService } from './auth.service.js';
 
 const INVALID_CREDENTIALS = 'Identifiants invalides.';
 const TOO_MANY_ATTEMPTS =

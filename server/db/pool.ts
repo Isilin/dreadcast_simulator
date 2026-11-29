@@ -47,7 +47,7 @@ export const makeNodeDb = (url: string, max = 10): NodeDb => {
   });
   // An idle client that loses its connection must not crash the process.
   pool.on('error', (error) => {
-    // eslint-disable-next-line no-console -- server log
+    // oxlint-disable-next-line no-console -- server log
     console.error('Idle database client error:', error.message);
   });
   return { db: drizzle(pool, { schema: dbSchema }), pool };

@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useCallback, useMemo } from 'react';
 
-import styles from './CommunityPage.module.css';
 import {
   COMMUNITY_SORT_LABELS,
   CommunitySortValues,
@@ -18,6 +17,7 @@ import { GuestGate } from '../AccessGate';
 import { CommunityBuildCard } from '../CommunityBuildCard';
 import { CommunityFilters } from '../CommunityFilters';
 import { ForYouSection } from '../ForYouSection';
+import styles from './CommunityPage.module.css';
 
 import { useActiveSubscription } from '@/feature/subscription';
 import { Spinner } from '@/ui';

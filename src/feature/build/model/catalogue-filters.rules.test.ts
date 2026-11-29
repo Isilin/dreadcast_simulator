@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import {
   canApplyKitSpecialization,
@@ -113,7 +113,9 @@ describe('specialization presets', () => {
   it('cannot apply a specialization without catalogue stats', () => {
     expect(canApplySpecialization('ingenieur', ['strength'])).toBe(false);
     expect(
-      isSpecializationActive(EMPTY_EQUIPMENT_FILTERS, 'ingenieur', ['strength']),
+      isSpecializationActive(EMPTY_EQUIPMENT_FILTERS, 'ingenieur', [
+        'strength',
+      ]),
     ).toBe(false);
     expect(canApplySpecialization('soutien', [])).toBe(true);
   });
@@ -221,9 +223,9 @@ describe('getBonusStats', () => {
 describe('filterEquipment', () => {
   it('keeps every item without filters', () => {
     const items = [item('a'), item('b')];
-    expect(ids(filterEquipment(items, EMPTY_EQUIPMENT_FILTERS, everything))).toEqual(
-      ['a', 'b'],
-    );
+    expect(
+      ids(filterEquipment(items, EMPTY_EQUIPMENT_FILTERS, everything)),
+    ).toEqual(['a', 'b']);
   });
 
   it('keeps the items giving a bonus on any selected stat, best first', () => {
@@ -281,9 +283,9 @@ describe('filterEquipment', () => {
       isEquippable: (entry: Item) => entry.id === 'ok',
     };
 
-    expect(ids(filterEquipment(items, EMPTY_EQUIPMENT_FILTERS, options))).toEqual(
-      ['ok', 'locked'],
-    );
+    expect(
+      ids(filterEquipment(items, EMPTY_EQUIPMENT_FILTERS, options)),
+    ).toEqual(['ok', 'locked']);
     expect(
       ids(filterEquipment(items, filters({ equippableOnly: true }), options)),
     ).toEqual(['ok']);

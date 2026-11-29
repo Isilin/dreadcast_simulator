@@ -1,8 +1,8 @@
-import styles from './CataloguePanel.module.css';
 import {
   PresetSpecializationValues,
   type PresetSpecialization,
 } from '../../model/catalogue-filters.rules';
+import styles from './CataloguePanel.module.css';
 
 import { SPECIALIZATION_LABELS, StatValues, type Stat } from '@/domain';
 

@@ -1,7 +1,7 @@
 import { useDraggable } from '@dnd-kit/core';
 
-import styles from './CatalogueItem.module.css';
 import type { Item } from '../../model/item.types';
+import styles from './CatalogueItem.module.css';
 
 import { PrerequisiteWarning } from '@/feature/prerequisite';
 import { GripIcon } from '@/ui/Icon';

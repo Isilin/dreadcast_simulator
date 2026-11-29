@@ -1,4 +1,3 @@
-import styles from './WorkbenchBoard.module.css';
 import type { WorkbenchDragData } from '../../model/drag-drop.types';
 import { computeSlotEffects } from '../../model/slot-effects';
 import type { CatalogueFilter } from '../../model/workbench.types';
@@ -7,12 +6,10 @@ import {
   weaponSlots,
   workbenchSlotLabels,
 } from '../../model/workbench.types';
+import styles from './WorkbenchBoard.module.css';
 
 import type { ItemSpot } from '@/domain';
-import {
-  DrugEquipmentSlot,
-  type Drug,
-} from '@/feature/drug';
+import { DrugEquipmentSlot, type Drug } from '@/feature/drug';
 import {
   type DamageBonusType,
   type ItemsState,
@@ -71,9 +68,7 @@ export const WorkbenchBoard = ({
             />
           ) : null
         }
-        effects={
-          isOffhand ? [] : computeSlotEffects(item, kitsBySpot[spot])
-        }
+        effects={isOffhand ? [] : computeSlotEffects(item, kitsBySpot[spot])}
         isOffhand={isOffhand}
         isActive={catalogueFilter !== 'drugs' && activeSpot === spot}
         draggedItem={draggedData?.kind === 'item' ? draggedData.item : null}
@@ -86,7 +81,9 @@ export const WorkbenchBoard = ({
 
   return (
     <div className={styles.board}>
-      <div className={styles.bodySlots}>{bodySlots.map(renderEquipmentSlot)}</div>
+      <div className={styles.bodySlots}>
+        {bodySlots.map(renderEquipmentSlot)}
+      </div>
       <div className={styles.centerBoard}>
         <div className={styles.silhouette} aria-hidden="true">
           <Silhouette />
@@ -100,7 +97,9 @@ export const WorkbenchBoard = ({
           onActivate={onDrugActivate}
           onClear={onDrugClear}
         />
-        <div className={styles.weaponSlots}>{weaponSlots.map(renderEquipmentSlot)}</div>
+        <div className={styles.weaponSlots}>
+          {weaponSlots.map(renderEquipmentSlot)}
+        </div>
       </div>
     </div>
   );

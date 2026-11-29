@@ -15,20 +15,27 @@ Les conventions de code sont dans [CODING_STANDARDS.md](CODING_STANDARDS.md).
 git clone https://github.com/Isilin/dreadcast_simulator.git
 cd dreadcast_simulator
 corepack enable
-yarn install
-yarn dev
+pnpm install
+pnpm dev
 ```
 
 Ouvrir [http://localhost:5173](http://localhost:5173).
 
-`yarn dev` proxifie les appels `/api/*` vers la production
+L'outillage passe par [Vite+](https://viteplus.dev) (`vp`, dans les
+devDependencies) : Vite pour le dev et le build, Vitest pour les tests,
+Oxlint et Oxfmt pour le lint et le format, tsdown (`vp pack`) pour le bundle
+du serveur. Toute la configuration est dans `vite.config.ts`. `pnpm install`
+installe aussi le hook git pre-commit (`.vite-hooks/`) qui formate et lint
+les fichiers indexes (`vp staged`).
+
+`pnpm dev` proxifie les appels `/api/*` vers la production
 (`https://dc-simulator.isilinbn.fr`, `vite.config.ts`): le catalogue, les kits, les implants, les drogues et les
 races demandent donc une API deployee fonctionnelle. Pour executer l'API en
 local:
 
 ```bash
-yarn dev:api                                    # API sur :3001 (.env.local)
-API_PROXY_TARGET=http://localhost:3001 yarn dev # front branche dessus
+pnpm dev:api                                    # API sur :3001 (.env.local)
+API_PROXY_TARGET=http://localhost:3001 pnpm dev # front branche dessus
 ```
 
 `.env.local` (`vercel env pull`) vise la base Neon de developpement, jamais
@@ -42,7 +49,7 @@ deja enregistres localement.
 
 ### Variables d'environnement
 
-Le serveur (`yarn dev:api`, fonction Vercel, conteneur) lit la base Postgres
+Le serveur (`pnpm dev:api`, fonction Vercel, conteneur) lit la base Postgres
 dans `DATABASE_URL`, et nulle part ailleurs. `sslmode=require` y est lu comme
 dans libpq (chiffre, certificat non verifie).
 
@@ -50,15 +57,15 @@ dans libpq (chiffre, certificat non verifie).
   `forge-pg`, migre au demarrage (`DB_MIGRATE=1`, par defaut dans l'image).
 - **Previews Vercel** : l'integration Neon donne a chaque branche Git sa
   propre branche de base (`preview/<branche>`) et injecte `DATABASE_URL` /
-  `DATABASE_URL_UNPOOLED`. Le build (`yarn db:preview-setup`, avant
-  `yarn build`) la migre, rejoue les seeds du catalogue (`server/db/seeds`,
+  `DATABASE_URL_UNPOOLED`. Le build (`pnpm db:preview-setup`, avant
+  `pnpm build`) la migre, rejoue les seeds du catalogue (`server/db/seeds`,
   rejouables) et cree le compte de preview `PREVIEW_ACCOUNT_EMAIL` /
   `PREVIEW_ACCOUNT_PASSWORD` (variables Vercel, environnement Preview). Hors
   preview, l'etape ne fait rien.
 - **Local** : `.env.local` (`vercel env pull .env.local`, environnement
   Development) vise la branche principale de Neon. Pour la preparer de la
   meme facon :
-  `VERCEL_ENV=preview yarn tsx --env-file=.env.local server/db/preview-setup.ts`.
+  `VERCEL_ENV=preview pnpm vpx --env-file=.env.local server/db/preview-setup.ts`.
 
 La connexion passe par le serveur : mot de passe verifie (bcrypt) dans
 `auth.users`, session dans un cookie HttpOnly `dc_session` (30 jours,
@@ -78,15 +85,15 @@ decrits dans [server/db/README.md](server/db/README.md).
 ### Scripts
 
 ```bash
-yarn dev          # Serveur de developpement (port 5173)
-yarn build        # Build de production avec verification TypeScript
-yarn analyze      # Build avec rapport de taille dans dist/stats.html
-yarn test         # Tests unitaires Vitest
-yarn lint         # Verification ESLint
-yarn lint:fix     # Correction automatique des erreurs ESLint
-yarn format       # Formatage avec Prettier
-yarn format:check # Verification Prettier sans reecriture (CI)
-yarn preview      # Preview du build de production
+pnpm dev          # Serveur de developpement (port 5173)
+pnpm check        # Format, lint et types en une passe (CI) ; check:fix corrige
+pnpm build        # Build de production du front
+pnpm build:server # Bundle du serveur Node (dist-server/, image Docker)
+pnpm analyze      # Build avec rapport de taille dans dist/stats.html
+pnpm test         # Tests unitaires Vitest
+pnpm lint         # Oxlint seul ; lint:fix corrige
+pnpm format       # Formatage Oxfmt ; format:check sans reecriture
+pnpm preview      # Preview du build de production
 ```
 
 Le dossier `.github/` contient la configuration GitHub Copilot (instructions,
@@ -226,10 +233,10 @@ page et les contraintes de placement propres a la route.
 Depuis la racine du projet:
 
 ```bash
-yarn test
-yarn lint
-yarn build
-yarn analyze
+pnpm check
+pnpm test
+pnpm build
+pnpm analyze
 ```
 
 Les tests de modele couvrent notamment la validation des payloads DnD, les

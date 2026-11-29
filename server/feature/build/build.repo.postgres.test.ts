@@ -1,12 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
-import { makeBuildRepo } from './build.repo.postgres.js';
 import {
   createUser,
   makeTestDb,
   userClaims,
   type TestDb,
 } from '../../db/testing/test-db.js';
+import { makeBuildRepo } from './build.repo.postgres.js';
 
 let testDb: TestDb;
 let alice: string;
@@ -71,21 +71,26 @@ describe('build repository (Postgres)', () => {
         throw new Error('refused');
       }),
     ).rejects.toThrow('refused');
-    expect(
-      (await builds.listOrdered()).map((row) => row.snapshot),
-    ).toEqual([{ name: 'locked' }]);
+    expect((await builds.listOrdered()).map((row) => row.snapshot)).toEqual([
+      { name: 'locked' },
+    ]);
 
     // Concurrent saves run one after the other.
     await Promise.all(
       ['a', 'b'].map((name) =>
         builds.locked(async (repo) => {
           const before = await repo.listOrdered();
-          await repo.insert({ name, position: before.length + 1 }, '2026-11-06T10:00:00Z');
+          await repo.insert(
+            { name, position: before.length + 1 },
+            '2026-11-06T10:00:00Z',
+          );
         }),
       ),
     );
     expect(
-      (await builds.listOrdered()).map((row) => (row.snapshot as { position?: number }).position),
+      (await builds.listOrdered()).map(
+        (row) => (row.snapshot as { position?: number }).position,
+      ),
     ).toEqual([undefined, 2, 3]);
 
     for (const row of await builds.listOrdered()) {

@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 
-import styles from './BuildSheet.module.css';
 import {
   formatStatValue,
   GENDER_LABELS,
@@ -8,6 +7,7 @@ import {
   SPOT_LABELS,
   type BuildCatalogs,
 } from '../../model';
+import styles from './BuildSheet.module.css';
 
 import { ItemSpotValue, StatValues, type Stat } from '@/domain';
 import type { BuildSnapshot } from '@/feature/persistence';

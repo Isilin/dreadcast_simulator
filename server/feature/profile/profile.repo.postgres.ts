@@ -1,10 +1,10 @@
 import { eq, inArray } from 'drizzle-orm';
 
-import type { ProfileRepo } from './profile.repo.js';
 import { withUser, type Db } from '../../db/client.js';
 import { firstOrNull, single } from '../../db/rows.js';
 import { user_profile } from '../../db/schema.js';
 import type { User } from '../../platform/auth.js';
+import type { ProfileRepo } from './profile.repo.js';
 
 export const makeProfileRepo =
   (db: Db) =>

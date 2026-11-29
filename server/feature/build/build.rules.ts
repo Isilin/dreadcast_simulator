@@ -46,5 +46,7 @@ export const resolveSlotTarget = <Row>(
   if (row) {
     return { kind: 'update', row };
   }
-  return slot === orderedBuilds.length + 1 ? { kind: 'insert' } : { kind: 'gap' };
+  return slot === orderedBuilds.length + 1
+    ? { kind: 'insert' }
+    : { kind: 'gap' };
 };

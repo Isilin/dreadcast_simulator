@@ -5,6 +5,12 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 
+import type {
+  CommunityFilters,
+  PublishBuildPayload,
+  ReviewPayload,
+  UpdatePublicationPayload,
+} from '../model';
 import {
   copyCommunityBuild,
   deleteCommunityReview,
@@ -21,12 +27,6 @@ import {
   unpublishCommunityBuild,
   updateCommunityPublication,
 } from './community.repo';
-import type {
-  CommunityFilters,
-  PublishBuildPayload,
-  ReviewPayload,
-  UpdatePublicationPayload,
-} from '../model';
 
 import type { Stat } from '@/domain';
 import { useAuthState } from '@/feature/auth';

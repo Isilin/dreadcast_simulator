@@ -11,7 +11,7 @@ import { readDatabaseConfig } from './platform/config.js';
 
 /**
  * Node server of the container (forge): the API under /api plus the built
- * front (dist/) with an SPA fallback. Locally, `yarn dev:api` runs it on
+ * front (dist/) with an SPA fallback. Locally, `pnpm dev:api` runs it on
  * port 3001 for the Vite proxy (API_PROXY_TARGET=http://localhost:3001).
  * .env.local (`vercel env pull`) targets the Neon development database.
  */
@@ -19,14 +19,14 @@ const PORT = Number(process.env.PORT ?? 3000);
 const STATIC_ROOT = process.env.STATIC_ROOT ?? './dist';
 
 // DB_MIGRATE=1 applies the pending migrations before serving: set by default
-// in the Docker image, which runs on forge against forge-pg. `yarn dev:api`
+// in the Docker image, which runs on forge against forge-pg. `pnpm dev:api`
 // and the Vercel functions never migrate (previews do it while building).
 if (process.env.DB_MIGRATE === '1') {
   const applied = await migrateDatabase(
     readDatabaseConfig().url,
     process.env.MIGRATIONS_DIR ?? 'server/db/migrations',
   );
-  // eslint-disable-next-line no-console -- server startup log
+  // oxlint-disable-next-line no-console -- server startup log
   console.log(
     applied.length > 0
       ? `Migrations applied: ${applied.join(', ')}`
@@ -77,7 +77,7 @@ app.get('*', (c) => {
 });
 
 const server = serve({ fetch: app.fetch, port: PORT }, ({ port }) => {
-  // eslint-disable-next-line no-console -- server startup log
+  // oxlint-disable-next-line no-console -- server startup log
   console.log(`Dreadcast Simulator listening on port ${port}`);
 });
 

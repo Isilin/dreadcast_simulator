@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
+import type { BuildSnapshot } from '../services/persistence.service';
 import {
   areBuildsEqual,
   getBuildNameForSlot,
@@ -9,7 +10,6 @@ import {
   parseSlot,
   resolveInitialSlot,
 } from './persistence.selectors';
-import type { BuildSnapshot } from '../services/persistence.service';
 
 import { ItemSpotValue } from '@/domain';
 import { ImplantNameValues } from '@/feature/implant';

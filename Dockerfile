@@ -5,17 +5,18 @@
 # server (dist-server/): no node_modules, no sources.
 
 # --- Build ---------------------------------------------------------------------
-FROM node:26-alpine AS build
+# glibc (Debian): the Vite+ binaries are only experimental on musl (Alpine).
+FROM node:26-slim AS build
 WORKDIR /app
 
-# Node 25+ no longer ships Corepack: install it to get the Yarn version of
+# Node 25+ no longer ships Corepack: install it to get the pnpm version of
 # package.json (packageManager).
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN npm install --global corepack@0.36.0 && corepack enable
 
-COPY package.json yarn.lock .yarnrc.yml ./
-RUN --mount=type=cache,target=/root/.yarn/berry/cache \
-    yarn install --immutable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,target=/pnpm/store \
+    pnpm install --frozen-lockfile --store-dir /pnpm/store
 
 COPY . .
 
@@ -26,7 +27,7 @@ ARG VITE_SUBSCRIPTION_CREDITS_ADDRESS
 # Build args reach RUN as environment variables. An empty one would hide the
 # front's own fallback (`value ?? default` keeps ''), so it is unset instead.
 RUN [ -n "$VITE_SUBSCRIPTION_CREDITS_ADDRESS" ] || unset VITE_SUBSCRIPTION_CREDITS_ADDRESS; \
-    yarn build && yarn build:server
+    pnpm build && pnpm build:server
 
 # --- Runtime -------------------------------------------------------------------
 FROM node:26-alpine

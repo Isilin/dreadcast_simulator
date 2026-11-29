@@ -1,8 +1,8 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { useEffect, useState } from 'react';
 
-import styles from './BuildNameEditor.module.css';
 import type { BuildPersistenceState } from '../../model/persitence.hook';
+import styles from './BuildNameEditor.module.css';
 
 import { Modal } from '@/ui';
 import { RemoveButton } from '@/ui/RemoveButton';

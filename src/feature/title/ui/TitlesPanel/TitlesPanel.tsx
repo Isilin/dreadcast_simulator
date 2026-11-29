@@ -1,6 +1,6 @@
-import styles from './TitlesPanel.module.css';
 import { useTitlesActions, useTitlesState } from '../../model/title.store';
 import { useTitles } from '../../services';
+import styles from './TitlesPanel.module.css';
 
 /** Titles unlocked by the character: prerequisites of some items and kits. */
 export const TitlesPanel = () => {

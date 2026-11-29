@@ -1,10 +1,10 @@
 import { and, asc, eq, sql } from 'drizzle-orm';
 
-import type { BuildQueries, BuildRepo } from './build.repo.js';
 import { withUser, type Db, type Tx } from '../../db/client.js';
 import { single } from '../../db/rows.js';
 import { build } from '../../db/schema.js';
 import type { User } from '../../platform/auth.js';
+import type { BuildQueries, BuildRepo } from './build.repo.js';
 
 const BUILD_COLUMNS = {
   id: build.id,

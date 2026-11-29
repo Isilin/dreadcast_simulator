@@ -1,4 +1,3 @@
-import styles from './ImplantsPanel.module.css';
 import {
   MAX_IMPLANTS,
   computeImplantLevelCap,
@@ -12,6 +11,7 @@ import type { Implant } from '../../model/implant.types';
 import { useImplants } from '../../services';
 import { ImplantEffectsPopin } from '../ImplantEffectsPopin';
 import { THUMBS } from '../ImplantIcon/thumbs';
+import styles from './ImplantsPanel.module.css';
 
 import { MinusIcon, PlusIcon, StatusCounterBadge, UiImage } from '@/ui';
 

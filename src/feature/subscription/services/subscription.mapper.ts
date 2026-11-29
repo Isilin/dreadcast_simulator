@@ -1,9 +1,9 @@
+import type { SubscriptionPlan, SubscriptionRecord } from '../model';
+
 import type {
   Subscription as SubscriptionDto,
   SubscriptionPlan as SubscriptionPlanDto,
 } from '@server/feature/subscription/subscription.schema';
-
-import type { SubscriptionPlan, SubscriptionRecord } from '../model';
 
 export const toDomain = (dto: SubscriptionDto): SubscriptionRecord => ({
   id: dto.id,

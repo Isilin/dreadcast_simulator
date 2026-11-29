@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
-import { makeCatalogRepo } from './catalog.repo.postgres.js';
 import { stat_property } from '../../db/schema.js';
 import { makeTestDb, type TestDb } from '../../db/testing/test-db.js';
+import { makeCatalogRepo } from './catalog.repo.postgres.js';
 
 /** Stats come back in the stat_property enum order, whatever the plan. */
 const expectEnumOrder = (
@@ -69,7 +69,7 @@ describe('catalog repository (Postgres, seeded)', () => {
     const implants = await catalog.implants();
     expect(implants).toHaveLength(30);
     expect(implants.map((implant) => implant.id)).toEqual(
-      [...implants.map((implant) => implant.id)].sort((a, b) => a - b),
+      implants.map((implant) => implant.id).sort((a, b) => a - b),
     );
     const withValues = implants.find((implant) => implant.implant_value.length);
     expect(typeof withValues?.implant_value[0]?.value).toBe('number');

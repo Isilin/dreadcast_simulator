@@ -12,7 +12,7 @@
  * x-vercel-protection-bypass) or API_DIFF_COOKIE (e.g. the `_vercel_jwt=…`
  * cookie obtained by opening a `_vercel_share` link).
  */
-/* eslint-disable no-console -- CLI report */
+/* oxlint-disable no-console -- CLI report */
 import { isDeepStrictEqual } from 'node:util';
 
 const PATHS = [

@@ -2,6 +2,22 @@ import { createRoute } from '@hono/zod-openapi';
 import { z } from '@hono/zod-openapi';
 import type { ZodError } from 'zod';
 
+import type { AuthMiddlewares, User } from '../../platform/auth.js';
+import { noStore, publicCache } from '../../platform/cache.js';
+import { isDbError, mapDbError } from '../../platform/db-error.js';
+import { ALL_ERRORS, errorResponses } from '../../platform/http-errors.js';
+import type { Json } from '../../platform/json.js';
+import { invalidRequestAs } from '../../platform/request-validation.js';
+import {
+  featureRouter,
+  middlewares,
+  jsonBody,
+  jsonContent,
+} from '../../platform/router.js';
+import type { BuildRepo } from '../build/build.repo.js';
+import { parseSnapshot } from '../build/build.rules.js';
+import type { ProfileRepo } from '../profile/profile.repo.js';
+import type { SubscriptionRepo } from '../subscription/subscription.repo.js';
 import {
   communityError,
   toCommunityError,
@@ -47,22 +63,6 @@ import {
   SimilarPayload,
   UpdatePayload,
 } from './community.schema.js';
-import type { AuthMiddlewares, User } from '../../platform/auth.js';
-import { noStore, publicCache } from '../../platform/cache.js';
-import { isDbError, mapDbError } from '../../platform/db-error.js';
-import { ALL_ERRORS, errorResponses } from '../../platform/http-errors.js';
-import type { Json } from '../../platform/json.js';
-import { invalidRequestAs } from '../../platform/request-validation.js';
-import {
-  featureRouter,
-  middlewares,
-  jsonBody,
-  jsonContent,
-} from '../../platform/router.js';
-import type { BuildRepo } from '../build/build.repo.js';
-import { parseSnapshot } from '../build/build.rules.js';
-import type { ProfileRepo } from '../profile/profile.repo.js';
-import type { SubscriptionRepo } from '../subscription/subscription.repo.js';
 
 const REVIEWS_PAGE_SIZE = 20;
 const RECOMMENDATIONS_LIMIT = 12;

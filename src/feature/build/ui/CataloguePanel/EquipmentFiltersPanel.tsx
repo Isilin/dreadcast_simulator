@@ -1,6 +1,3 @@
-import styles from './CataloguePanel.module.css';
-import { FiltersDisclosure } from './FiltersDisclosure';
-import { StatFilterGroups } from './StatFilterGroups';
 import {
   canApplySpecialization,
   countActiveEquipmentFilters,
@@ -10,6 +7,9 @@ import {
   toggleStat,
   type EquipmentFilters,
 } from '../../model/catalogue-filters.rules';
+import styles from './CataloguePanel.module.css';
+import { FiltersDisclosure } from './FiltersDisclosure';
+import { StatFilterGroups } from './StatFilterGroups';
 
 import type { Stat } from '@/domain';
 import {
@@ -91,7 +91,9 @@ export const EquipmentFiltersPanel = ({
             type="button"
             className={styles.chip}
             aria-pressed={filters.healOnly}
-            onClick={() => onChange({ ...filters, healOnly: !filters.healOnly })}
+            onClick={() =>
+              onChange({ ...filters, healOnly: !filters.healOnly })
+            }
           >
             Arme de soin
           </button>

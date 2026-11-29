@@ -1,4 +1,3 @@
-import type { AppType } from '@server/app';
 import { hc, type ClientResponse } from 'hono/client';
 import type { SuccessStatusCode } from 'hono/utils/http-status';
 
@@ -6,6 +5,8 @@ import type {
   RepositoryError,
   RepositoryErrorParams,
 } from './repository-error';
+
+import type { AppType } from '@server/app';
 
 /**
  * Typed client of the backend (Hono RPC): paths, parameters, bodies and
@@ -30,7 +31,7 @@ export interface ApiCallOptions {
   apiMessage?: boolean;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- any route
+// oxlint-disable-next-line typescript/no-explicit-any -- any route
 type AnyResponse = ClientResponse<any, number, any>;
 
 /** Body of the successful responses of a call. */

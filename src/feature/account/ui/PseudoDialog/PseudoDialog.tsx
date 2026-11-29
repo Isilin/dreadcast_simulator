@@ -1,9 +1,9 @@
 import { Dialog } from '@base-ui/react/dialog';
 
-import styles from './PseudoDialog.module.css';
 import { usePseudoDialog } from '../../model';
 import { useAccountProfile } from '../../services';
 import { PseudoForm } from '../PseudoForm';
+import styles from './PseudoDialog.module.css';
 
 import { Modal, Spinner } from '@/ui';
 

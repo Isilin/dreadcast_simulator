@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
-import { validatePseudo } from './account.rules';
 import {
   isPseudoValid,
   RESERVED_PSEUDOS,
 } from '../../../../server/feature/profile/profile.rules';
+import { validatePseudo } from './account.rules';
 
 describe('validatePseudo', () => {
   it('accepts letters, accents, digits and _ . -', () => {

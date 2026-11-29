@@ -1,8 +1,8 @@
 import { useMemo, type CSSProperties } from 'react';
 
+import { useProfileState } from '../../model/profile.store';
 import { getSilhouetteAsset } from './silhouette-assets';
 import styles from './Silhouette.module.css';
-import { useProfileState } from '../../model/profile.store';
 
 export const Silhouette = () => {
   const { gender, race } = useProfileState();

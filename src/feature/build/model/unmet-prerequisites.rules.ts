@@ -1,8 +1,5 @@
 import { ItemSpotValue, type ItemSpot } from '@/domain';
-import {
-  isTwoHandedOffhand,
-  type ItemsState,
-} from '@/feature/item';
+import { isTwoHandedOffhand, type ItemsState } from '@/feature/item';
 import type { KitsState } from '@/feature/kit';
 import {
   findUnmetPrerequisites,

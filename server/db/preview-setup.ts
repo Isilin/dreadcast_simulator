@@ -1,9 +1,9 @@
-/* eslint-disable no-console -- build log */
+/* oxlint-disable no-console -- build log */
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
-import { setupPreviewDatabase, type PreviewAccount } from './preview.js';
 import { readDatabaseConfig } from '../platform/config.js';
+import { setupPreviewDatabase, type PreviewAccount } from './preview.js';
 
 /**
  * Build step of the Vercel preview deployments (vercel.json buildCommand).
