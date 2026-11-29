@@ -3,6 +3,11 @@
   "installCommand": "mkdir -p .vercel/cache/corepack && echo '{\"type\":\"commonjs\"}' > .vercel/cache/corepack/package.json && pnpm install --frozen-lockfile",
   "outputDirectory": "dist",
   "framework": "vite",
+  "git": {
+    "deploymentEnabled": {
+      "release-please--*": false
+    }
+  },
   "functions": {
     "api/server.ts": {
       "includeFiles": "server/**"
