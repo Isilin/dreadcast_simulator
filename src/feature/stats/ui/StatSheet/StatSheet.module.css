@@ -91,6 +91,130 @@
   font-weight: 400;
 }
 
+/* An edit moved this line: its difference shows next to the name while the
+   line cools down from the colour of the change. */
+.line[data-trend='up'] {
+  --change-color: var(--status-success);
+}
+
+.line[data-trend='down'] {
+  --change-color: var(--status-danger);
+}
+
+.line[data-flash='odd'] {
+  animation: lineFlashOdd 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.line[data-flash='even'] {
+  animation: lineFlashEven 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.line[data-flash='odd'] > .total {
+  animation: totalTickOdd 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.line[data-flash='even'] > .total {
+  animation: totalTickEven 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.label {
+  position: relative;
+}
+
+.delta {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  padding: 0 4px;
+  border-radius: var(--small-radius);
+  color: var(--change-color);
+  background: color-mix(in srgb, var(--change-color) 16%, var(--surface-base));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--change-color) 45%, transparent);
+  font: 600 11px/16px var(--font-data);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  pointer-events: none;
+  translate: 0 -50%;
+  animation: deltaLife 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes lineFlashOdd {
+  from {
+    background-color: color-mix(in srgb, var(--change-color) 22%, transparent);
+  }
+}
+
+@keyframes lineFlashEven {
+  from {
+    background-color: color-mix(in srgb, var(--change-color) 22%, transparent);
+  }
+}
+
+@keyframes totalTickOdd {
+  from {
+    color: var(--change-color);
+    text-shadow: 0 0 8px
+      color-mix(in srgb, var(--change-color) 55%, transparent);
+  }
+}
+
+@keyframes totalTickEven {
+  from {
+    color: var(--change-color);
+    text-shadow: 0 0 8px
+      color-mix(in srgb, var(--change-color) 55%, transparent);
+  }
+}
+
+@keyframes deltaLife {
+  0% {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+
+  78% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes deltaLifeStill {
+  0%,
+  78% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: the difference no longer slides in, but the colours and
+   the difference itself still confirm the edit. The durations override the
+   global 1 ms reset, which would erase that feedback. */
+@media (prefers-reduced-motion: reduce) {
+  .line[data-flash] {
+    animation-duration: 1200ms !important;
+  }
+
+  .line[data-flash] > .total {
+    animation-duration: 900ms !important;
+  }
+
+  .delta {
+    animation-name: deltaLifeStill;
+    animation-duration: 1800ms !important;
+  }
+}
+
 /* Wide inspector (below the three-column workbench): the groups sit side
    by side and each one shows its own column headers. */
 @container (min-width: 544px) {

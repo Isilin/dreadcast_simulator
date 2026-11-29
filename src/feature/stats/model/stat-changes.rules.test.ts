@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vite-plus/test';
+
+import {
+  addDiffs,
+  describeChanges,
+  diffTotals,
+  mergeChanges,
+  pruneChanges,
+  totalsOf,
+} from './stat-changes.rules';
+import { buildStatSheet } from './stat-sheet.rules';
+
+import { StatValues, type Stat } from '@/domain';
+
+const statsOf = (values: Partial<Record<Stat, number>>) =>
+  Object.fromEntries(
+    (Object.keys(StatValues) as Stat[]).map((stat) => [
+      stat,
+      values[stat] ?? 0,
+    ]),
+  ) as Record<Stat, number>;
+
+describe('diffTotals', () => {
+  it('keeps the stats that moved, with their signed difference', () => {
+    expect(
+      diffTotals(
+        { strength: 100, agility: 100, robustness: 100 },
+        { strength: 108, agility: 100, robustness: 95 },
+      ),
+    ).toEqual({ strength: 8, robustness: -5 });
+  });
+
+  it('ignores a stat it had no value for', () => {
+    expect(diffTotals({}, { strength: 100 })).toEqual({});
+  });
+});
+
+describe('addDiffs', () => {
+  it('adds up and forgets a stat back to where it was', () => {
+    expect(
+      addDiffs({ strength: 4, agility: 2 }, { strength: 4, agility: -2 }),
+    ).toEqual({ strength: 8 });
+  });
+});
+
+describe('mergeChanges', () => {
+  it('adds up a stat still on screen and restarts its highlight', () => {
+    const first = mergeChanges({}, { strength: 4 }, { id: 1, expiresAt: 10 });
+    const second = mergeChanges(
+      first,
+      { strength: 4, agility: 7 },
+      { id: 2, expiresAt: 20 },
+    );
+
+    expect(second).toEqual({
+      strength: { delta: 8, id: 2, expiresAt: 20 },
+      agility: { delta: 7, id: 2, expiresAt: 20 },
+    });
+  });
+
+  it('drops a stat whose changes cancel out', () => {
+    const first = mergeChanges({}, { strength: 4 }, { id: 1, expiresAt: 10 });
+
+    expect(
+      mergeChanges(first, { strength: -4 }, { id: 2, expiresAt: 20 }),
+    ).toEqual({});
+  });
+});
+
+describe('pruneChanges', () => {
+  it('keeps the highlights that have not faded yet', () => {
+    expect(
+      pruneChanges(
+        {
+          strength: { delta: 8, id: 1, expiresAt: 10 },
+          agility: { delta: 7, id: 2, expiresAt: 30 },
+        },
+        20,
+      ),
+    ).toEqual({ agility: { delta: 7, id: 2, expiresAt: 30 } });
+  });
+});
+
+describe('totalsOf', () => {
+  it('reads the total of every line', () => {
+    const groups = buildStatSheet(statsOf({ strength: 118 }), statsOf({}));
+
+    expect(totalsOf(groups).strength).toBe(118);
+    expect(Object.keys(totalsOf(groups))).toHaveLength(
+      Object.keys(StatValues).length,
+    );
+  });
+});
+
+describe('describeChanges', () => {
+  const groups = buildStatSheet(
+    statsOf({ strength: 118, robustness: 95, agility: 107, perception: 106 }),
+    statsOf({}),
+  );
+
+  it('speaks the new total and the difference of each stat', () => {
+    expect(describeChanges({ strength: 8, robustness: -5 }, groups)).toBe(
+      'Force 118, plus 8 ; Résistance 95, moins 5',
+    );
+  });
+
+  it('sums up the stats past the fourth', () => {
+    expect(
+      describeChanges(
+        { strength: 8, agility: 7, robustness: -5, perception: 6, stealth: 1 },
+        groups,
+      ),
+    ).toMatch(/ ; et 1 autre statistique$/);
+  });
+});

@@ -123,7 +123,8 @@ src/
     title/          Titres debloques
     prerequisite/   Prerequis des items et kits (stats, titres, implants, race)
     suit/           Calcul des statistiques finales
-    stats/          Feuille de statistiques (base, bonus, total) et resume compact
+    stats/          Feuille de statistiques (base, bonus, total), resume compact
+                    et mise en evidence des changements
     subscription/   Abonnements
     theme/          Theme clair/sombre
   ui/               Composants generiques reutilisables

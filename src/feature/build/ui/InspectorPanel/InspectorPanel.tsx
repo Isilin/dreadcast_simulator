@@ -16,11 +16,16 @@ const SimilarBuildsButton = lazy(() =>
   ),
 );
 
+interface InspectorPanelProps {
+  /** Slot of the build on screen. */
+  buildKey: string;
+}
+
 /**
  * Who the character is and what the build gives it: the stats stay in view
  * whatever the catalogue shows, implants and titles included.
  */
-export const InspectorPanel = () => (
+export const InspectorPanel = ({ buildKey }: InspectorPanelProps) => (
   <aside className={styles.inspector} aria-label="Inspecteur du build">
     <section className={styles.profile} aria-labelledby="inspector-profile">
       <h2 id="inspector-profile" className={styles.sectionTitle}>
@@ -37,7 +42,7 @@ export const InspectorPanel = () => (
       </h2>
       <UnmetPrerequisitesNotice />
       <div className={styles.statsBody}>
-        <StatSheet />
+        <StatSheet buildKey={buildKey} />
       </div>
       <Suspense fallback={null}>
         <SimilarBuildsButton />

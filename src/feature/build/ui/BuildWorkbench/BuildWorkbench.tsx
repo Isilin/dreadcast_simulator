@@ -185,7 +185,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           onDrugActivate={() => selectCatalogueTab('drugs')}
           onDrugClear={() => setDrug(null)}
         />
-        <InspectorPanel />
+        <InspectorPanel buildKey={persistence.active} />
       </div>
       <WorkbenchDragOverlay dragData={draggedData} />
       <AppFooterPortal>

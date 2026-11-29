@@ -44,6 +44,7 @@
 }
 
 .value {
+  position: relative;
   min-width: 3ch;
   margin: 0;
   color: var(--text-primary);
@@ -54,6 +55,103 @@
 .cell[data-empty] .value {
   color: var(--text-secondary);
   font-weight: 400;
+}
+
+/* An edit moved this stat: the total lights up in the colour of the change
+   and its difference floats beside it for a moment. */
+.cell[data-trend='up'] {
+  --change-color: var(--status-success);
+}
+
+.cell[data-trend='down'] {
+  --change-color: var(--status-danger);
+}
+
+.cell[data-flash='odd'] .value {
+  animation: valueTickOdd 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cell[data-flash='even'] .value {
+  animation: valueTickEven 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.delta {
+  position: absolute;
+  bottom: 55%;
+  left: calc(100% + 1px);
+  z-index: 1;
+  padding: 0 3px;
+  border-radius: var(--small-radius);
+  color: var(--change-color);
+  background: color-mix(
+    in srgb,
+    var(--change-color) 16%,
+    var(--surface-sunken)
+  );
+  font: 600 10px/14px var(--font-data);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: deltaLife 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes valueTickOdd {
+  from {
+    color: var(--change-color);
+    text-shadow: 0 0 8px
+      color-mix(in srgb, var(--change-color) 55%, transparent);
+  }
+}
+
+@keyframes valueTickEven {
+  from {
+    color: var(--change-color);
+    text-shadow: 0 0 8px
+      color-mix(in srgb, var(--change-color) 55%, transparent);
+  }
+}
+
+@keyframes deltaLife {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+
+  78% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes deltaLifeStill {
+  0%,
+  78% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: no rise, but the colour and the difference remain (the
+   durations override the global 1 ms reset). */
+@media (prefers-reduced-motion: reduce) {
+  .cell[data-flash] .value {
+    animation-duration: 900ms !important;
+  }
+
+  .delta {
+    animation-name: deltaLifeStill;
+    animation-duration: 1800ms !important;
+  }
 }
 
 /* Phone width: each group name above its own row of cells, which then

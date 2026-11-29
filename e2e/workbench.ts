@@ -83,7 +83,9 @@ export const addFirstImplantLevel = async (page: Page) => {
 
 /**
  * What the workbench shows: every slot, the drug, the build name and the
- * final statistics (they add up the items, the implants and the drug).
+ * final statistics (they add up the items, the implants and the drug). The
+ * stats are the base, bonus and total cells of every line: the names never
+ * change, and the difference an edit highlights for a moment sits by them.
  */
 export const boardSummary = async (page: Page) => ({
   name: await page.getByRole('textbox', { name: 'Nom du build' }).inputValue(),
@@ -92,7 +94,8 @@ export const boardSummary = async (page: Page) => ({
     .allInnerTexts(),
   stats: await page
     .getByRole('region', { name: 'Statistiques', exact: true })
-    .innerText(),
+    .locator('tbody td')
+    .allInnerTexts(),
 });
 
 /** Builds of the signed-in account, as the API stores them. */

@@ -112,7 +112,7 @@ export const WorkbenchWorkspace = ({
       {/* The inspector drops below the fold under 1280px: the totals stay
           above the board. */}
       <div className={styles.statStrip}>
-        <StatStrip />
+        <StatStrip buildKey={persistence.active} />
       </div>
 
       <div className={styles.body}>
