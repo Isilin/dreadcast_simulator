@@ -32,10 +32,6 @@ updates:
       dev-minor-patch:
         dependency-type: 'development'
         update-types: ['minor', 'patch']
-    ignore:
-      # Moved to TypeScript 7 on purpose, not by a bump.
-      - dependency-name: 'typescript'
-        versions: ['>=7']
 
   - package-ecosystem: 'github-actions'
     directory: '/'
