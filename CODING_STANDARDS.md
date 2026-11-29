@@ -361,7 +361,9 @@ server/
 - Unit tests run with Vitest (`pnpm test`, through Vite+), co-located as `*.test.ts`
 - Focus on pure logic: `*.rules.ts`, helpers, handlers, schemas and mappers
 - Test behavior, not implementation details
-- UI flows are checked manually on desktop and mobile when the workbench changes
+- UI flows: Playwright end-to-end tests in `e2e/` (`pnpm e2e`) run the built
+  front against the real API on an in-memory Postgres (`server/local-pglite.ts`);
+  each test signs in with its own account. Mobile is still checked by hand
 
 ### Test Organization
 
@@ -430,6 +432,7 @@ pnpm check:fix    # Same, fixing what can be fixed
 pnpm build        # Front build (vp build)
 pnpm build:server # Bundle the Node server (vp pack: dist-server/, used by the Docker image)
 pnpm test         # Vitest unit tests (vp test)
+pnpm e2e          # Playwright end-to-end tests
 pnpm lint         # Oxlint only; lint:fix fixes
 pnpm format       # Oxfmt only; format:check does not write
 ```

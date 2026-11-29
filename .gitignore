@@ -31,3 +31,8 @@ dist-ssr
 # Dumps de base de donnees (pg_dump)
 backups/
 .vitest/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
