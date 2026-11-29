@@ -65,7 +65,11 @@ dans libpq (chiffre, certificat non verifie).
   `pnpm build`) la migre, rejoue les seeds du catalogue (`server/db/seeds`,
   rejouables) et cree le compte de preview `PREVIEW_ACCOUNT_EMAIL` /
   `PREVIEW_ACCOUNT_PASSWORD` (variables Vercel, environnement Preview). Hors
-  preview, l'etape ne fait rien.
+  preview, l'etape ne fait rien. L'integration ne supprime jamais ces
+  branches : le workflow `neon-cleanup.yml` supprime celle d'une branche Git
+  des sa suppression, plus un balayage le lundi (secret `NEON_API_KEY`,
+  variable `NEON_PROJECT_ID`). Sinon, le projet Neon finit plein et chaque
+  nouvelle preview echoue sur « Resource provisioning failed ».
 - **Local** : `.env.local` (`vercel env pull .env.local`, environnement
   Development) vise la branche principale de Neon. Pour la preparer de la
   meme facon :
