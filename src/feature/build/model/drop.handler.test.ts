@@ -44,11 +44,14 @@ const createArgs = (
   actions: DropHandlerActions,
   dragData: WorkbenchDragData | null,
   dropData: WorkbenchDropTarget | null,
-  overrides: Partial<Pick<DropHandlerArgs, 'activeItem'>> = {},
+  overrides: Partial<
+    Pick<DropHandlerArgs, 'activeItem' | 'remainingTech'>
+  > = {},
 ): DropHandlerArgs => ({
   dragData,
   dropData,
   activeItem: null,
+  remainingTech: 100,
   ...overrides,
   ...actions,
 });
@@ -124,6 +127,25 @@ describe('handleDrop', () => {
     expect(rejected).toEqual({
       message: 'Cette zone n’accepte pas cet élément.',
     });
+  });
+
+  it('refuses a kit costing more tech than the item has left', () => {
+    const actions = createActions();
+
+    const result = handleDrop(
+      createArgs(
+        actions,
+        { kind: 'kit', kit },
+        { kind: 'kit-rack', spot: 'head' },
+        { activeItem: item, remainingTech: 2 },
+      ),
+    );
+
+    expect(result).toEqual({
+      message:
+        'Tech insuffisante : ce kit demande 3, il reste 2 sur l’équipement.',
+    });
+    expect(actions.addKit).not.toHaveBeenCalled();
   });
 
   it('activates drugs on the drug slot', () => {

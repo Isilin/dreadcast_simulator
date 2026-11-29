@@ -23,7 +23,14 @@ import {
   useItemsActions,
   useItemsState,
 } from '@/feature/item';
-import { type Kit, useKits, useKitsActions, useKitsState } from '@/feature/kit';
+import {
+  canAffordKit,
+  computeRemainingTech,
+  type Kit,
+  useKits,
+  useKitsActions,
+  useKitsState,
+} from '@/feature/kit';
 import { TabsBar, useBuildPersistence } from '@/feature/persistence';
 import { AppFooterPortal } from '@/ui';
 
@@ -70,6 +77,9 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
       })
     : null;
   const activeItem = items[activeSpot];
+  const remainingTech = activeItem
+    ? computeRemainingTech(activeItem.tech, kits)
+    : 0;
   const selectCatalogueTab = (tab: CatalogueTab) => {
     setCatalogueFilter(tab);
   };
@@ -104,9 +114,17 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     setDrug(drug.id);
   };
 
+  /** Kits only go on an item within the tech it has left. */
+  const addKitToActiveSpot = (kit: Kit) => {
+    if (!activeItem || !canAffordKit(kit.tech, remainingTech)) return;
+    addKit(activeSpot, kit);
+  };
+
   const changeKitNumber = (index: number, delta: number) => {
     const selectedKit = kits[index];
     if (!selectedKit) return;
+    if (delta > 0 && !canAffordKit(selectedKit.kit.tech * delta, remainingTech))
+      return;
     setKitNumber(activeSpot, index, Math.max(1, selectedKit.number + delta));
   };
 
@@ -121,6 +139,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     sensors,
   } = useWorkbenchDnd({
     activeItem,
+    remainingTech,
     addKit,
     onSpotChange: focusSpot,
     setDrug,
@@ -160,7 +179,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           onSelectEquipmentSpot={selectEquipmentSpot}
           onEquip={equipItem}
           onActivateDrug={activateDrug}
-          onAddKit={(kit: Kit) => addKit(activeSpot, kit)}
+          onAddKit={addKitToActiveSpot}
         />
         <WorkbenchWorkspace
           persistence={persistence}

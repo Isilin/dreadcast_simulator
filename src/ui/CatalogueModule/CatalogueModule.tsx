@@ -18,6 +18,13 @@ interface CatalogueModuleProps {
    * outlines the card in red.
    */
   alert?: ReactNode;
+  /**
+   * Why the card cannot be used, shown in it at full strength while the rest
+   * dims (the card is disabled).
+   */
+  note?: string;
+  /** Longer explanation on hover. */
+  title?: string;
   disabled?: boolean;
   onClick: () => void;
 }
@@ -31,6 +38,8 @@ export const CatalogueModule = ({
   image,
   children,
   alert,
+  note,
+  title,
   disabled = false,
   onClick,
 }: CatalogueModuleProps) => {
@@ -45,12 +54,14 @@ export const CatalogueModule = ({
       className={styles.module}
       data-dragging={isDragging}
       data-alert={Boolean(alert)}
+      title={title}
     >
       <button
         ref={setNodeRef}
         type="button"
         className={styles.select}
         data-with-visual={Boolean(image)}
+        data-noted={Boolean(note)}
         onClick={onClick}
         disabled={disabled}
         {...attributes}
@@ -66,6 +77,7 @@ export const CatalogueModule = ({
         ) : null}
         <span className={styles.name}>{name}</span>
         <small className={styles.detail}>{detail}</small>
+        {note ? <small className={styles.note}>{note}</small> : null}
         {children}
       </button>
       {alert ? <div className={styles.alert}>{alert}</div> : null}

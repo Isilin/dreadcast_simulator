@@ -18,6 +18,8 @@ interface CatalogueGridProps {
   isCatalogueLoading: boolean;
   isCatalogueUnavailable: boolean;
   meetsPrerequisites: (prerequisites: Prerequisite[] | undefined) => boolean;
+  /** Tech left on the active item: kits costing more are refused. */
+  remainingTech: number;
   selectedDrugId: string | null;
   visibleDrugs: Drug[];
   visibleItems: Item[];
@@ -35,6 +37,7 @@ export const CatalogueGrid = ({
   isCatalogueLoading,
   isCatalogueUnavailable,
   meetsPrerequisites,
+  remainingTech,
   selectedDrugId,
   visibleDrugs,
   visibleItems,
@@ -72,6 +75,7 @@ export const CatalogueGrid = ({
             kit={kit}
             onAdd={() => onAddKit(kit)}
             disabled={!activeItem}
+            remainingTech={remainingTech}
             prerequisitesMet={meetsPrerequisites(kit.prerequisites)}
           />
         ))

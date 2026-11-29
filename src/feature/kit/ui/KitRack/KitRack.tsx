@@ -1,6 +1,8 @@
 import {
+  canAffordKit,
   computeRemainingTech,
   computeSpotTotalEffect,
+  describeTechShortfall,
   getTechBudgetStatus,
 } from '../../model/kit.rules';
 import type { KitSelection } from '../../model/kit.types';
@@ -113,8 +115,13 @@ export const KitRack = ({
                   type="button"
                   className={styles.step}
                   onClick={() => onIncrease(index)}
+                  disabled={!canAffordKit(kit.tech, remaining)}
                   aria-label={`Ajouter un ${kit.name}`}
-                  title={`Ajouter un ${kit.name}`}
+                  title={
+                    canAffordKit(kit.tech, remaining)
+                      ? `Ajouter un ${kit.name}`
+                      : describeTechShortfall(kit.tech, remaining)
+                  }
                 >
                   <PlusIcon />
                 </button>

@@ -70,6 +70,24 @@ export const computeRemainingTech = (
   kits: KitSelection[],
 ): number => itemTech - computeSpotTechCost(kits);
 
+/**
+ * A kit goes on an item only within the tech the item has left, as in the
+ * game: the simulator never builds what the game refuses.
+ */
+export const canAffordKit = (kitTech: number, remainingTech: number): boolean =>
+  kitTech <= remainingTech;
+
+/** Why a kit does not fit, in a few words for a catalogue card. */
+export const formatTechShortfall = (remainingTech: number): string =>
+  `Reste ${Math.max(0, remainingTech)} de tech`;
+
+/** Why a kit does not fit, as a sentence (titles, announcements). */
+export const describeTechShortfall = (
+  kitTech: number,
+  remainingTech: number,
+): string =>
+  `Tech insuffisante : ce kit demande ${kitTech}, il reste ${Math.max(0, remainingTech)} sur l’équipement.`;
+
 export const getTechBudgetStatus = (remaining: number): TechBudgetStatus => {
   if (remaining < 0) return 'over';
   if (remaining === 0) return 'full';

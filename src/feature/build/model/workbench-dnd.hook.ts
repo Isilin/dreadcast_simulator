@@ -23,11 +23,14 @@ import type { Item } from '@/feature/item';
 
 interface UseWorkbenchDndParams extends DropHandlerActions {
   activeItem: Item | null;
+  /** Tech left on the active item: a kit costing more is refused. */
+  remainingTech: number;
   onSpotChange: (spot: ItemSpot) => void;
 }
 
 export const useWorkbenchDnd = ({
   activeItem,
+  remainingTech,
   onSpotChange,
   ...actions
 }: UseWorkbenchDndParams) => {
@@ -70,6 +73,7 @@ export const useWorkbenchDnd = ({
       dragData: getDraggedData(active.data.current),
       dropData: getDropData(over?.data.current),
       activeItem,
+      remainingTech,
       ...actions,
     });
 

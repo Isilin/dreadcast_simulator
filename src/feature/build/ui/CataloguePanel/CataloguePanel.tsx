@@ -82,6 +82,7 @@ export const CataloguePanel = ({
     isCatalogueLoading,
     isCatalogueUnavailable,
     meetsPrerequisites,
+    remainingTech,
   } = useCatalogueResults({
     allItems,
     allKits,
@@ -152,6 +153,7 @@ export const CataloguePanel = ({
           isCatalogueLoading={isCatalogueLoading}
           isCatalogueUnavailable={isCatalogueUnavailable}
           meetsPrerequisites={meetsPrerequisites}
+          remainingTech={remainingTech}
           selectedDrugId={selectedDrugId}
           visibleDrugs={visibleDrugs}
           visibleItems={visibleItems}
