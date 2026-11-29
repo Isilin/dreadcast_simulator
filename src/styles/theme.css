@@ -8,7 +8,9 @@
   --border-strong: #2e414b;
   --text-primary: #ecf8fa;
   --text-secondary: #93a8b1;
-  --text-disabled: #63747c;
+  /* Quietest text: still 4.5:1 on every surface, dates and empty states
+     use it too. */
+  --text-disabled: #7a8b93;
   --action-primary: #20c9e8;
   --action-primary-strong: #53e4fc;
   --action-primary-muted: rgb(32 201 232 / 16%);
@@ -88,12 +90,18 @@
   --font-display: 'Chakra Petch', 'Segoe UI', sans-serif;
   --font-data: 'IBM Plex Mono', Consolas, monospace;
   --font: var(--font-data);
-  --font-size-xs: 10px;
-  --font-size-sm: 12px;
+  --font-size-xs: var(--type-caption);
+  --font-size-sm: var(--type-caption);
   --font-size: 14px;
   --font-size-lg: 16px;
   --font-size-xl: 18px;
   --font-size-xxl: 20px;
+
+  /* Type roles of the dense interface. Nothing reads below the caption: the
+     capitals labels keep their tracking, size and weight do the rest. */
+  --type-caption: 0.75rem; /* 12px: capitals labels, chips, metadata */
+  --type-ui: 0.8125rem; /* 13px: controls, names and figures of dense lists */
+  --type-body: 0.875rem; /* 14px: running text */
 }
 
 /* Light theme palette */
@@ -107,7 +115,7 @@
   --border-strong: #91adb4;
   --text-primary: #102126;
   --text-secondary: #506970;
-  --text-disabled: #778e94;
+  --text-disabled: #566b71;
   --action-primary: #007f96;
   --action-primary-strong: #00687c;
   --action-primary-muted: rgb(0 127 150 / 12%);

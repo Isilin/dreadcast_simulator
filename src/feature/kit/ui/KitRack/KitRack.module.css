@@ -18,7 +18,7 @@
 .label {
   margin: 0;
   color: var(--action-primary);
-  font: 600 11px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -35,7 +35,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--small-radius);
   color: var(--text-secondary);
-  font: 600 11px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
 }
 
 .budget strong {
@@ -69,7 +69,7 @@
   align-items: center;
   gap: var(--space-2);
   color: var(--text-secondary);
-  font: 600 10px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
 }
 
 .list {
@@ -103,7 +103,7 @@
 .name {
   overflow: hidden;
   color: var(--text-primary);
-  font: 600 11px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -114,7 +114,7 @@
 
 .tech {
   color: var(--text-secondary);
-  font: 400 9px/1.2 var(--font-data);
+  font: 400 var(--type-caption)/1.2 var(--font-data);
 }
 
 .controls {
@@ -157,7 +157,7 @@
 .count {
   min-width: 20px;
   color: var(--text-primary);
-  font: 700 12px/1 var(--font-data);
+  font: 700 var(--type-caption)/1 var(--font-data);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -174,7 +174,7 @@
 .emptyState {
   margin: var(--space-2) 0;
   color: var(--text-secondary);
-  font: 400 12px/1.5 var(--font-data);
+  font: 400 var(--type-caption)/1.5 var(--font-data);
 }
 
 @media (max-width: 1100px) {

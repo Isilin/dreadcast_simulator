@@ -80,7 +80,7 @@
 
 .name {
   color: var(--text-secondary);
-  font: 600 10px/1 var(--font-data);
+  font: 600 var(--type-caption)/1 var(--font-data);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -151,13 +151,13 @@
 
 .summary strong {
   color: var(--text-primary);
-  font: 600 13px/1.2 var(--font-data);
+  font: 600 var(--type-ui)/1.2 var(--font-data);
 }
 
 .summary span,
 .summary small {
   color: var(--text-secondary);
-  font: 400 10px/1.3 var(--font-data);
+  font: 400 var(--type-caption)/1.3 var(--font-data);
 }
 
 .damageControl {
@@ -173,7 +173,7 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   background: var(--surface-sunken);
-  font: 600 10px/1 var(--font-data);
+  font: 600 var(--type-caption)/1 var(--font-data);
 }
 
 .damageControl select {
@@ -182,7 +182,7 @@
   border-radius: var(--small-radius);
   color: var(--text-primary);
   background: var(--surface-raised);
-  font: 600 10px/1 var(--font-data);
+  font: 600 var(--type-caption)/1 var(--font-data);
 }
 
 /* Tall screens: room for a second line of effects. */

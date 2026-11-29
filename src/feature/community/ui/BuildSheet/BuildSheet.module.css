@@ -15,8 +15,8 @@
 .heading {
   margin: 0;
   color: var(--text-secondary);
-  font: 600 10px/1.2 var(--font-data);
-  letter-spacing: 0.12em;
+  font: 600 var(--type-caption)/1.2 var(--font-data);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -49,7 +49,7 @@
 
 .slotLabel {
   color: var(--text-secondary);
-  font: 600 10px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
 }
 
 .item {
@@ -61,20 +61,20 @@
 
 .itemName {
   margin: 0;
-  font: 600 12px/1.3 var(--font-data);
+  font: 600 var(--type-caption)/1.3 var(--font-data);
   overflow-wrap: anywhere;
 }
 
 .itemMeta {
   margin: 0;
   color: var(--text-secondary);
-  font: 400 10px/1.3 var(--font-data);
+  font: 400 var(--type-caption)/1.3 var(--font-data);
 }
 
 .empty {
   margin: 0;
   color: var(--text-disabled);
-  font: 400 11px/1.3 var(--font-data);
+  font: 400 var(--type-caption)/1.3 var(--font-data);
 }
 
 .kits {
@@ -92,7 +92,7 @@
   border-radius: var(--rounded-radius);
   background: var(--surface-sunken);
   color: var(--text-secondary);
-  font: 500 10px/1.3 var(--font-data);
+  font: 500 var(--type-caption)/1.3 var(--font-data);
 }
 
 .implants {
@@ -102,7 +102,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 400 12px/1.4 var(--font-data);
+  font: 400 var(--type-caption)/1.4 var(--font-data);
 }
 
 .implants strong {
@@ -111,7 +111,7 @@
 
 .drug {
   margin: 0;
-  font: 400 12px/1.4 var(--font-data);
+  font: 400 var(--type-caption)/1.4 var(--font-data);
 }
 
 .stats {
@@ -129,7 +129,7 @@
   padding: var(--space-1) var(--space-2);
   border-radius: var(--small-radius);
   background: var(--surface-sunken);
-  font: 400 11px/1.3 var(--font-data);
+  font: 400 var(--type-caption)/1.3 var(--font-data);
 }
 
 .stat dt {

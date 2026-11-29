@@ -51,6 +51,7 @@ const SHEET_LABELS: Partial<Record<Stat, string>> = {
   criticalCacChance: 'Chance de critique CaC',
   criticalCacDamage: 'Dégâts critiques CaC',
   criticalHitDamage: 'Dégâts critiques Tir',
+  raceDamage: 'Dégâts autres races',
 };
 
 export interface StatLine {

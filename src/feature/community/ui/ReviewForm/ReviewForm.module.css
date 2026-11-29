@@ -22,7 +22,7 @@
   margin: 0;
   justify-self: end;
   color: var(--text-disabled);
-  font: 400 10px/1 var(--font-data);
+  font: 400 var(--type-caption)/1 var(--font-data);
 }
 
 .error {
@@ -32,7 +32,7 @@
 .success {
   margin: 0;
   color: var(--status-success);
-  font: 400 12px/1.4 var(--font-data);
+  font: 400 var(--type-caption)/1.4 var(--font-data);
 }
 
 .actions {

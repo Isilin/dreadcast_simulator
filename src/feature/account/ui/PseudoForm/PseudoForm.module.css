@@ -7,7 +7,7 @@
 .hint {
   margin: 0 0 var(--space-2);
   color: var(--text-secondary);
-  font: 400 12px/1.5 var(--font-data);
+  font: 400 var(--type-caption)/1.5 var(--font-data);
 }
 
 .hint strong {
@@ -16,7 +16,7 @@
 
 .label {
   color: var(--text-secondary);
-  font: 600 10px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -28,7 +28,7 @@
   border-radius: var(--small-radius);
   background: var(--surface-sunken);
   color: var(--text-primary);
-  font: 600 13px/1.2 var(--font-data);
+  font: 600 var(--type-ui)/1.2 var(--font-data);
 
   &:focus-visible {
     border-color: var(--action-primary);
@@ -44,7 +44,7 @@
 .error {
   margin: 0;
   color: var(--status-danger);
-  font: 400 12px/1.4 var(--font-data);
+  font: 400 var(--type-caption)/1.4 var(--font-data);
 }
 
 .submit {
@@ -55,7 +55,7 @@
   border-radius: var(--small-radius);
   background: var(--action-primary-muted);
   color: var(--action-primary-strong);
-  font: 600 11px/1 var(--font-data);
+  font: 600 var(--type-caption)/1 var(--font-data);
   cursor: pointer;
 
   &:hover:not(:disabled),

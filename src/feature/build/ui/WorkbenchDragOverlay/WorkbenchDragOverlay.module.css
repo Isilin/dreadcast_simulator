@@ -38,12 +38,12 @@
 
 .text strong {
   overflow: hidden;
-  font: 600 12px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .text small {
   color: var(--text-secondary);
-  font: 400 10px/1.2 var(--font-data);
+  font: 400 var(--type-caption)/1.2 var(--font-data);
 }

@@ -71,8 +71,8 @@
 .eyebrow {
   margin: 0 0 4px;
   color: var(--action-primary);
-  font: 600 10px/1.2 var(--font-data);
-  letter-spacing: 0.1em;
+  font: 600 var(--type-caption)/1.2 var(--font-data);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 

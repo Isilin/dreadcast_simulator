@@ -7,13 +7,14 @@
   list-style: none;
 }
 
+/* Two effects side by side on a catalogue card, at the caption size. */
 .effect {
-  padding: 2px 4px;
+  padding: 2px 3px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--small-radius);
   color: var(--text-secondary);
   background: var(--surface-sunken);
-  font: 600 9px/1.1 var(--font-data);
+  font: 600 var(--type-caption)/1.1 var(--font-data);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

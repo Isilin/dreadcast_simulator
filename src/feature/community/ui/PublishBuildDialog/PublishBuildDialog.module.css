@@ -12,7 +12,7 @@
 .hint {
   margin: 0;
   color: var(--text-disabled);
-  font: 400 11px/1.4 var(--font-data);
+  font: 400 var(--type-caption)/1.4 var(--font-data);
 }
 
 .label {
@@ -35,7 +35,7 @@
 .success {
   margin: 0;
   color: var(--status-success);
-  font: 600 13px/1.5 var(--font-data);
+  font: 600 var(--type-ui)/1.5 var(--font-data);
 }
 
 .actions {

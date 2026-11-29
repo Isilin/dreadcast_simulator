@@ -12,18 +12,18 @@
   justify-content: space-between;
   margin: 0;
   color: var(--text-secondary);
-  font: 600 11px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
 }
 
 .summary > span {
   color: var(--text-primary);
-  font: 700 12px/1 var(--font-data);
+  font: 700 var(--type-caption)/1 var(--font-data);
 }
 
 .message {
   margin: 0;
   color: var(--text-secondary);
-  font: 400 12px/1.5 var(--font-data);
+  font: 400 var(--type-caption)/1.5 var(--font-data);
 }
 
 .list {
@@ -75,7 +75,7 @@
 .name {
   overflow: hidden;
   color: var(--text-primary);
-  font: 600 11px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

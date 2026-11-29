@@ -37,14 +37,14 @@
 
 .name {
   overflow: hidden;
-  font: 600 11px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .meta {
   color: var(--text-secondary);
-  font: 400 9px/1.2 var(--font-data);
+  font: 400 var(--type-caption)/1.2 var(--font-data);
 }
 
 .item[data-dragging='true'] .select {
