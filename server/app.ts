@@ -26,7 +26,7 @@ export const createApp = (deps: Deps) => {
   const api = new OpenAPIHono()
     .route('/', catalogRoutes(deps.catalog))
     .route('/', authRoutes(deps.auth, auth))
-    .route('/', buildRoutes(deps.builds, auth))
+    .route('/', buildRoutes(deps, auth))
     .route('/', subscriptionRoutes(deps.subscriptions, auth))
     .route('/', profileRoutes(deps.profiles, auth))
     .route('/', communityRoutes(deps, auth))

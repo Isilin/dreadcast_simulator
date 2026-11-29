@@ -1,3 +1,8 @@
+import {
+  createSaveQueue,
+  type SaveQueueState,
+  type SaveResult,
+} from './build-save-queue';
 import type { BuildSnapshot } from './persistence.service';
 
 import { requireSession } from '@/feature/auth';
@@ -23,16 +28,6 @@ const toApiSlot = (slot: string): number => {
     throw new Error('Slot de build invalide.');
   }
   return numericSlot;
-};
-
-/**
- * Saves still in flight. A reload must not read the builds before they land,
- * otherwise an edit flushed on unmount would be overwritten by stale data.
- */
-const pendingUpserts = new Set<Promise<unknown>>();
-
-const waitForPendingBuildSaves = async (): Promise<void> => {
-  await Promise.allSettled([...pendingUpserts]);
 };
 
 export const fetchRemoteBuilds = async (
@@ -65,25 +60,24 @@ export const fetchRemoteBuilds = async (
   );
 };
 
-interface UpsertRemoteBuildParams {
-  slot: string;
-  snapshot: BuildSnapshot;
-}
-
-const sendUpsertRemoteBuild = async ({
-  slot,
-  snapshot,
-}: UpsertRemoteBuildParams): Promise<BuildSnapshot> => {
+const sendUpsertRemoteBuild = async (
+  slot: string,
+  snapshot: BuildSnapshot,
+): Promise<BuildSnapshot> => {
   await requireSession();
   const numericSlot = toApiSlot(slot);
   const saved = await callApi(
     (client) =>
-      client.api.builds.$put({
-        json: {
-          slot: numericSlot,
-          snapshot: snapshot as unknown as Record<string, unknown>,
+      client.api.builds.$put(
+        {
+          json: {
+            slot: numericSlot,
+            snapshot: snapshot as unknown as Record<string, unknown>,
+          },
         },
-      }),
+        // Lets the save of the last edit finish when the tab closes.
+        { init: { keepalive: true } },
+      ),
     {
       ErrorClass: PersistenceRepositoryError,
       failed: {
@@ -99,6 +93,34 @@ const sendUpsertRemoteBuild = async ({
     savedAt: new Date(saved.saved_at).getTime(),
   };
 };
+
+/**
+ * One queue for the whole app: the saves of every slot go out one at a time
+ * and in order, and outlive the workbench (an edit flushed when leaving it
+ * still lands).
+ */
+const remoteSaves = createSaveQueue<BuildSnapshot, BuildSnapshot>(
+  sendUpsertRemoteBuild,
+);
+
+/** Saves the whole build of a slot, after the saves already queued. */
+export const saveRemoteBuild = (
+  slot: string,
+  snapshot: BuildSnapshot,
+): Promise<SaveResult<BuildSnapshot, BuildSnapshot>> =>
+  remoteSaves.enqueue(slot, snapshot);
+
+export const getRemoteSaveState = () => remoteSaves.getState();
+
+export const subscribeRemoteSaves = (
+  listener: (state: SaveQueueState) => void,
+) => remoteSaves.subscribe(listener);
+
+/**
+ * Reads and deletions wait for the queued saves: otherwise an edit flushed
+ * on unmount would be overwritten by stale data, or recreate a deleted build.
+ */
+const waitForPendingBuildSaves = () => remoteSaves.idle();
 
 /**
  * Deletes the build of a slot: the next slots move up. A build missing on the
@@ -129,15 +151,4 @@ export const deleteRemoteBuild = async (slot: string): Promise<void> => {
       throw error;
     }
   }
-};
-
-export const upsertRemoteBuild = (
-  params: UpsertRemoteBuildParams,
-): Promise<BuildSnapshot> => {
-  const request = sendUpsertRemoteBuild(params);
-  pendingUpserts.add(request);
-  void request
-    .finally(() => pendingUpserts.delete(request))
-    .catch(() => undefined);
-  return request;
 };

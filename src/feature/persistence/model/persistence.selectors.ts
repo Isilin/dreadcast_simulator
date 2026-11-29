@@ -69,28 +69,53 @@ export const getBuildNameForSlot = (
     : getDefaultBuildName(slot);
 };
 
+/**
+ * Slots that can be opened: the existing builds and the next free slot.
+ * The server keeps the slots without gaps, so a build started further away
+ * would land in the next free slot anyway.
+ */
+export const getSelectableSlots = (
+  slots: string[],
+  builds: Record<string, BuildSnapshot>,
+): string[] => {
+  const nextFreeSlot = Object.keys(builds).length + 1;
+  return slots.filter((slot) => Number.parseInt(slot, 10) <= nextFreeSlot);
+};
+
+/** JSON with sorted object keys: Postgres jsonb does not keep their order. */
+const stableStringify = (value: unknown): string =>
+  JSON.stringify(value, (_key, nested: unknown) =>
+    nested && typeof nested === 'object' && !Array.isArray(nested)
+      ? Object.fromEntries(
+          Object.entries(nested).sort(([a], [b]) => a.localeCompare(b)),
+        )
+      : nested,
+  );
+
+const buildContent = (build: BuildSnapshot) =>
+  stableStringify({
+    profile: build.profile,
+    implants: build.implants,
+    items: build.items,
+    kits: build.kits,
+    drug: build.drug ?? null,
+    titles: build.titles ?? [],
+  });
+
+/** Same equipment, implants, profile, drug and titles (name and date aside). */
 export const areBuildsEqual = (
   previousBuild: BuildSnapshot | null | undefined,
   nextBuild: BuildSnapshot | null | undefined,
 ): boolean => {
   if (!previousBuild || !nextBuild) return previousBuild === nextBuild;
 
-  return (
-    JSON.stringify({
-      profile: previousBuild.profile,
-      implants: previousBuild.implants,
-      items: previousBuild.items,
-      kits: previousBuild.kits,
-      drug: previousBuild.drug,
-      titles: previousBuild.titles ?? [],
-    }) ===
-    JSON.stringify({
-      profile: nextBuild.profile,
-      implants: nextBuild.implants,
-      items: nextBuild.items,
-      kits: nextBuild.kits,
-      drug: nextBuild.drug,
-      titles: nextBuild.titles ?? [],
-    })
-  );
+  return buildContent(previousBuild) === buildContent(nextBuild);
 };
+
+/** Same content and same name: nothing left to save. */
+export const isSameBuild = (
+  previousBuild: BuildSnapshot | null | undefined,
+  nextBuild: BuildSnapshot | null | undefined,
+): boolean =>
+  areBuildsEqual(previousBuild, nextBuild) &&
+  previousBuild?.name === nextBuild?.name;

@@ -17,10 +17,44 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
     setActive,
     builds,
     slots,
+    selectableSlots,
     storageMode,
     hasUnlimitedSlots,
     getBuildName,
+    loadError,
+    retryLoad,
+    saveState,
+    retrySaves,
   } = persistence;
+  const nextFreeSlot = selectableSlots[selectableSlots.length - 1];
+
+  const renderStatus = (slot: string) => {
+    if (loadError) {
+      return (
+        <span role="alert" className={styles.error}>
+          Builds non chargés : rien n’est sauvegardé.{' '}
+          <button type="button" className={styles.retry} onClick={retryLoad}>
+            Réessayer
+          </button>
+        </span>
+      );
+    }
+    if (saveState.failedSlots.has(slot)) {
+      return (
+        <span role="alert" className={styles.error}>
+          Non sauvegardé.{' '}
+          <button type="button" className={styles.retry} onClick={retrySaves}>
+            Réessayer
+          </button>
+        </span>
+      );
+    }
+    const savedAt = builds[slot]?.savedAt;
+    if (savedAt) {
+      return new Date(savedAt).toLocaleString('fr-FR');
+    }
+    return <span style={{ opacity: 0.5 }}>Vide</span>;
+  };
 
   const handleAddSlot = async () => {
     if (storageMode === 'local') {
@@ -48,7 +82,12 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
           <Tabs.Tab
             key={s}
             value={s}
-            title={getBuildName(s)}
+            disabled={!selectableSlots.includes(s)}
+            title={
+              selectableSlots.includes(s)
+                ? getBuildName(s)
+                : `Commencez par le slot ${nextFreeSlot}`
+            }
             className={
               active === s
                 ? `${styles.tab} ${styles.active}`
@@ -70,11 +109,7 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
       </Tabs.List>
       {slots.map((s) => (
         <Tabs.Panel key={s} value={s} className={styles.panel}>
-          {builds[s]?.savedAt ? (
-            new Date(builds[s].savedAt!).toLocaleString('fr-FR')
-          ) : (
-            <span style={{ opacity: 0.5 }}>Vide</span>
-          )}
+          {renderStatus(s)}
         </Tabs.Panel>
       ))}
     </Tabs.Root>

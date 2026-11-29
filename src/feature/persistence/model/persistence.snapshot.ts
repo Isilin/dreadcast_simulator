@@ -1,3 +1,4 @@
+import { areBuildsEqual } from './persistence.selectors';
 import {
   getDefaultBuildName,
   restoreItems,
@@ -52,6 +53,10 @@ export const readBuildStoreState = (): BuildStoreState => ({
   titles: useTitleStore.getState().titles,
 });
 
+/**
+ * Build of the stores, with the name of the slot's build. `savedAt` stays
+ * the date of the last save until this one is saved.
+ */
 export const createBuildSnapshot = (
   slot: string,
   state: BuildStoreState,
@@ -64,8 +69,21 @@ export const createBuildSnapshot = (
   drug: state.drug,
   titles: state.titles,
   name: previousBuild?.name ?? getDefaultBuildName(slot),
-  savedAt: Date.now(),
+  savedAt: previousBuild?.savedAt,
 });
+
+const initialStoreState: BuildStoreState = {
+  profile: profileInitialState,
+  implants: implantsInitialState,
+  items: itemsInitialState,
+  kits: kitsInitialState,
+  drug: drugsInitialState,
+  titles: titlesInitialState,
+};
+
+/** A build nobody touched: nothing worth keeping. */
+export const isEmptyBuild = (build: BuildSnapshot): boolean =>
+  areBuildsEqual(build, createBuildSnapshot('1', initialStoreState));
 
 export const restoreBuildToStores = (
   build: BuildSnapshot,

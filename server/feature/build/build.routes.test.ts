@@ -6,6 +6,7 @@ import { makeTestApi, VALID_TOKEN } from '../../testing/test-api.js';
 
 let rows: BuildRow[] = [];
 let refuseDeletion = false;
+let subscriber = false;
 
 beforeEach(() => {
   rows = [
@@ -14,9 +15,21 @@ beforeEach(() => {
     { id: 'b', snapshot: '{"name":"second"}', saved_at: '2026-01-02T00:00:00Z' },
   ];
   refuseDeletion = false;
+  subscriber = false;
 });
 
+const addBuilds = (count: number) => {
+  for (let index = 0; index < count; index += 1) {
+    rows.push({
+      id: `extra-${index}`,
+      snapshot: {},
+      saved_at: '2026-01-03T00:00:00Z',
+    });
+  }
+};
+
 const request = makeTestApi({
+  subscriptions: { hasActive: async () => subscriber },
   builds: {
     // A copy, like a fresh query result.
     listOrdered: async () => [...rows],
@@ -110,17 +123,71 @@ describe('PUT /api/builds', () => {
     expect(rows).toHaveLength(2);
   });
 
-  it('creates a build on the next slot', async () => {
+  it('creates a build in the next free slot', async () => {
     const response = await request('/api/builds', {
       ...auth,
       method: 'PUT',
-      body: { slot: 7, snapshot: { name: 'third' } },
+      body: { slot: 3, snapshot: { name: 'third' } },
     });
 
+    expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       slot: 3,
       snapshot: { name: 'third' },
     });
+    expect(rows).toHaveLength(3);
+  });
+
+  it('refuses a slot past the next free one instead of moving the build', async () => {
+    const response = await request('/api/builds', {
+      ...auth,
+      method: 'PUT',
+      body: { slot: 7, snapshot: { name: 'seventh' } },
+    });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'Slot de build invalide.' });
+    expect(rows).toHaveLength(2);
+  });
+
+  it('refuses a sixth build to a free account', async () => {
+    addBuilds(3);
+    const response = await request('/api/builds', {
+      ...auth,
+      method: 'PUT',
+      body: { slot: 6, snapshot: { name: 'sixth' } },
+    });
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({
+      error: 'Limite de builds atteinte : abonnez-vous pour en créer davantage.',
+    });
+    expect(rows).toHaveLength(5);
+  });
+
+  it('lets a subscriber create more than five builds', async () => {
+    addBuilds(3);
+    subscriber = true;
+    const response = await request('/api/builds', {
+      ...auth,
+      method: 'PUT',
+      body: { slot: 6, snapshot: { name: 'sixth' } },
+    });
+
+    expect(response.status).toBe(200);
+    expect(rows).toHaveLength(6);
+  });
+
+  it('still updates the builds past the limit of an expired subscriber', async () => {
+    addBuilds(4);
+    const response = await request('/api/builds', {
+      ...auth,
+      method: 'PUT',
+      body: { slot: 6, snapshot: { name: 'renamed' } },
+    });
+
+    expect(response.status).toBe(200);
+    expect(rows[5].snapshot).toEqual({ name: 'renamed' });
   });
 
   it('answers 400 with the legacy message on an invalid payload', async () => {

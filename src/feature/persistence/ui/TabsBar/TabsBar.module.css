@@ -51,6 +51,13 @@
   &.inactive {
     background: var(--surface-interactive);
   }
+
+  &[data-disabled] {
+    border-color: transparent;
+    color: var(--text-disabled);
+    background: transparent;
+    cursor: not-allowed;
+  }
 }
 
 .addTab {
@@ -82,4 +89,23 @@
   padding: var(--space-1) 0;
   color: var(--text-secondary);
   font: 400 10px/1.2 var(--font-data);
+}
+
+.error {
+  color: var(--status-danger);
+}
+
+.retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 }

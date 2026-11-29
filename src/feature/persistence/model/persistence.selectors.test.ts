@@ -4,6 +4,8 @@ import {
   areBuildsEqual,
   getBuildNameForSlot,
   getBuildSlots,
+  getSelectableSlots,
+  isSameBuild,
   parseSlot,
   resolveInitialSlot,
 } from './persistence.selectors';
@@ -103,6 +105,46 @@ describe('persistence selectors', () => {
     expect(
       areBuildsEqual(createSnapshot(), createSnapshot({ titles: [] })),
     ).toBe(true);
+  });
+
+  it('ignores the key order changed by the database', () => {
+    const build = createSnapshot({
+      items: {
+        ...createSnapshot().items,
+        rightArm: { id: 'sabre', damageBonus: 3 },
+      },
+    });
+    const reordered = JSON.parse(
+      JSON.stringify(build, (_key, value: unknown) =>
+        value && typeof value === 'object' && !Array.isArray(value)
+          ? Object.fromEntries(Object.entries(value).reverse())
+          : value,
+      ),
+    ) as BuildSnapshot;
+
+    expect(JSON.stringify(reordered)).not.toBe(JSON.stringify(build));
+    expect(areBuildsEqual(build, reordered)).toBe(true);
+  });
+
+  it('tells a renamed build apart', () => {
+    expect(
+      isSameBuild(createSnapshot({ name: 'A' }), createSnapshot({ name: 'A' })),
+    ).toBe(true);
+    expect(
+      isSameBuild(createSnapshot({ name: 'A' }), createSnapshot({ name: 'B' })),
+    ).toBe(false);
+  });
+
+  it('opens the existing builds and the next free slot only', () => {
+    const slots = ['1', '2', '3', '4', '5'];
+
+    expect(getSelectableSlots(slots, {})).toEqual(['1']);
+    expect(
+      getSelectableSlots(slots, {
+        '1': createSnapshot(),
+        '2': createSnapshot(),
+      }),
+    ).toEqual(['1', '2', '3']);
   });
 
   it('compares missing builds safely', () => {
