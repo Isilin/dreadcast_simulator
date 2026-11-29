@@ -18,6 +18,9 @@ const plan: SubscriptionPlan = {
 
 const created: Array<{ plan: SubscriptionPlan; endsAt: string }> = [];
 
+const PENDING_ID = '3f0c6a52-6d1e-4b8a-9f62-2a1d0c7e5b11';
+const cancelled: string[] = [];
+
 const request = makeTestApi({
   subscriptions: {
     activePlans: async () => [plan],
@@ -43,6 +46,10 @@ const request = makeTestApi({
         validated_by: null,
         created_at: range.startsAt,
       };
+    },
+    cancelPending: async (id) => {
+      cancelled.push(id);
+      return id === PENDING_ID;
     },
   },
 });
@@ -100,5 +107,45 @@ describe('subscriptions', () => {
     expect(await response.json()).toEqual({
       error: 'Payload abonnement invalide.',
     });
+  });
+
+  it('withdraws a pending request', async () => {
+    expect(
+      (
+        await request(`/api/subscriptions/${PENDING_ID}`, {
+          method: 'DELETE',
+        })
+      ).status,
+    ).toBe(401);
+
+    const response = await request(`/api/subscriptions/${PENDING_ID}`, {
+      ...auth,
+      method: 'DELETE',
+    });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ id: PENDING_ID });
+    expect(cancelled).toEqual([PENDING_ID]);
+  });
+
+  it('answers 404 when no pending request has this id', async () => {
+    const response = await request(
+      '/api/subscriptions/9b2d4c1e-0f3a-4e5b-8c6d-7e8f9a0b1c2d',
+      { ...auth, method: 'DELETE' },
+    );
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({
+      error: 'Aucune demande en attente à annuler.',
+    });
+  });
+
+  it('answers 400 for an id that is not a uuid', async () => {
+    const response = await request('/api/subscriptions/abc', {
+      ...auth,
+      method: 'DELETE',
+    });
+
+    expect(response.status).toBe(400);
   });
 });

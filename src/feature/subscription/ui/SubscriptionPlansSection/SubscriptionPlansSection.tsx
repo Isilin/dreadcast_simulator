@@ -7,9 +7,8 @@ interface SubscriptionPlansSectionProps {
   isLoading: boolean;
   isError: boolean;
   queryError: unknown;
-  createError: unknown;
-  isMutating: boolean;
-  onChoosePlan: (planCode: string) => void;
+  hasPendingRequest: boolean;
+  onChoosePlan: (plan: SubscriptionPlan) => void;
 }
 
 const getErrorMessage = (error: unknown, fallbackMessage: string) => {
@@ -21,41 +20,28 @@ export const SubscriptionPlansSection = ({
   isLoading,
   isError,
   queryError,
-  createError,
-  isMutating,
+  hasPendingRequest,
   onChoosePlan,
-}: SubscriptionPlansSectionProps) => {
-  return (
-    <>
-      <section className={styles.grid} aria-label="Plans d'abonnement">
-        {isLoading ? (
-          <p className={styles.info}>Chargement des plans...</p>
-        ) : null}
+}: SubscriptionPlansSectionProps) => (
+  <section className={styles.grid} aria-label="Plans d'abonnement">
+    {isLoading ? <p className={styles.info}>Chargement des plans...</p> : null}
 
-        {isError ? (
-          <p className={styles.error}>
-            {getErrorMessage(
-              queryError,
-              "Erreur de chargement des plans d'abonnement.",
-            )}
-          </p>
-        ) : null}
+    {isError ? (
+      <p className={styles.error}>
+        {getErrorMessage(
+          queryError,
+          "Erreur de chargement des plans d'abonnement.",
+        )}
+      </p>
+    ) : null}
 
-        {plans.map((plan) => (
-          <SubscriptionPlanCard
-            key={plan.code}
-            plan={plan}
-            isPending={isMutating}
-            onChoosePlan={onChoosePlan}
-          />
-        ))}
-      </section>
-
-      {createError ? (
-        <p className={styles.error}>
-          {getErrorMessage(createError, 'Impossible de créer cet abonnement.')}
-        </p>
-      ) : null}
-    </>
-  );
-};
+    {plans.map((plan) => (
+      <SubscriptionPlanCard
+        key={plan.code}
+        plan={plan}
+        hasPendingRequest={hasPendingRequest}
+        onChoosePlan={onChoosePlan}
+      />
+    ))}
+  </section>
+);

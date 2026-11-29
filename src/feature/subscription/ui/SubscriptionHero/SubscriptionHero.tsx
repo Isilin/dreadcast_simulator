@@ -6,8 +6,9 @@ export const SubscriptionHero = () => {
       <p className={styles.overline}>Plans Premium</p>
       <h1 className={styles.title}>Abonnement</h1>
       <p className={styles.subtitle}>
-        Choisissez une durée, activez-la instantanément, et gardez un historique
-        clair de vos périodes. 1 an ingame correspond à 1 mois IRL.
+        Choisissez une durée et envoyez la demande, puis versez les crédits dans
+        le jeu : un administrateur active l’abonnement après vérification. 1 an
+        ingame correspond à 1 mois réel.
       </p>
     </section>
   );

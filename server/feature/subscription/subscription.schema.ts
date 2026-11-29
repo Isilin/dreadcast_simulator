@@ -33,5 +33,13 @@ export const CreateSubscriptionPayload = z.object({
   planCode: z.string().min(1),
 });
 
+export const SubscriptionParams = z.object({
+  id: z.uuid().openapi({ param: { name: 'id', in: 'path' } }),
+});
+
+export const CancelledSubscription = z
+  .object({ id: z.string() })
+  .openapi('CancelledSubscription');
+
 export type SubscriptionPlan = z.infer<typeof SubscriptionPlan>;
 export type Subscription = z.infer<typeof Subscription>;

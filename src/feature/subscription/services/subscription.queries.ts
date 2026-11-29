@@ -7,6 +7,7 @@ import {
   type SubscriptionRecord,
 } from '../model';
 import {
+  cancelSubscription,
   createSubscription,
   fetchSubscriptionPlans,
   fetchSubscriptions,
@@ -78,6 +79,21 @@ export const useCreateSubscription = () => {
     mutationFn: (planCode: SubscriptionPlanCode) =>
       createSubscription(planCode),
     onSuccess: () => {
+      return queryClient.invalidateQueries({
+        queryKey: subscriptionQueryKeys.all,
+      });
+    },
+  });
+};
+
+export const useCancelSubscription = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => cancelSubscription(id),
+    onSettled: () => {
+      // Refetched on failure too: the request may have been validated or
+      // withdrawn elsewhere in the meantime.
       return queryClient.invalidateQueries({
         queryKey: subscriptionQueryKeys.all,
       });

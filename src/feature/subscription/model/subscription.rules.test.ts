@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import {
   getActiveSubscription,
+  getPendingSubscriptions,
   isSubscriptionActive,
 } from './subscription.rules';
 
@@ -46,5 +47,20 @@ describe('subscription rules', () => {
 
     expect(getActiveSubscription([expired, active], now)?.id).toBe('active');
     expect(getActiveSubscription([expired], now)).toBeUndefined();
+  });
+});
+
+describe('getPendingSubscriptions', () => {
+  it('keeps the requests waiting for an admin, oldest first', () => {
+    const pending = getPendingSubscriptions([
+      { status: 'validated', createdAt: '2026-01-01', startsAt: '2026-01-01' },
+      { status: 'pending', createdAt: '2026-03-01', startsAt: '2026-03-01' },
+      { status: 'pending', createdAt: '2026-02-01', startsAt: '2026-02-01' },
+    ] as const);
+
+    expect(pending.map(({ createdAt }) => createdAt)).toEqual([
+      '2026-02-01',
+      '2026-03-01',
+    ]);
   });
 });

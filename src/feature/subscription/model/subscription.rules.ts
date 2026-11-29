@@ -20,3 +20,16 @@ export const getActiveSubscription = <T extends SubscriptionState>(
   now = Date.now(),
 ): T | undefined =>
   subscriptions.find((subscription) => isSubscriptionActive(subscription, now));
+
+/** Requests still waiting for an admin, oldest first. */
+export const getPendingSubscriptions = <
+  T extends Pick<SubscriptionRecord, 'status' | 'createdAt' | 'startsAt'>,
+>(
+  subscriptions: ReadonlyArray<T>,
+): T[] =>
+  subscriptions
+    .filter(({ status }) => status === 'pending')
+    // filter() already made a copy: sorting it leaves the input untouched.
+    .sort((a, b) =>
+      (a.createdAt || a.startsAt).localeCompare(b.createdAt || b.startsAt),
+    );

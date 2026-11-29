@@ -18,4 +18,9 @@ export interface SubscriptionRepo {
     plan: SubscriptionPlan,
     range: SubscriptionDateRange,
   ) => Promise<Subscription>;
+  /**
+   * Withdraws one of the user's pending requests; false when there is none
+   * with this id (unknown, someone else's, or already validated).
+   */
+  readonly cancelPending: (id: string) => Promise<boolean>;
 }

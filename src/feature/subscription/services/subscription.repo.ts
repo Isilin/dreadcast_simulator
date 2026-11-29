@@ -90,3 +90,23 @@ export const createSubscription = async (
 
   return toDomain(subscription);
 };
+
+/** Withdraws a request an admin has not validated yet. */
+export const cancelSubscription = async (id: string): Promise<void> => {
+  await ensureSession();
+  await callApi(
+    (client) => client.api.subscriptions[':id'].$delete({ param: { id } }),
+    {
+      ErrorClass: SubscriptionRepositoryError,
+      failed: {
+        code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.CANCEL_SUBSCRIPTION_FAILED,
+        message: 'Impossible d’annuler cette demande.',
+      },
+      invalid: {
+        code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.INVALID_CANCEL_PAYLOAD,
+        message: 'La réponse à l’annulation est invalide.',
+      },
+      apiMessage: true,
+    },
+  );
+};
