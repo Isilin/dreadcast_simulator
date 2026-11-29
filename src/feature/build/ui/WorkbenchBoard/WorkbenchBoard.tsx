@@ -3,6 +3,7 @@ import { computeSlotEffects } from '../../model/slot-effects';
 import type { CatalogueFilter } from '../../model/workbench.types';
 import {
   bodySlots,
+  targetsEquipmentSlot,
   weaponSlots,
   workbenchSlotLabels,
 } from '../../model/workbench.types';
@@ -70,7 +71,7 @@ export const WorkbenchBoard = ({
         }
         effects={isOffhand ? [] : computeSlotEffects(item, kitsBySpot[spot])}
         isOffhand={isOffhand}
-        isActive={catalogueFilter !== 'drugs' && activeSpot === spot}
+        isActive={targetsEquipmentSlot(catalogueFilter) && activeSpot === spot}
         draggedItem={draggedData?.kind === 'item' ? draggedData.item : null}
         onActivate={onActivateSpot}
         onDamageBonusChange={(bonus) => onDamageBonusChange(spot, bonus)}

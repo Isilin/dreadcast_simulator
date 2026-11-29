@@ -32,11 +32,19 @@ interface CatalogueFiltersProps {
   onSelectEquipmentSpot: (spot: ItemSpot) => void;
 }
 
-const searchLabels: Record<CatalogueFilter, string> = {
+/** Lists searched by name; implants and titles are short lists. */
+const searchLabels: Partial<Record<CatalogueFilter, string>> = {
   equipment: 'Rechercher un équipement',
   kits: 'Rechercher un kit',
   drugs: 'Rechercher une drogue',
 };
+
+const catalogueTabs: { tab: CatalogueTab; label: string }[] = [
+  { tab: 'equipment', label: 'Équipement' },
+  { tab: 'drugs', label: 'Drogues' },
+  { tab: 'implants', label: 'Implants' },
+  { tab: 'titles', label: 'Titres' },
+];
 
 export const CatalogueFilters = ({
   activeSpot,
@@ -56,6 +64,7 @@ export const CatalogueFilters = ({
   const activeTab = getCatalogueTab(catalogueFilter);
   const isKitView = catalogueFilter === 'kits';
   const activeItem = items[activeSpot];
+  const searchLabel = searchLabels[catalogueFilter];
 
   return (
     <div className={styles.filters}>
@@ -67,34 +76,34 @@ export const CatalogueFilters = ({
         </div>
       ) : (
         <div className={styles.modeTabs} role="tablist" aria-label="Catalogue">
-          <ModeTab
-            activeMode={activeTab}
-            mode="equipment"
-            onChange={onSelectCatalogueTab}
-          >
-            Équipement
-          </ModeTab>
-          <ModeTab
-            activeMode={activeTab}
-            mode="drugs"
-            onChange={onSelectCatalogueTab}
-          >
-            Drogues
-          </ModeTab>
+          {catalogueTabs.map(({ tab, label }) => (
+            <ModeTab
+              key={tab}
+              activeMode={activeTab}
+              mode={tab}
+              onChange={onSelectCatalogueTab}
+            >
+              {label}
+            </ModeTab>
+          ))}
         </div>
       )}
 
-      <label className="visuallyHidden" htmlFor="item-catalogue-search">
-        {searchLabels[catalogueFilter]}
-      </label>
-      <input
-        id="item-catalogue-search"
-        type="search"
-        className={styles.search}
-        value={query}
-        onChange={(event) => onQueryChange(event.target.value)}
-        placeholder={searchLabels[catalogueFilter]}
-      />
+      {searchLabel ? (
+        <>
+          <label className="visuallyHidden" htmlFor="item-catalogue-search">
+            {searchLabel}
+          </label>
+          <input
+            id="item-catalogue-search"
+            type="search"
+            className={styles.search}
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            placeholder={searchLabel}
+          />
+        </>
+      ) : null}
 
       {isKitView ? (
         <>

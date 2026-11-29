@@ -71,13 +71,14 @@ export const renameBuild = async (page: Page, name: string) => {
   await input.press('Enter');
 };
 
+/** Implants sit in the catalogue, next to the equipment and the drugs. */
 export const addFirstImplantLevel = async (page: Page) => {
   await page.getByRole('tab', { name: 'Implants' }).click();
   await page
     .getByRole('button', { name: /^Ajouter un niveau de / })
     .first()
     .click();
-  await page.getByRole('tab', { name: 'Statistiques' }).click();
+  await page.getByRole('tab', { name: 'Équipement' }).click();
 };
 
 /**
@@ -90,9 +91,7 @@ export const boardSummary = async (page: Page) => ({
     .getByRole('region', { name: /^Emplacement / })
     .allInnerTexts(),
   stats: await page
-    .getByRole('tablist', { name: 'Détails du build' })
-    .locator('xpath=..')
-    .getByRole('tabpanel')
+    .getByRole('region', { name: 'Statistiques', exact: true })
     .innerText(),
 });
 

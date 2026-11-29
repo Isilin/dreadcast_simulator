@@ -82,6 +82,19 @@
   font: 700 22px/1 var(--font-display);
 }
 
+.statStrip {
+  display: none;
+}
+
+@media (max-width: 1279px) {
+  .statStrip {
+    display: block;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+    background: color-mix(in srgb, var(--surface-sunken) 70%, transparent);
+  }
+}
+
 .body {
   display: flex;
   flex: 1;

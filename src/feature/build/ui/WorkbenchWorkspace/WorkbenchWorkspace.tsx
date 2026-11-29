@@ -21,6 +21,7 @@ import {
   BuildNameEditor,
   type BuildPersistenceState,
 } from '@/feature/persistence';
+import { StatStrip } from '@/feature/stats';
 import { ArrowLeftIcon } from '@/ui/Icon';
 
 // The Communauté code stays out of the workbench chunk until the button
@@ -107,6 +108,12 @@ export const WorkbenchWorkspace = ({
           </Suspense>
         </div>
       </header>
+
+      {/* The inspector drops below the fold under 1280px: the totals stay
+          above the board. */}
+      <div className={styles.statStrip}>
+        <StatStrip />
+      </div>
 
       <div className={styles.body}>
         {isKitView ? (

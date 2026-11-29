@@ -1,1 +1,2 @@
-export { Skills } from './skills';
+export * from './model';
+export * from './ui';

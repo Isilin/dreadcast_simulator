@@ -1,4 +1,5 @@
 .catalogue {
+  container: catalogue / inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -48,8 +49,19 @@
 
 .modeTabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, auto);
   gap: 6px;
+}
+
+.modeTabs > * {
+  padding-inline: 4px;
+}
+
+/* Narrow catalogue (between 900 and 1279px): two rows of two tabs. */
+@container catalogue (max-width: 250px) {
+  .modeTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .kitTab {
@@ -234,6 +246,14 @@
   overflow-y: auto;
 }
 
+/* Implants and titles: their panel owns the list and its scrolling. */
+.listPanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .emptyState {
   grid-column: 1 / -1;
   margin: var(--space-4) 0;
@@ -257,7 +277,8 @@
     overflow: visible;
   }
 
-  .grid {
+  .grid,
+  .listPanel {
     max-height: 60dvh;
   }
 

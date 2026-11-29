@@ -1,0 +1,106 @@
+.container {
+  container-type: inline-size;
+}
+
+.sheet {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.group {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.group thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-1) 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-base);
+  font: 600 10px/1.2 var(--font-data);
+  letter-spacing: 0.04em;
+  text-align: right;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+.group thead .groupName {
+  padding-left: 6px;
+  color: var(--text-primary);
+  letter-spacing: 0.1em;
+  text-align: left;
+}
+
+/* Wide enough for four digits with their sign: the names keep the rest. */
+.columnName {
+  width: 40px;
+  color: var(--text-secondary);
+}
+
+/* One column header is enough while the groups stack: the others keep
+   theirs for assistive technologies only. */
+.group:not(:first-child) .columnName {
+  opacity: 0;
+}
+
+.line > * {
+  padding: 2px 4px;
+  font: 400 13px/1.3 var(--font-data);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.line:nth-child(even) {
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+}
+
+.line:hover {
+  background: color-mix(in srgb, var(--action-primary) 10%, transparent);
+}
+
+.line > .label {
+  padding-left: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.base {
+  color: var(--text-secondary);
+}
+
+.bonus[data-sign='positive'] {
+  color: var(--status-success);
+}
+
+.bonus[data-sign='negative'] {
+  color: var(--status-danger);
+}
+
+.line > .total {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.line[data-empty] > .total {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* Wide inspector (below the three-column workbench): the groups sit side
+   by side and each one shows its own column headers. */
+@container (min-width: 544px) {
+  .sheet {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    align-items: start;
+    column-gap: var(--space-5);
+  }
+
+  .group:not(:first-child) .columnName {
+    opacity: 1;
+  }
+}

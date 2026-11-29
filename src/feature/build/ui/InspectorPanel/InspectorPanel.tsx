@@ -1,13 +1,10 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense } from 'react';
 
-import { ModeTab } from '../ModeTab';
 import { UnmetPrerequisitesNotice } from '../UnmetPrerequisitesNotice';
 import styles from './InspectorPanel.module.css';
 
-import { ImplantsPanel } from '@/feature/implant';
 import { GenderSelector, RaceSelector } from '@/feature/profile';
-import { Skills } from '@/feature/stats';
-import { TitlesPanel } from '@/feature/title';
+import { StatSheet } from '@/feature/stats';
 
 // The community entry point is lazy: the Communauté code stays out of the
 // workbench chunk until it renders.
@@ -19,54 +16,32 @@ const SimilarBuildsButton = lazy(() =>
   ),
 );
 
-type InspectorTab = 'stats' | 'implants' | 'titles';
-
-export const InspectorPanel = () => {
-  const [activeTab, setActiveTab] = useState<InspectorTab>('stats');
-
-  return (
-    <aside className={styles.inspector} aria-label="Inspecteur du build">
-      <section className={styles.section}>
-        <p className={styles.eyebrow}>Profil</p>
-        <div className={styles.profileControls}>
-          <GenderSelector />
-          <RaceSelector />
-        </div>
-      </section>
-      <section className={styles.tabsSection}>
-        <div
-          className={styles.tabs}
-          role="tablist"
-          aria-label="Détails du build"
-        >
-          <ModeTab activeMode={activeTab} mode="stats" onChange={setActiveTab}>
-            Statistiques
-          </ModeTab>
-          <ModeTab
-            activeMode={activeTab}
-            mode="implants"
-            onChange={setActiveTab}
-          >
-            Implants
-          </ModeTab>
-          <ModeTab activeMode={activeTab} mode="titles" onChange={setActiveTab}>
-            Titres
-          </ModeTab>
-        </div>
-        <div className={styles.tabPanel} role="tabpanel">
-          {activeTab === 'stats' ? (
-            <>
-              <UnmetPrerequisitesNotice />
-              <Skills />
-              <Suspense fallback={null}>
-                <SimilarBuildsButton />
-              </Suspense>
-            </>
-          ) : null}
-          {activeTab === 'implants' ? <ImplantsPanel /> : null}
-          {activeTab === 'titles' ? <TitlesPanel /> : null}
-        </div>
-      </section>
-    </aside>
-  );
-};
+/**
+ * Who the character is and what the build gives it: the stats stay in view
+ * whatever the catalogue shows, implants and titles included.
+ */
+export const InspectorPanel = () => (
+  <aside className={styles.inspector} aria-label="Inspecteur du build">
+    <section className={styles.profile} aria-labelledby="inspector-profile">
+      <h2 id="inspector-profile" className={styles.sectionTitle}>
+        Profil
+      </h2>
+      <div className={styles.profileControls}>
+        <GenderSelector />
+        <RaceSelector />
+      </div>
+    </section>
+    <section className={styles.stats} aria-labelledby="inspector-stats">
+      <h2 id="inspector-stats" className={styles.sectionTitle}>
+        Statistiques
+      </h2>
+      <UnmetPrerequisitesNotice />
+      <div className={styles.statsBody}>
+        <StatSheet />
+      </div>
+      <Suspense fallback={null}>
+        <SimilarBuildsButton />
+      </Suspense>
+    </section>
+  </aside>
+);
