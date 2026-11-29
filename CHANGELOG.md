@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.3](https://github.com/Isilin/dreadcast_simulator/compare/v1.3.2...v1.3.3) (2026-11-29)
+
+
+### Bug Fixes
+
+* **persistence:** keep every edit of a build when saving ([#89](https://github.com/Isilin/dreadcast_simulator/issues/89)) ([82c2d7f](https://github.com/Isilin/dreadcast_simulator/commit/82c2d7fbbb718309c1605c54cf95e2e48f0a571b))
+* **workbench:** show the equipment again when a slot is clicked after the drug slot ([#90](https://github.com/Isilin/dreadcast_simulator/issues/90)) ([f2870eb](https://github.com/Isilin/dreadcast_simulator/commit/f2870eb158bc26d437e467f6d4f3be2b07931ac3))
+
 ## [1.3.2](https://github.com/Isilin/dreadcast_simulator/compare/v1.3.1...v1.3.2) (2026-11-28)
 
 
