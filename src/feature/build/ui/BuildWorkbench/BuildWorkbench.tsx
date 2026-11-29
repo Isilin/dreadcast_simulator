@@ -3,9 +3,10 @@ import { useState } from 'react';
 
 import styles from './BuildWorkbench.module.css';
 import { useWorkbenchDnd } from '../../model/workbench-dnd.hook';
-import type {
-  CatalogueFilter,
-  CatalogueTab,
+import {
+  type CatalogueFilter,
+  type CatalogueTab,
+  getFilterOnSpotFocus,
 } from '../../model/workbench.types';
 import { CataloguePanel } from '../CataloguePanel';
 import { InspectorPanel } from '../InspectorPanel';
@@ -93,6 +94,12 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     setCatalogueFilter('equipment');
   };
 
+  /** Slot clicked on the board or dropped on: the drugs tab gives way. */
+  const focusSpot = (spot: ItemSpot) => {
+    setActiveSpot(spot);
+    setCatalogueFilter(getFilterOnSpotFocus);
+  };
+
   const equipItem = (item: Item) => {
     setItem(activeSpot, item);
     setActiveSpot(getEquippedSpot(activeSpot, item));
@@ -129,7 +136,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   } = useWorkbenchDnd({
     activeItem,
     addKit,
-    onSpotChange: setActiveSpot,
+    onSpotChange: focusSpot,
     setDrug,
     setItem,
   });
@@ -179,7 +186,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           kitsBySpot={kitsBySpot}
           draggedData={draggedData}
           selectedDrug={selectedDrug}
-          onActivateSpot={setActiveSpot}
+          onActivateSpot={focusSpot}
           onKitOpen={openKitPanel}
           onKitClose={() => setCatalogueFilter('equipment')}
           onDamageBonusChange={(spot: ItemSpot, bonus: DamageBonusType) =>
