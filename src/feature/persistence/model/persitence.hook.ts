@@ -1,10 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import { useBuildAutosave } from './autosave.hook';
 import { loadBuilds as loadAvailableBuilds } from './persistence.loader';
 import {
   getBuildNameForSlot,
   getBuildSlots,
+  getSelectableSlots,
   resolveInitialSlot,
 } from './persistence.selectors';
 import {
@@ -13,12 +21,15 @@ import {
   resetBuildStores,
   restoreBuildToStores,
 } from './persistence.snapshot';
+import type { SaveQueueState } from '../services/build-save-queue';
 import {
   deleteRemoteBuild,
   fetchRemoteBuilds,
-  upsertRemoteBuild,
+  getRemoteSaveState,
+  subscribeRemoteSaves,
 } from '../services/persistence.remote';
 import {
+  AUTHENTICATED_FREE_SLOTS,
   GUEST_SLOTS,
   getDefaultBuildName,
   readBuilds,
@@ -49,9 +60,17 @@ export interface BuildPersistenceState {
   setActive: (slot: string) => void;
   builds: Record<string, BuildSnapshot>;
   slots: string[];
+  /** Existing builds and the next free slot: the others are greyed out. */
+  selectableSlots: string[];
   maxVisibleSlots: number;
   hasUnlimitedSlots: boolean;
   storageMode: BuildStorageMode;
+  /** The builds could not be loaded: nothing is saved until a retry works. */
+  loadError: boolean;
+  retryLoad: () => void;
+  /** Saves of the account (always idle for a guest). */
+  saveState: SaveQueueState;
+  retrySaves: () => void;
   getBuildName: (slot: string) => string;
   setActiveBuildName: (name: string) => void;
   /**
@@ -66,6 +85,21 @@ export interface BuildPersistenceState {
   deleteActiveBuild: () => Promise<void>;
 }
 
+interface LoadOutcome {
+  /** Load that produced the current builds. */
+  key: string;
+  failed: boolean;
+}
+
+const NO_SAVES: SaveQueueState = { status: 'idle', failedSlots: new Set() };
+
+/** Latest build of a slot: an empty slot gets the stores' build. */
+const currentBuildOf = (
+  builds: Record<string, BuildSnapshot>,
+  slot: string,
+): BuildSnapshot =>
+  builds[slot] ?? createBuildSnapshot(slot, readBuildStoreState());
+
 export function useBuildPersistence({
   allItems,
   allKits,
@@ -77,7 +111,10 @@ export function useBuildPersistence({
     resolveInitialSlot(initialSlot, readLastActiveSlot()),
   );
   const [builds, setBuilds] = useState<Record<string, BuildSnapshot>>({});
-  const [isLoadingBuilds, setIsLoadingBuilds] = useState(true);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [loadOutcome, setLoadOutcome] = useState<LoadOutcome | null>(null);
+  // Bumped when the builds are replaced under the active slot (deletion).
+  const [restoreVersion, setRestoreVersion] = useState(0);
 
   const {
     isSubscriber: hasValidSubscription,
@@ -93,44 +130,68 @@ export function useBuildPersistence({
     [hasValidSubscription, isAuthenticated],
   );
 
+  // Signing in or out, or retrying, starts a new load: until it ends nothing
+  // is restored nor saved.
+  const loadKey = `${persistencePolicy.mode}:${session?.user?.id ?? ''}:${loadAttempt}`;
+  const isLoadingBuilds = loadOutcome?.key !== loadKey;
+  const loadError = !isLoadingBuilds && loadOutcome?.failed === true;
+
+  const remoteSaveState = useSyncExternalStore(
+    subscribeRemoteSaves,
+    getRemoteSaveState,
+  );
+
   const isRestoringRef = useRef(false);
   const activeRef = useRef(active);
   const buildsRef = useRef(builds);
   const policyRef = useRef(persistencePolicy);
-  const isLoadingBuildsRef = useRef(isLoadingBuilds);
+  const canSaveRef = useRef(false);
   const prevModeRef = useRef<BuildStorageMode | null>(null);
+  const loadedKeyRef = useRef<string | null>(null);
 
   activeRef.current = active;
   buildsRef.current = builds;
   policyRef.current = persistencePolicy;
-  isLoadingBuildsRef.current = isLoadingBuilds;
+  canSaveRef.current = !isLoadingBuilds && !loadError;
 
   useEffect(() => {
+    // Loaded already: reloading would replace edits not saved yet.
+    if (loadedKeyRef.current === loadKey) {
+      return;
+    }
+    // The guest build joins the account only if its plan leaves room.
+    if (persistencePolicy.mode === 'remote' && isSubscriptionLoading) {
+      return;
+    }
+
     let cancelled = false;
     const currentMode = persistencePolicy.mode;
     const prevMode = prevModeRef.current;
     prevModeRef.current = currentMode;
 
     const loadBuilds = async () => {
-      setIsLoadingBuilds(true);
       try {
         const loadedBuilds = await loadAvailableBuilds({
           mode: currentMode,
           previousMode: prevMode,
           inMemorySlot1:
             prevMode === 'remote' ? buildsRef.current['1'] : undefined,
+          buildLimit: policyRef.current.hasUnlimitedSlots
+            ? null
+            : AUTHENTICATED_FREE_SLOTS,
         });
 
         if (!cancelled) {
+          loadedKeyRef.current = loadKey;
           setBuilds(loadedBuilds);
+          setLoadOutcome({ key: loadKey, failed: false });
         }
       } catch {
+        // Shown with a retry: saving now would overwrite the real builds.
         if (!cancelled) {
+          loadedKeyRef.current = loadKey;
           setBuilds({});
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoadingBuilds(false);
+          setLoadOutcome({ key: loadKey, failed: true });
         }
       }
     };
@@ -140,7 +201,7 @@ export function useBuildPersistence({
     return () => {
       cancelled = true;
     };
-  }, [persistencePolicy.mode, session?.user?.id]);
+  }, [isSubscriptionLoading, loadKey, persistencePolicy.mode]);
 
   const slots = useMemo(() => {
     return getBuildSlots({
@@ -150,28 +211,45 @@ export function useBuildPersistence({
     });
   }, [builds, persistencePolicy.hasUnlimitedSlots, persistencePolicy.mode]);
 
+  const selectableSlots = useMemo(
+    () => getSelectableSlots(slots, builds),
+    [builds, slots],
+  );
+
   useEffect(() => {
     // Wait for auth, subscription and builds: until then the slot list is the
     // free-plan one and would wrongly reset a remembered or copied slot.
-    if (isLoadingBuilds || isSubscriptionLoading) {
+    if (isLoadingBuilds || isSubscriptionLoading || loadError) {
       return;
     }
 
-    if (slots.length === 0 || slots.includes(active)) {
+    if (selectableSlots.includes(active)) {
       writeLastActiveSlot(active);
       return;
     }
 
-    setActive(slots[0] ?? String(GUEST_SLOTS));
-  }, [active, isLoadingBuilds, isSubscriptionLoading, slots]);
+    // Remembered slot gone (builds deleted elsewhere): open the last build.
+    const lastBuildSlot = [...selectableSlots]
+      .reverse()
+      .find((slot) => buildsRef.current[slot]);
+    setActive(lastBuildSlot ?? selectableSlots[0] ?? String(GUEST_SLOTS));
+  }, [
+    active,
+    isLoadingBuilds,
+    isSubscriptionLoading,
+    loadError,
+    selectableSlots,
+  ]);
 
   useEffect(() => {
     if (!allItems || !allKits || isLoadingBuilds) {
       return;
     }
 
+    // Only when the slot, the load or the catalog changes: a save answer
+    // must never write the stores back.
     isRestoringRef.current = true;
-    const build = builds[active];
+    const build = buildsRef.current[active];
 
     if (build) {
       restoreBuildToStores(build, allItems, allKits);
@@ -182,22 +260,24 @@ export function useBuildPersistence({
     setTimeout(() => {
       isRestoringRef.current = false;
     }, 0);
-  }, [active, allItems, allKits, builds, isLoadingBuilds]);
+  }, [active, allItems, allKits, isLoadingBuilds, restoreVersion]);
 
-  const buildSnapshotFromStores = (slot: string): BuildSnapshot => {
-    return createBuildSnapshot(
-      slot,
-      readBuildStoreState(),
-      buildsRef.current[slot],
-    );
-  };
+  const { saveNow, flushPendingSaves, cancelPendingSave, retryFailedSaves } =
+    useBuildAutosave({
+      activeRef,
+      buildsRef,
+      canSaveRef,
+      isRestoringRef,
+      policyRef,
+      setBuilds,
+    });
 
   const getBuildName = (slot: string): string => {
     return getBuildNameForSlot(builds, slot);
   };
 
   const setActiveBuildName = (name: string) => {
-    if (isLoadingBuildsRef.current) {
+    if (!canSaveRef.current) {
       return;
     }
 
@@ -205,73 +285,27 @@ export function useBuildPersistence({
     const normalizedName = name.trim();
     const nextName =
       normalizedName.length > 0 ? normalizedName : getDefaultBuildName(slot);
-    const candidateBuild = {
-      ...buildSnapshotFromStores(slot),
-      name: nextName,
-    };
-
-    setBuilds((previousBuilds) => ({
-      ...previousBuilds,
-      [slot]: candidateBuild,
-    }));
-
-    if (policyRef.current.mode === 'local') {
-      const guestSlot = String(GUEST_SLOTS);
-      writeBuilds({
-        ...readBuilds(),
-        [guestSlot]: candidateBuild,
-      });
+    if (nextName === getBuildNameForSlot(buildsRef.current, slot)) {
       return;
     }
 
-    void upsertRemoteBuild({
-      slot,
-      snapshot: candidateBuild,
-    }).catch(() => {
-      // On garde la mise a jour locale en memoire si la sauvegarde reseau echoue.
-    });
+    // Failures show through the save state.
+    void saveNow(slot, {
+      ...currentBuildOf(buildsRef.current, slot),
+      name: nextName,
+    }).catch(() => undefined);
   };
-
-  const { cancelPendingSave } = useBuildAutosave({
-    activeRef,
-    buildsRef,
-    isLoadingBuildsRef,
-    isRestoringRef,
-    policyRef,
-    setBuilds,
-  });
 
   const saveActiveBuildNow = useCallback(async (): Promise<BuildSnapshot> => {
     const slot = activeRef.current;
-    const candidateBuild = createBuildSnapshot(
-      slot,
-      readBuildStoreState(),
-      buildsRef.current[slot],
-    );
-
-    // Same state as the debounced save: drop it and save synchronously.
-    cancelPendingSave();
-
-    if (policyRef.current.mode === 'local') {
-      const guestSlot = String(GUEST_SLOTS);
-      writeBuilds({ ...readBuilds(), [guestSlot]: candidateBuild });
-      setBuilds({ [guestSlot]: candidateBuild });
-      return candidateBuild;
-    }
-
-    const savedBuild = await upsertRemoteBuild({
-      slot,
-      snapshot: candidateBuild,
-    });
-    setBuilds((previousBuilds) => ({ ...previousBuilds, [slot]: savedBuild }));
-    return savedBuild;
-  }, [cancelPendingSave]);
+    return saveNow(slot, currentBuildOf(buildsRef.current, slot));
+  }, [saveNow]);
 
   const deleteActiveBuild = useCallback(async (): Promise<void> => {
     const slot = activeRef.current;
 
     // An autosave of the build being deleted would recreate it.
-    cancelPendingSave();
+    cancelPendingSave(slot);
     isRestoringRef.current = true;
 
     try {
@@ -279,13 +313,19 @@ export function useBuildPersistence({
         const remainingBuilds = { ...readBuilds() };
         delete remainingBuilds[String(GUEST_SLOTS)];
         writeBuilds(remainingBuilds);
+        buildsRef.current = {};
         setBuilds({});
+        setRestoreVersion((version) => version + 1);
         return;
       }
 
+      // The edits of the other slots land before the next slots move up.
+      flushPendingSaves();
       await deleteRemoteBuild(slot);
       const remainingBuilds = await fetchRemoteBuilds();
+      buildsRef.current = remainingBuilds;
       setBuilds(remainingBuilds);
+      setRestoreVersion((version) => version + 1);
 
       // The last build is gone: show the one before instead of an empty slot.
       const slotNumber = Number.parseInt(slot, 10);
@@ -295,16 +335,21 @@ export function useBuildPersistence({
     } finally {
       isRestoringRef.current = false;
     }
-  }, [cancelPendingSave]);
+  }, [cancelPendingSave, flushPendingSaves]);
 
   return {
     active,
     setActive,
     builds,
     slots,
+    selectableSlots,
     maxVisibleSlots: persistencePolicy.visibleSlotCount,
     hasUnlimitedSlots: persistencePolicy.hasUnlimitedSlots,
     storageMode: persistencePolicy.mode,
+    loadError,
+    retryLoad: () => setLoadAttempt((attempt) => attempt + 1),
+    saveState: persistencePolicy.mode === 'remote' ? remoteSaveState : NO_SAVES,
+    retrySaves: retryFailedSaves,
     getBuildName,
     setActiveBuildName,
     saveActiveBuildNow,

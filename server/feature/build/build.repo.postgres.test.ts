@@ -54,6 +54,45 @@ describe('build repository (Postgres)', () => {
     ]);
   });
 
+  it('runs locked work in one transaction under the user session', async () => {
+    const builds = makeBuildRepo(testDb.db)(userClaims(bob));
+
+    const slot = await builds.locked(async (repo) => {
+      const before = await repo.listOrdered();
+      await repo.insert({ name: 'locked' }, '2026-11-04T10:00:00Z');
+      return before.length + 1;
+    });
+    expect(slot).toBe(1);
+
+    // A failure inside the work rolls the whole transaction back.
+    await expect(
+      builds.locked(async (repo) => {
+        await repo.insert({ name: 'rolled back' }, '2026-11-05T10:00:00Z');
+        throw new Error('refused');
+      }),
+    ).rejects.toThrow('refused');
+    expect(
+      (await builds.listOrdered()).map((row) => row.snapshot),
+    ).toEqual([{ name: 'locked' }]);
+
+    // Concurrent saves run one after the other.
+    await Promise.all(
+      ['a', 'b'].map((name) =>
+        builds.locked(async (repo) => {
+          const before = await repo.listOrdered();
+          await repo.insert({ name, position: before.length + 1 }, '2026-11-06T10:00:00Z');
+        }),
+      ),
+    );
+    expect(
+      (await builds.listOrdered()).map((row) => (row.snapshot as { position?: number }).position),
+    ).toEqual([undefined, 2, 3]);
+
+    for (const row of await builds.listOrdered()) {
+      await builds.remove(row.id);
+    }
+  });
+
   it("does not touch another user's builds", async () => {
     const aliceBuilds = makeBuildRepo(testDb.db)(userClaims(alice));
     const bobBuilds = makeBuildRepo(testDb.db)(userClaims(bob));

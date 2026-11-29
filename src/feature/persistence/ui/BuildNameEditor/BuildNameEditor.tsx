@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 
 import styles from './BuildNameEditor.module.css';
 import type { BuildPersistenceState } from '../../model/persitence.hook';
-import { getDefaultBuildName } from '../../services';
 
 import { Modal } from '@/ui';
 import { RemoveButton } from '@/ui/RemoveButton';
@@ -21,19 +20,17 @@ export const BuildNameEditor = ({ persistence }: BuildNameEditorProps) => {
     deleteActiveBuild,
     storageMode,
   } = persistence;
-  const [draftName, setDraftName] = useState(getBuildName(active));
+  const persistedName = getBuildName(active);
+  const [draftName, setDraftName] = useState(persistedName);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  // Only when the slot or its name changes: the saves of the build itself
+  // must not reset a name being typed.
   useEffect(() => {
-    const persistedName = builds[active]?.name?.trim();
-    setDraftName(
-      persistedName && persistedName.length > 0
-        ? persistedName
-        : getDefaultBuildName(active),
-    );
-  }, [active, builds]);
+    setDraftName(persistedName);
+  }, [active, persistedName]);
 
   const commitName = () => {
     setActiveBuildName(draftName);

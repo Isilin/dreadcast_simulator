@@ -35,11 +35,17 @@ const catalogStub: CatalogRepo = {
   drug: notFaked('drug'),
 };
 
-const buildStub: BuildRepo = {
+const buildStub: Omit<BuildRepo, 'locked'> = {
   listOrdered: notFaked('listOrdered'),
   update: notFaked('update'),
   insert: notFaked('insert'),
   remove: notFaked('remove'),
+};
+
+/** The fake queries, run directly by `locked` unless a test fakes it. */
+const fakeBuildRepo = (fakes: Partial<BuildRepo> = {}): BuildRepo => {
+  const queries = { ...buildStub, ...fakes };
+  return { locked: (work) => work(queries), ...queries };
 };
 
 const subscriptionStub: SubscriptionRepo = {
@@ -115,7 +121,7 @@ const makeDeps = (fakes: Fakes): Deps => {
     communityPublic: { ...communityPublicStub, ...publicFakes },
     community: () => ({ ...communityStub, ...community }),
     reviews: () => ({ ...reviewStub, ...fakes.reviews }),
-    builds: () => ({ ...buildStub, ...fakes.builds }),
+    builds: () => fakeBuildRepo(fakes.builds),
     subscriptions: () => ({ ...subscriptionStub, ...fakes.subscriptions }),
     profiles: () => ({ ...profileStub, ...fakes.profile }),
     checkDatabase: fakes.checkDatabase ?? (async () => undefined),
