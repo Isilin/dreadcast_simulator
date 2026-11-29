@@ -2,9 +2,9 @@ import { sql } from 'drizzle-orm';
 import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres';
 import type { PgDatabase } from 'drizzle-orm/pg-core';
 
+import { DbError } from '../platform/db-error.js';
 import * as relations from './relations.js';
 import * as tables from './schema.js';
-import { DbError } from '../platform/db-error.js';
 
 export const dbSchema = { ...tables, ...relations };
 export type DbSchema = typeof dbSchema;

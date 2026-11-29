@@ -1,17 +1,4 @@
 import {
-  COMMUNITY_REPOSITORY_ERROR_CODE,
-  CommunityRepositoryError,
-} from './community.errors';
-import {
-  toDetailDomain,
-  toMetaDomain,
-  toMyPublicationDomain,
-  toRecommendationsDomain,
-  toReviewDomain,
-  toSummaryDomain,
-} from './community.mapper';
-import { decodeDetailSnapshot } from './community.snapshot';
-import {
   filtersToSearchQuery,
   type CommunityBuildDetailData,
   type CommunityFilters,
@@ -25,6 +12,19 @@ import {
   type ReviewPayload,
   type UpdatePublicationPayload,
 } from '../model';
+import {
+  COMMUNITY_REPOSITORY_ERROR_CODE,
+  CommunityRepositoryError,
+} from './community.errors';
+import {
+  toDetailDomain,
+  toMetaDomain,
+  toMyPublicationDomain,
+  toRecommendationsDomain,
+  toReviewDomain,
+  toSummaryDomain,
+} from './community.mapper';
+import { decodeDetailSnapshot } from './community.snapshot';
 
 import type { Stat } from '@/domain';
 import { requireSession } from '@/feature/auth';

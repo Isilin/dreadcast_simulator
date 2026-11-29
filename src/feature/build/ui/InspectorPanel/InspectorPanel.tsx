@@ -1,8 +1,8 @@
 import { lazy, Suspense, useState } from 'react';
 
-import styles from './InspectorPanel.module.css';
 import { ModeTab } from '../ModeTab';
 import { UnmetPrerequisitesNotice } from '../UnmetPrerequisitesNotice';
+import styles from './InspectorPanel.module.css';
 
 import { ImplantsPanel } from '@/feature/implant';
 import { GenderSelector, RaceSelector } from '@/feature/profile';
@@ -12,9 +12,11 @@ import { TitlesPanel } from '@/feature/title';
 // The community entry point is lazy: the Communauté code stays out of the
 // workbench chunk until it renders.
 const SimilarBuildsButton = lazy(() =>
-  import('@/feature/community/entry-points').then(({ SimilarBuildsButton: Button }) => ({
-    default: Button,
-  })),
+  import('@/feature/community/entry-points').then(
+    ({ SimilarBuildsButton: Button }) => ({
+      default: Button,
+    }),
+  ),
 );
 
 type InspectorTab = 'stats' | 'implants' | 'titles';
@@ -32,7 +34,11 @@ export const InspectorPanel = () => {
         </div>
       </section>
       <section className={styles.tabsSection}>
-        <div className={styles.tabs} role="tablist" aria-label="Détails du build">
+        <div
+          className={styles.tabs}
+          role="tablist"
+          aria-label="Détails du build"
+        >
           <ModeTab activeMode={activeTab} mode="stats" onChange={setActiveTab}>
             Statistiques
           </ModeTab>

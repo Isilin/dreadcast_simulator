@@ -1,7 +1,7 @@
-/* eslint-disable no-console -- CLI output */
-import { runAdminCommand } from './admin.commands.js';
 import { makeNodeDb, type NodeDb } from '../db/pool.js';
 import { readDatabaseConfig } from '../platform/config.js';
+/* oxlint-disable no-console -- CLI output */
+import { runAdminCommand } from './admin.commands.js';
 
 /**
  * Admin CLI of the container (Coolify terminal):

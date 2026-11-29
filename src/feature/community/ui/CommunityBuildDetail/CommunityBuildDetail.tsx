@@ -2,7 +2,6 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 
-import styles from './CommunityBuildDetail.module.css';
 import {
   computeSnapshotStats,
   describeWeapons,
@@ -29,6 +28,7 @@ import { FavoriteButton } from '../FavoriteButton';
 import { ReviewSection } from '../ReviewSection';
 import { SharePublicationButton } from '../SharePublicationButton';
 import { StarRatingDisplay } from '../StarRating';
+import styles from './CommunityBuildDetail.module.css';
 
 import { StatValues } from '@/domain';
 import { useActiveSubscription } from '@/feature/subscription';

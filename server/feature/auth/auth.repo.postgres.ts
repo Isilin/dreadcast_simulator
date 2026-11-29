@@ -1,9 +1,9 @@
 import { and, eq, gt, lt, sql } from 'drizzle-orm';
 
-import type { AuthRepo } from './auth.repo.js';
 import { toDbError, type Db } from '../../db/client.js';
 import { firstOrNull } from '../../db/rows.js';
 import { sessionInPrivate, usersInAuth } from '../../db/schema.js';
+import type { AuthRepo } from './auth.repo.js';
 
 const metadataOf = (value: unknown): Readonly<Record<string, unknown>> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)

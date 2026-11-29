@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
-import type { Drug, Race } from './catalog.schema.js';
 import { DbError, NO_ROWS } from '../../platform/db-error.js';
 import { makeTestApi } from '../../testing/test-api.js';
+import type { Drug, Race } from './catalog.schema.js';
 
 const caducee: Drug = {
   id: '0',

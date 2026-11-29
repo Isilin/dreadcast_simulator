@@ -1,8 +1,8 @@
 import { Tabs } from '@base-ui/react/tabs';
 import { useNavigate } from '@tanstack/react-router';
 
-import styles from './TabsBar.module.css';
 import type { BuildPersistenceState } from '../../model/persitence.hook';
+import styles from './TabsBar.module.css';
 
 import Routes from '@/utils/routes';
 

@@ -1,10 +1,10 @@
-import styles from './KitBudgetButton.module.css';
 import {
   computeRemainingTech,
   computeSpotTechCost,
   getTechBudgetStatus,
 } from '../../model/kit.rules';
 import type { KitSelection } from '../../model/kit.types';
+import styles from './KitBudgetButton.module.css';
 
 import { WrenchIcon } from '@/ui/Icon';
 

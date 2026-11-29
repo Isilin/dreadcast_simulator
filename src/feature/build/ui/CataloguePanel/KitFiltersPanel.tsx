@@ -1,6 +1,3 @@
-import styles from './CataloguePanel.module.css';
-import { FiltersDisclosure } from './FiltersDisclosure';
-import { StatFilterGroups } from './StatFilterGroups';
 import {
   canApplyKitSpecialization,
   countActiveKitFilters,
@@ -10,6 +7,9 @@ import {
   toggleStat,
   type KitFilters,
 } from '../../model/catalogue-filters.rules';
+import styles from './CataloguePanel.module.css';
+import { FiltersDisclosure } from './FiltersDisclosure';
+import { StatFilterGroups } from './StatFilterGroups';
 
 import type { Stat } from '@/domain';
 

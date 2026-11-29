@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { computeSlotEffects } from './slot-effects';
 
@@ -48,8 +48,6 @@ describe('computeSlotEffects', () => {
   });
 
   it('handles items without effects', () => {
-    expect(computeSlotEffects({ ...item, effects: undefined }, [])).toEqual(
-      [],
-    );
+    expect(computeSlotEffects({ ...item, effects: undefined }, [])).toEqual([]);
   });
 });

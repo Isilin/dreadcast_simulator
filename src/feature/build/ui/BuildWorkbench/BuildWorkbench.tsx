@@ -1,7 +1,6 @@
 import { DndContext } from '@dnd-kit/core';
 import { useState } from 'react';
 
-import styles from './BuildWorkbench.module.css';
 import { useWorkbenchDnd } from '../../model/workbench-dnd.hook';
 import {
   type CatalogueFilter,
@@ -12,14 +11,10 @@ import { CataloguePanel } from '../CataloguePanel';
 import { InspectorPanel } from '../InspectorPanel';
 import { WorkbenchDragOverlay } from '../WorkbenchDragOverlay';
 import { WorkbenchWorkspace } from '../WorkbenchWorkspace';
+import styles from './BuildWorkbench.module.css';
 
 import type { ItemSpot } from '@/domain';
-import {
-  type Drug,
-  useDrugActions,
-  useDrugId,
-  useDrugs,
-} from '@/feature/drug';
+import { type Drug, useDrugActions, useDrugId, useDrugs } from '@/feature/drug';
 import {
   type DamageBonusType,
   type Item,
@@ -28,12 +23,7 @@ import {
   useItemsActions,
   useItemsState,
 } from '@/feature/item';
-import {
-  type Kit,
-  useKits,
-  useKitsActions,
-  useKitsState,
-} from '@/feature/kit';
+import { type Kit, useKits, useKitsActions, useKitsState } from '@/feature/kit';
 import { TabsBar, useBuildPersistence } from '@/feature/persistence';
 import { AppFooterPortal } from '@/ui';
 
@@ -117,11 +107,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const changeKitNumber = (index: number, delta: number) => {
     const selectedKit = kits[index];
     if (!selectedKit) return;
-    setKitNumber(
-      activeSpot,
-      index,
-      Math.max(1, selectedKit.number + delta),
-    );
+    setKitNumber(activeSpot, index, Math.max(1, selectedKit.number + delta));
   };
 
   const {

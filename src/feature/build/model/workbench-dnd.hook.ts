@@ -16,10 +16,7 @@ import {
   getDropData,
 } from './drag-drop.helpers';
 import type { WorkbenchDragData } from './drag-drop.types';
-import {
-  handleDrop,
-  type DropHandlerActions,
-} from './drop.handler';
+import { handleDrop, type DropHandlerActions } from './drop.handler';
 
 import type { ItemSpot } from '@/domain';
 import type { Item } from '@/feature/item';

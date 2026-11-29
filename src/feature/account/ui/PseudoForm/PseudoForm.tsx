@@ -1,8 +1,8 @@
 import { useId, useState, type FormEvent } from 'react';
 
-import styles from './PseudoForm.module.css';
 import { PSEUDO_MAX_LENGTH, validatePseudo } from '../../model';
 import { useCreatePseudo } from '../../services';
+import styles from './PseudoForm.module.css';
 
 interface PseudoFormProps {
   onCreated?: (pseudo: string) => void;

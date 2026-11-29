@@ -7,7 +7,6 @@ import {
   SubscriptionHistorySection,
   SubscriptionPlansSection,
 } from '..';
-import styles from './SubscriptionPage.module.css';
 import type { SubscriptionRecord } from '../../model';
 import {
   useCreateSubscription,
@@ -15,6 +14,7 @@ import {
   useSubscriptions,
 } from '../../services';
 import { formatPrice } from '../SubscriptionPageUtils';
+import styles from './SubscriptionPage.module.css';
 
 import { Modal } from '@/ui';
 import Routes from '@/utils/routes';

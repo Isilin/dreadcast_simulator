@@ -1,10 +1,10 @@
 import { eq, sql } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
+import { isDbError } from '../platform/db-error.js';
 import { withAnon, withUser } from './client.js';
 import { build, game_version } from './schema.js';
 import { createUser, makeTestDb, type TestDb } from './testing/test-db.js';
-import { isDbError } from '../platform/db-error.js';
 
 let testDb: TestDb;
 let alice: string;

@@ -1,6 +1,6 @@
+import type { Item } from '../model/item.types';
 import { ITEM_REPOSITORY_ERROR_CODE, ItemRepositoryError } from './item.errors';
 import { toDomain } from './item.mapper';
-import type { Item } from '../model/item.types';
 
 import { callApi } from '@/utils/api-client';
 

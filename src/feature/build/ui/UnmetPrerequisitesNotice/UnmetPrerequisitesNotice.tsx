@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 
-import styles from './UnmetPrerequisitesNotice.module.css';
 import { collectUnmetPrerequisites } from '../../model/unmet-prerequisites.rules';
 import { workbenchSlotLabels } from '../../model/workbench.types';
+import styles from './UnmetPrerequisitesNotice.module.css';
 
 import { useItemsState } from '@/feature/item';
 import { useKitsState } from '@/feature/kit';
@@ -39,7 +39,10 @@ export const UnmetPrerequisitesNotice = () => {
           <li key={`${spot}-${kind}-${name}`}>
             <strong>
               {kind === 'kit' ? `Kit ${name}` : name}
-              <span className={styles.spot}> · {workbenchSlotLabels[spot]}</span>
+              <span className={styles.spot}>
+                {' '}
+                · {workbenchSlotLabels[spot]}
+              </span>
             </strong>
             <span className={styles.missing}>
               {unmet

@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 
-import styles from './PrerequisiteWarning.module.css';
 import {
   findUnmetPrerequisites,
   formatPrerequisite,
@@ -8,6 +7,7 @@ import {
 } from '../../model/prerequisite.rules';
 import { usePrerequisiteContext } from '../../model/prerequisite.selectors';
 import type { Prerequisite } from '../../model/prerequisite.types';
+import styles from './PrerequisiteWarning.module.css';
 
 import { useTitleNames } from '@/feature/title';
 import { WarningIcon } from '@/ui/Icon';

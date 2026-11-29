@@ -1,9 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { sql } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
-import { makeAuthRepo } from './auth.repo.postgres.js';
-import { hashToken, makeAuthService } from './auth.service.live.js';
 import { withUser } from '../../db/client.js';
 import {
   createUser,
@@ -12,6 +10,8 @@ import {
   type TestDb,
 } from '../../db/testing/test-db.js';
 import { makeFailureLimiter } from '../../platform/rate-limit.js';
+import { makeAuthRepo } from './auth.repo.postgres.js';
+import { hashToken, makeAuthService } from './auth.service.live.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

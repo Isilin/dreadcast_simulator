@@ -2,9 +2,9 @@ import { Field } from '@base-ui/react/field';
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
 
-import styles from './GenderSelector.module.css';
 import { useProfileActions, useProfileState } from '../../model/profile.store';
 import type { Gender } from '../../model/profile.types';
+import styles from './GenderSelector.module.css';
 
 export const GenderSelector = () => {
   const { gender } = useProfileState();

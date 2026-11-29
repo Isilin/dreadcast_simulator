@@ -1,6 +1,6 @@
-import styles from './ForYouSection.module.css';
 import { useForYou } from '../../services';
 import { CommunityBuildCard } from '../CommunityBuildCard';
+import styles from './ForYouSection.module.css';
 
 import { Spinner } from '@/ui';
 

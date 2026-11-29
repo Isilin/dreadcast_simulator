@@ -1,8 +1,8 @@
 import { useDraggable, type Data } from '@dnd-kit/core';
 import type { ReactNode } from 'react';
 
-import styles from './CatalogueModule.module.css';
 import { GripIcon } from '../Icon';
+import styles from './CatalogueModule.module.css';
 
 interface CatalogueModuleProps {
   id: string;

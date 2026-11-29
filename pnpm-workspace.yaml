@@ -1,0 +1,15 @@
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+permissions:
+  '@tanstack/react-router':
+    skills: false
+  '@tanstack/router-plugin':
+    skills: false
+# Scripts such as `PORT=3001 tsx ...` also work under Windows cmd.
+shellEmulator: true
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+overrides:
+  vite@*: 'catalog:'

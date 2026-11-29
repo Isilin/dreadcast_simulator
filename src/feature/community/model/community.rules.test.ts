@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
+import { IMPLANT_NAMES } from '../../../../server/feature/catalog/catalog.schema';
+import {
+  PublishPayload,
+  RACE_TYPES,
+  SPECIALIZATION_CODES,
+  STAT_KEYS,
+} from '../../../../server/feature/community/community.schema';
 import {
   computeSnapshotStats,
   findMissingSnapshotIds,
@@ -15,13 +22,6 @@ import {
   validatePublicationDescription,
   validatePublicationTitle,
 } from './publish-payload.rules';
-import { IMPLANT_NAMES } from '../../../../server/feature/catalog/catalog.schema';
-import {
-  PublishPayload,
-  RACE_TYPES,
-  SPECIALIZATION_CODES,
-  STAT_KEYS,
-} from '../../../../server/feature/community/community.schema';
 
 import { ItemSpotValue, StatValues, type Stat } from '@/domain';
 import { ImplantNameValues } from '@/feature/implant';

@@ -1,6 +1,6 @@
 import { useAuthStore } from '../model';
-import { fetchSession } from './auth.api';
 import type { AuthSession } from '../model/auth.types';
+import { fetchSession } from './auth.api';
 
 import { onUnauthorized } from '@/utils/api-client';
 

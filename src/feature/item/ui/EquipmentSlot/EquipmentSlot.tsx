@@ -1,13 +1,13 @@
 import { useDroppable } from '@dnd-kit/core';
 import type { ReactNode } from 'react';
 
-import styles from './EquipmentSlot.module.css';
 import { isWeaponType, itemMatchsSpot } from '../../model/item.rules';
 import {
   DAMAGE_BONUS_VALUES,
   type DamageBonusType,
   type Item,
 } from '../../model/item.types';
+import styles from './EquipmentSlot.module.css';
 
 import { StatValues, type ItemSpot, type StatModifier } from '@/domain';
 import {

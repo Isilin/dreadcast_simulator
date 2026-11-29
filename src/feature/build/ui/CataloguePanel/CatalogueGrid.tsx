@@ -1,18 +1,12 @@
-import styles from './CataloguePanel.module.css';
 import {
   type CatalogueFilter,
   workbenchSlotLabels,
 } from '../../model/workbench.types';
+import styles from './CataloguePanel.module.css';
 
 import type { ItemSpot } from '@/domain';
-import {
-  CatalogueDrugModule,
-  type Drug,
-} from '@/feature/drug';
-import {
-  CatalogueItem,
-  type Item,
-} from '@/feature/item';
+import { CatalogueDrugModule, type Drug } from '@/feature/drug';
+import { CatalogueItem, type Item } from '@/feature/item';
 import { CatalogueKitModule, type Kit } from '@/feature/kit';
 import type { Prerequisite } from '@/feature/prerequisite';
 

@@ -1,6 +1,6 @@
-import type { Race as RaceDto } from '@server/feature/catalog/catalog.schema';
-
 import type { Race } from '../model';
+
+import type { Race as RaceDto } from '@server/feature/catalog/catalog.schema';
 
 export const toDomain = (race: RaceDto): Race => ({
   type: race.type,

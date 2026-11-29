@@ -7,20 +7,6 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import { useBuildAutosave } from './autosave.hook';
-import { loadBuilds as loadAvailableBuilds } from './persistence.loader';
-import {
-  getBuildNameForSlot,
-  getBuildSlots,
-  getSelectableSlots,
-  resolveInitialSlot,
-} from './persistence.selectors';
-import {
-  createBuildSnapshot,
-  readBuildStoreState,
-  resetBuildStores,
-  restoreBuildToStores,
-} from './persistence.snapshot';
 import type { SaveQueueState } from '../services/build-save-queue';
 import {
   deleteRemoteBuild,
@@ -42,6 +28,20 @@ import type {
   BuildSnapshot,
   BuildStorageMode,
 } from '../services/persistence.service';
+import { useBuildAutosave } from './autosave.hook';
+import { loadBuilds as loadAvailableBuilds } from './persistence.loader';
+import {
+  getBuildNameForSlot,
+  getBuildSlots,
+  getSelectableSlots,
+  resolveInitialSlot,
+} from './persistence.selectors';
+import {
+  createBuildSnapshot,
+  readBuildStoreState,
+  resetBuildStores,
+  restoreBuildToStores,
+} from './persistence.snapshot';
 
 import { useAuthState } from '@/feature/auth';
 import type { Item } from '@/feature/item';

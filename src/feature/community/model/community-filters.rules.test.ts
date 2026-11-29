@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
+import { hasAdvancedFilters as apiHasAdvancedFilters } from '../../../../server/feature/community/community.rules';
+import { SearchQuery } from '../../../../server/feature/community/community.schema';
 import {
   DEFAULT_COMMUNITY_FILTERS,
   filtersToSearchQuery,
@@ -8,8 +10,6 @@ import {
   parseCommunitySearch,
 } from './community-filters.rules';
 import type { CommunityFilters } from './community.types';
-import { hasAdvancedFilters as apiHasAdvancedFilters } from '../../../../server/feature/community/community.rules';
-import { SearchQuery } from '../../../../server/feature/community/community.schema';
 
 const fullFilters: CommunityFilters = {
   query: 'soigneur',

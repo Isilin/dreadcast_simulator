@@ -1,8 +1,8 @@
 import { DragOverlay } from '@dnd-kit/core';
 
-import styles from './WorkbenchDragOverlay.module.css';
 import { getDragLabel } from '../../model/drag-drop.helpers';
 import type { WorkbenchDragData } from '../../model/drag-drop.types';
+import styles from './WorkbenchDragOverlay.module.css';
 
 import { GripIcon } from '@/ui/Icon';
 

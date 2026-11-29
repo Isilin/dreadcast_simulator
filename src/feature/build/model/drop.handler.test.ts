@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { WorkbenchDragData, WorkbenchDropTarget } from './drag-drop.types';
 import {
@@ -95,9 +95,14 @@ describe('handleDrop', () => {
     const dragData = { kind: 'kit', kit } as const;
 
     const result = handleDrop(
-      createArgs(actions, dragData, { kind: 'kit-rack', spot: 'head' }, {
-        activeItem: item,
-      }),
+      createArgs(
+        actions,
+        dragData,
+        { kind: 'kit-rack', spot: 'head' },
+        {
+          activeItem: item,
+        },
+      ),
     );
 
     expect(result).toEqual({
@@ -107,11 +112,18 @@ describe('handleDrop', () => {
     expect(actions.addKit).toHaveBeenCalledWith('head', kit);
 
     const rejected = handleDrop(
-      createArgs(actions, dragData, { kind: 'kit-rack', spot: 'chest' }, {
-        activeItem: { ...item, type: 'chest' },
-      }),
+      createArgs(
+        actions,
+        dragData,
+        { kind: 'kit-rack', spot: 'chest' },
+        {
+          activeItem: { ...item, type: 'chest' },
+        },
+      ),
     );
-    expect(rejected).toEqual({ message: 'Cette zone n’accepte pas cet élément.' });
+    expect(rejected).toEqual({
+      message: 'Cette zone n’accepte pas cet élément.',
+    });
   });
 
   it('activates drugs on the drug slot', () => {

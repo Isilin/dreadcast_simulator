@@ -1,6 +1,5 @@
 import { useEffect, useId, useState } from 'react';
 
-import styles from './CommunityFilters.module.css';
 import {
   ALL_GAME_VERSIONS,
   countActiveFilters,
@@ -13,6 +12,7 @@ import {
   type GameVersion,
 } from '../../model';
 import { AdvancedFilters } from '../AdvancedFilters';
+import styles from './CommunityFilters.module.css';
 
 import { RaceTypeValues, type Gender } from '@/feature/profile';
 

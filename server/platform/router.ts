@@ -14,7 +14,7 @@ export const featureRouter = () => new OpenAPIHono({ defaultHook });
  * variables they set (c.var.user...).
  */
 export const middlewares = <
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any env
+  // oxlint-disable-next-line typescript/no-explicit-any -- any env
   M extends MiddlewareHandler<any, any, any>[],
 >(
   ...handlers: M

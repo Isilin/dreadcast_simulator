@@ -1,7 +1,5 @@
 import { createRoute } from '@hono/zod-openapi';
 
-import type { ProfileRepo } from './profile.repo.js';
-import { Profile, PseudoPayload } from './profile.schema.js';
 import type { AuthMiddlewares, User } from '../../platform/auth.js';
 import { noStore } from '../../platform/cache.js';
 import {
@@ -18,6 +16,8 @@ import {
   jsonContent,
 } from '../../platform/router.js';
 import { communityError } from '../community/community.errors.js';
+import type { ProfileRepo } from './profile.repo.js';
+import { Profile, PseudoPayload } from './profile.schema.js';
 
 /** Constraint violations of the user_profile insert. */
 const toPseudoError = (error: DbError) => {

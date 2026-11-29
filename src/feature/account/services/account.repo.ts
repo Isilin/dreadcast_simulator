@@ -1,8 +1,8 @@
+import type { AccountProfile } from '../model';
 import {
   ACCOUNT_REPOSITORY_ERROR_CODE,
   AccountRepositoryError,
 } from './account.errors';
-import type { AccountProfile } from '../model';
 
 import { requireSession } from '@/feature/auth';
 import { callApi } from '@/utils/api-client';

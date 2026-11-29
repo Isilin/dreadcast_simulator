@@ -1,8 +1,6 @@
 import { createRoute } from '@hono/zod-openapi';
 import { getCookie, setCookie } from 'hono/cookie';
 
-import { LoginPayload, SessionResponse } from './auth.schema.js';
-import type { AuthService } from './auth.service.js';
 import {
   clearSessionCookie,
   SESSION_COOKIE,
@@ -20,6 +18,8 @@ import {
   jsonContent,
   middlewares,
 } from '../../platform/router.js';
+import { LoginPayload, SessionResponse } from './auth.schema.js';
+import type { AuthService } from './auth.service.js';
 
 const sessionBody = (user: User): SessionResponse => ({
   user: { id: user.userId, email: user.email },

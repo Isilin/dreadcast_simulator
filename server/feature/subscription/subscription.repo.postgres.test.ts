@@ -1,6 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
-import { makeSubscriptionRepo } from './subscription.repo.postgres.js';
 import {
   createPlan,
   createUser,
@@ -9,6 +8,7 @@ import {
   userClaims,
   type TestDb,
 } from '../../db/testing/test-db.js';
+import { makeSubscriptionRepo } from './subscription.repo.postgres.js';
 
 let testDb: TestDb;
 let alice: string;

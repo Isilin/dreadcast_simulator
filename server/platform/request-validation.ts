@@ -42,7 +42,7 @@ const routeInvalidRequest = (c: Context): InvalidRequest =>
  * Validation hook of every router: throws the route's error (rendered by the
  * app's error handler), the generic 400 by default.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- any route
+// oxlint-disable-next-line typescript/no-explicit-any -- any route
 export const defaultHook: Hook<any, any, any, undefined> = (result, c) => {
   if (!result.success) {
     throw routeInvalidRequest(c)(result.error, result.target);

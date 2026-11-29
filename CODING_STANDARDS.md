@@ -156,7 +156,7 @@ export const Card = ({ children, className, ...others }) => {
 
 ### Code Formatting
 
-- **Indentation:** 2 spaces (enforced by Prettier)
+- **Indentation:** 2 spaces (enforced by Oxfmt)
 - **Line length:** Max 100 characters
 - **Quotes:** Single quotes for strings, double for JSX attributes
 - **Semicolons:** Always required
@@ -164,13 +164,16 @@ export const Card = ({ children, className, ...others }) => {
 
 ### Import Organization
 
+Sorted by Oxfmt (`fmt.sortImports` in `vite.config.ts`): `pnpm format` or the
+pre-commit hook fixes the order.
+
 ```typescript
 // ✅ Correct import order
 import { useMemo } from 'react';
 
-import styles from './ImplantsPanel.module.css';
 import { computeImplantsCount } from '../../model/implant.rules';
 import { useImplantsState } from '../../model/implant.store';
+import styles from './ImplantsPanel.module.css';
 
 import type { Stat } from '@/domain';
 import { StatusCounterBadge } from '@/ui';
@@ -261,7 +264,7 @@ server/
   deps.ts             # Deps: services behind the routes
   live.ts             # makeLiveDeps(): production services (Postgres)
   api.docs.ts         # /api/docs (Scalar) and /api/openapi.json
-  node.ts             # Node server: API + static front (yarn dev:api, Docker)
+  node.ts             # Node server: API + static front (pnpm dev:api, Docker)
   platform/           # session cookie middlewares, errors, cache, validation, rate limit
   admin/              # admin CLI of the container (dist-server/admin.js)
   db/                 # Drizzle: schema.ts, client.ts (withAnon / withUser), migrations/
@@ -295,11 +298,11 @@ server/
   through `jsonRows(...)` (`to_jsonb` of each row)
 - Validate loosely typed rows (function results, JSON and text columns) with
   `decodeRows(schema)` instead of casting them
-- Schema changes: edit `db/schema.ts`, then `yarn db:generate --name <change>`
+- Schema changes: edit `db/schema.ts`, then `pnpm db:generate --name <change>`
   (SQL by hand for policies and functions) in `db/migrations/`; never edit an
   applied migration. Applied at startup by the container (`DB_MIGRATE=1`, the
   image default), and by the Vercel build on each preview database branch
-  (`yarn db:preview-setup`). The migrator refuses a database without
+  (`pnpm db:preview-setup`). The migrator refuses a database without
   migration history (the old Supabase one). Details in `server/db/README.md`
 - Catalogue seeds live in `db/seeds/` and must stay replayable
   (`ON CONFLICT`): preview builds replay them on every deployment
@@ -308,11 +311,11 @@ server/
   database; CI also boots the image against a real Postgres 18 provisioned
   like forge-pg
 - Tests: `server/testing/test-api.ts` (`makeTestApi`) runs the whole API over
-  fake repositories with the real auth middlewares; `yarn api:diff <ref> <candidate>`
+  fake repositories with the real auth middlewares; `pnpm api:diff <ref> <candidate>`
   compares two deployments
 - API reference: `/api/docs` (OpenAPI document at `/api/openapi.json`)
 - Production image: `Dockerfile` (built by GitHub Actions, `deploy-prod.yml`);
-  `yarn build:server` bundles `server/node.ts` into `dist-server/index.js`
+  `pnpm build:server` (`vp pack`) bundles `server/node.ts` into `dist-server/index.js`
 
 ### TanStack Query Integration
 
@@ -355,7 +358,7 @@ server/
 
 ### Test Structure
 
-- Unit tests run with Vitest (`yarn test`), co-located as `*.test.ts`
+- Unit tests run with Vitest (`pnpm test`, through Vite+), co-located as `*.test.ts`
 - Focus on pure logic: `*.rules.ts`, helpers, handlers, schemas and mappers
 - Test behavior, not implementation details
 - UI flows are checked manually on desktop and mobile when the workbench changes
@@ -420,22 +423,22 @@ server/
 
 ```bash
 # Required commands
-yarn dev          # Start development server (/api proxied to production)
-yarn dev:api      # Local API on :3001 (API_PROXY_TARGET=http://localhost:3001 yarn dev)
-yarn build:server # Bundle the Node server (dist-server/, used by the Docker image)
-yarn build        # TypeScript check + build
-yarn test         # Vitest unit tests
-yarn lint         # ESLint check
-yarn lint:fix     # Auto-fix linting issues
-yarn format       # Prettier format all files
-yarn format:check # Prettier check (no writes), as run in CI
+pnpm dev          # Start development server (/api proxied to production)
+pnpm dev:api      # Local API on :3001 (API_PROXY_TARGET=http://localhost:3001 pnpm dev)
+pnpm check        # Format (Oxfmt), lint (Oxlint) and types in one pass, as run in CI
+pnpm check:fix    # Same, fixing what can be fixed
+pnpm build        # Front build (vp build)
+pnpm build:server # Bundle the Node server (vp pack: dist-server/, used by the Docker image)
+pnpm test         # Vitest unit tests (vp test)
+pnpm lint         # Oxlint only; lint:fix fixes
+pnpm format       # Oxfmt only; format:check does not write
 ```
 
 ### Code Quality
 
-- All code must pass TypeScript strict checks
-- ESLint must pass without warnings
-- Prettier formatting must be applied
+- All code must pass TypeScript strict checks (`vp check`, type-aware)
+- Oxlint must pass without errors; do not add new warnings
+- Oxfmt formatting must be applied (the pre-commit hook does it)
 - Follow established architectural patterns
 
 ## 16. Contribution and Enforcement

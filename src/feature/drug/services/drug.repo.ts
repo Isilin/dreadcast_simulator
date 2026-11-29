@@ -1,10 +1,9 @@
-import type { Drug as DrugDto } from '@server/feature/catalog/catalog.schema';
-
+import type { Drug } from '../model/drug.types';
 import { DRUG_REPOSITORY_ERROR_CODE, DrugRepositoryError } from './drug.errors';
 import { toDomain } from './drug.mapper';
-import type { Drug } from '../model/drug.types';
 
 import { callApi } from '@/utils/api-client';
+import type { Drug as DrugDto } from '@server/feature/catalog/catalog.schema';
 
 export const fetchDrugs = async (signal?: AbortSignal): Promise<Drug[]> => {
   const drugs = await callApi(

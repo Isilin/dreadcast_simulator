@@ -12,7 +12,11 @@ import type { ItemSpot } from '@/domain';
 import type { Drug } from '@/feature/drug';
 import { isArmSpot, itemMatchsSpot } from '@/feature/item';
 import type { Item } from '@/feature/item';
-import { computeRemainingTech, type Kit, type KitSelection } from '@/feature/kit';
+import {
+  computeRemainingTech,
+  type Kit,
+  type KitSelection,
+} from '@/feature/kit';
 import {
   arePrerequisitesMet,
   usePrerequisiteContext,
@@ -80,7 +84,9 @@ export const useCatalogueResults = ({
     ),
     kitFilters,
     {
-      remainingTech: activeItem ? computeRemainingTech(activeItem.tech, kits) : 0,
+      remainingTech: activeItem
+        ? computeRemainingTech(activeItem.tech, kits)
+        : 0,
       isEquippable: (kit) => meetsPrerequisites(kit.prerequisites),
     },
   );

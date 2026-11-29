@@ -1,7 +1,4 @@
-import type {
-  WorkbenchDragData,
-  WorkbenchDropTarget,
-} from './drag-drop.types';
+import type { WorkbenchDragData, WorkbenchDropTarget } from './drag-drop.types';
 import { workbenchSlotLabels } from './workbench.types';
 
 import type { ItemSpot } from '@/domain';

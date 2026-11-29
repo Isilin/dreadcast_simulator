@@ -1,6 +1,6 @@
-import type { Implant as ImplantDto } from '@server/feature/catalog/catalog.schema';
-
 import type { Implant } from '../model/implant.types';
+
+import type { Implant as ImplantDto } from '@server/feature/catalog/catalog.schema';
 
 export const toDomain = (dto: ImplantDto): Implant => ({
   id: dto.id,

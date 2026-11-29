@@ -1,10 +1,10 @@
-import styles from './KitRack.module.css';
 import {
   computeRemainingTech,
   computeSpotTotalEffect,
   getTechBudgetStatus,
 } from '../../model/kit.rules';
 import type { KitSelection } from '../../model/kit.types';
+import styles from './KitRack.module.css';
 
 import type { ItemSpot } from '@/domain';
 import type { Item } from '@/feature/item';

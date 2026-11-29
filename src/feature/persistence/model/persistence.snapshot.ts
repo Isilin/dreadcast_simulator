@@ -1,4 +1,3 @@
-import { areBuildsEqual } from './persistence.selectors';
 import {
   getDefaultBuildName,
   restoreItems,
@@ -7,6 +6,7 @@ import {
   serializeKits,
   type BuildSnapshot,
 } from '../services/persistence.service';
+import { areBuildsEqual } from './persistence.selectors';
 
 import {
   initialState as drugsInitialState,

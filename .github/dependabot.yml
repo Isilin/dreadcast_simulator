@@ -18,8 +18,11 @@ updates:
     # Minor/patch bumps batched into one PR per dependency type;
     # majors stay in their own PR. A dependency joins the first group it
     # matches: @tanstack packages move together (react-query-devtools
-    # requires the same react-query version).
+    # requires the same react-query version), and so does Vite+ (the `vite`
+    # catalog entry aliases the vite-plus-core of the same release).
     groups:
+      vite-plus:
+        patterns: ['vite-plus', '@voidzero-dev/*']
       tanstack:
         patterns: ['@tanstack/*']
         update-types: ['minor', 'patch']
@@ -30,10 +33,7 @@ updates:
         dependency-type: 'development'
         update-types: ['minor', 'patch']
     ignore:
-      # eslint-plugin-react, -import and -jsx-a11y do not support ESLint 10 yet.
-      - dependency-name: 'eslint'
-        versions: ['>=10']
-      # typescript-eslint supports TypeScript < 6.1, and TS 7 has no JS API.
+      # Moved to TypeScript 7 on purpose, not by a bump.
       - dependency-name: 'typescript'
         versions: ['>=7']
 

@@ -1,5 +1,5 @@
-import type { BuildRow } from './build.rules.js';
 import type { Json } from '../../platform/json.js';
+import type { BuildRow } from './build.rules.js';
 
 /** Queries on the builds of one user. */
 export interface BuildQueries {

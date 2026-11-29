@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
+import type { BuildSnapshot } from '../services/persistence.service';
 import {
   createBuildSnapshot,
   isEmptyBuild,
@@ -7,7 +8,6 @@ import {
   resetBuildStores,
   restoreBuildToStores,
 } from './persistence.snapshot';
-import type { BuildSnapshot } from '../services/persistence.service';
 
 import { useDrugStore } from '@/feature/drug/model/drug.store';
 import { useImplantStore } from '@/feature/implant/model/implant.store';

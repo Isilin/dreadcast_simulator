@@ -1,8 +1,6 @@
 import { z } from '@hono/zod-openapi';
 import { asc, eq, type AnyColumn } from 'drizzle-orm';
 
-import type { CatalogRepo } from './catalog.repo.js';
-import { Implant, Item, Kit, Race } from './catalog.schema.js';
 import { withAnon, type Db } from '../../db/client.js';
 import { decodeRows, single } from '../../db/rows.js';
 import {
@@ -15,6 +13,8 @@ import {
   race,
   title,
 } from '../../db/schema.js';
+import type { CatalogRepo } from './catalog.repo.js';
+import { Implant, Item, Kit, Race } from './catalog.schema.js';
 
 // Implant names are plain text in the database: validate them (and the
 // bounds) against the contract. Parsing also drops the join columns the

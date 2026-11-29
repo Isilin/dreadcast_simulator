@@ -1,11 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
-import {
-  makeCommunityPublicRepo,
-  makeCommunityRepo,
-  makeReviewRepo,
-} from './community.repo.postgres.js';
-import type { PublishPayload } from './community.schema.js';
 import {
   createPlan,
   createUser,
@@ -16,6 +10,12 @@ import {
 } from '../../db/testing/test-db.js';
 import { makeBuildRepo } from '../build/build.repo.postgres.js';
 import { makeProfileRepo } from '../profile/profile.repo.postgres.js';
+import {
+  makeCommunityPublicRepo,
+  makeCommunityRepo,
+  makeReviewRepo,
+} from './community.repo.postgres.js';
+import type { PublishPayload } from './community.schema.js';
 
 const ISO_UTC = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?\+00:00$/;
 

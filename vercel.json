@@ -1,6 +1,6 @@
 {
-  "buildCommand": "yarn db:preview-setup && yarn build",
-  "installCommand": "mkdir -p .vercel/cache/corepack && echo '{\"type\":\"commonjs\"}' > .vercel/cache/corepack/package.json && yarn install --immutable",
+  "buildCommand": "pnpm db:preview-setup && pnpm build",
+  "installCommand": "mkdir -p .vercel/cache/corepack && echo '{\"type\":\"commonjs\"}' > .vercel/cache/corepack/package.json && pnpm install --frozen-lockfile",
   "outputDirectory": "dist",
   "framework": "vite",
   "functions": {

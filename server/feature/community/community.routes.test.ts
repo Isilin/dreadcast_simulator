@@ -1,12 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
-import type {
-  PreviewRow,
-  ReviewRow,
-  SearchParams,
-  SearchRow,
-} from './community.rules.js';
-import { STAT_KEYS } from './community.schema.js';
 import { DbError } from '../../platform/db-error.js';
 import {
   makeTestApi,
@@ -14,6 +7,13 @@ import {
   VALID_TOKEN,
 } from '../../testing/test-api.js';
 import type { BuildRow } from '../build/build.rules.js';
+import type {
+  PreviewRow,
+  ReviewRow,
+  SearchParams,
+  SearchRow,
+} from './community.rules.js';
+import { STAT_KEYS } from './community.schema.js';
 
 const PUBLICATION_ID = '22222222-2222-4222-8222-222222222222';
 const OTHER_ID = '33333333-3333-4333-8333-333333333333';

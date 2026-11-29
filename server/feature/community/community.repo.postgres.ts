@@ -1,13 +1,6 @@
 import { z } from '@hono/zod-openapi';
 import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
 
-import type {
-  CommunityPublicRepo,
-  CommunityRepo,
-  ReviewRepo,
-} from './community.repo.js';
-import type { SimilarityRow } from './community.rules.js';
-import { Specialization, StatsDto } from './community.schema.js';
 import { withAnon, withUser, type Db, type Tx } from '../../db/client.js';
 import { decodeRows, firstOrNull, single } from '../../db/rows.js';
 import {
@@ -20,6 +13,13 @@ import {
 import { arrayLiteral, jsonParam, jsonRows } from '../../db/sql.js';
 import type { User } from '../../platform/auth.js';
 import { ItemType, RaceType, StatProperty } from '../catalog/catalog.schema.js';
+import type {
+  CommunityPublicRepo,
+  CommunityRepo,
+  ReviewRepo,
+} from './community.repo.js';
+import type { SimilarityRow } from './community.rules.js';
+import { Specialization, StatsDto } from './community.schema.js';
 
 // ---------------------------------------------------------------------------
 // Row schemas: function results and JSON columns are loosely typed, so they

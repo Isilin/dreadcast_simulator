@@ -23,7 +23,7 @@ export const healthRoutes = (checkDatabase: () => Promise<void>) =>
       await checkDatabase();
       return c.json({ status: 'ok' as const }, 200);
     } catch (error) {
-      // eslint-disable-next-line no-console -- server log
+      // oxlint-disable-next-line no-console -- server log
       console.error('Healthcheck failed:', error);
       return c.json({ status: 'error' as const }, 503);
     }

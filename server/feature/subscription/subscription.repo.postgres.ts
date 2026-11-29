@@ -1,12 +1,12 @@
 import { z } from '@hono/zod-openapi';
 import { and, asc, desc, eq, gte } from 'drizzle-orm';
 
-import type { SubscriptionRepo } from './subscription.repo.js';
-import { Subscription } from './subscription.schema.js';
 import { withUser, type Db } from '../../db/client.js';
 import { decodeRows, single } from '../../db/rows.js';
 import { subscription, subscription_plan } from '../../db/schema.js';
 import type { User } from '../../platform/auth.js';
+import type { SubscriptionRepo } from './subscription.repo.js';
+import { Subscription } from './subscription.schema.js';
 
 // The status is plain text in the database: validate the rows against the
 // contract.

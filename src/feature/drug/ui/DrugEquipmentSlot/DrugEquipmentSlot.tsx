@@ -1,7 +1,7 @@
 import { useDroppable } from '@dnd-kit/core';
 
-import styles from './DrugEquipmentSlot.module.css';
 import type { Drug } from '../../model/drug.types';
+import styles from './DrugEquipmentSlot.module.css';
 
 import { StatValues } from '@/domain';
 import { RemoveButton } from '@/ui/RemoveButton';

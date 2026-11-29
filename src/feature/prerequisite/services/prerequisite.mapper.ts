@@ -1,6 +1,6 @@
-import type { Item as ItemDto } from '@server/feature/catalog/catalog.schema';
-
 import type { Prerequisite } from '../model/prerequisite.types';
+
+import type { Item as ItemDto } from '@server/feature/catalog/catalog.schema';
 
 type StatPrerequisiteDto = ItemDto['item_prerequisite'][number];
 type TitlePrerequisiteDto = ItemDto['item_prerequisite_title'][number];

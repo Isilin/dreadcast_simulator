@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
-import styles from './ReviewSection.module.css';
 import { formatCommunityDate, type CommunityReview } from '../../model';
 import { useCommunityReviews } from '../../services';
 import { ReviewForm } from '../ReviewForm';
 import { StarRatingDisplay } from '../StarRating';
+import styles from './ReviewSection.module.css';
 
 import { PseudoForm, useAccountProfile } from '@/feature/account';
 import { Spinner } from '@/ui';

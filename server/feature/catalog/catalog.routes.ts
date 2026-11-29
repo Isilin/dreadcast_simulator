@@ -1,7 +1,5 @@
 import { createRoute, z } from '@hono/zod-openapi';
 
-import type { CatalogRepo } from './catalog.repo.js';
-import { Drug, Implant, Item, Kit, Race, Title } from './catalog.schema.js';
 import { publicCache } from '../../platform/cache.js';
 import { mapDbError, notFoundOrInternal } from '../../platform/db-error.js';
 import { errorResponses } from '../../platform/http-errors.js';
@@ -10,6 +8,8 @@ import {
   middlewares,
   jsonContent,
 } from '../../platform/router.js';
+import type { CatalogRepo } from './catalog.repo.js';
+import { Drug, Implant, Item, Kit, Race, Title } from './catalog.schema.js';
 
 const listRoute = <P extends string, S extends z.ZodType>(path: P, schema: S) =>
   createRoute({

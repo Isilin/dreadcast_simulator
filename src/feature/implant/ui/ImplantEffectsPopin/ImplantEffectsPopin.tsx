@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
-import styles from './ImplantEffectsPopin.module.css';
 import { computeImplantLevelValue } from '../../model/implant.rules';
 import type { Implant } from '../../model/implant.types';
+import styles from './ImplantEffectsPopin.module.css';
 
 import { StatValues } from '@/domain';
 import { Popin } from '@/ui/Popin';

@@ -1,13 +1,4 @@
 import type {
-  BuildDetail,
-  BuildSummary,
-  MetaResponse,
-  MyPublication as MyPublicationDto,
-  RecommendationsResponse,
-  Review,
-} from '@server/feature/community/community.schema';
-
-import type {
   CommunityBuildDetailData,
   CommunityBuildSummary,
   CommunityMeta,
@@ -18,6 +9,14 @@ import type {
 
 import { StatValues, type Stat } from '@/domain';
 import type { BuildSnapshot } from '@/feature/persistence';
+import type {
+  BuildDetail,
+  BuildSummary,
+  MetaResponse,
+  MyPublication as MyPublicationDto,
+  RecommendationsResponse,
+  Review,
+} from '@server/feature/community/community.schema';
 
 const STATS = Object.keys(StatValues) as Stat[];
 

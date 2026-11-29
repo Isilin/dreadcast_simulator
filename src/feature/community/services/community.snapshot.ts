@@ -1,11 +1,10 @@
-import type { BuildDetail } from '@server/feature/community/community.schema';
-
 import type { DecodedBuildDetail } from './community.mapper';
 
 import { ItemSpotValue } from '@/domain';
 import { ImplantNameValues } from '@/feature/implant';
 import type { BuildSnapshot } from '@/feature/persistence';
 import { RaceTypeValues } from '@/feature/profile';
+import type { BuildDetail } from '@server/feature/community/community.schema';
 
 /** Shape accepted from a published snapshot (the API keeps it opaque). */
 interface PublishedSnapshot {

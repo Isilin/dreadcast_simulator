@@ -1,8 +1,8 @@
 import type { Ref } from 'react';
 
-import styles from './AppFooter.module.css';
 import { GithubIcon } from '../Icon';
 import { UiImage } from '../UiImage';
+import styles from './AppFooter.module.css';
 
 import kesslerLogo from '@/assets/kessler.webp';
 import kofiLogo from '@/assets/kofi.webp';
