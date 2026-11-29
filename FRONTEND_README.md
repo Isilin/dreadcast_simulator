@@ -38,6 +38,10 @@ pnpm dev:api                                    # API sur :3001 (.env.local)
 API_PROXY_TARGET=http://localhost:3001 pnpm dev # front branche dessus
 ```
 
+Sans base a disposition, `pnpm dev:api:local` lance l'API sur un Postgres en
+memoire (PGlite, migre et seede au demarrage, perdu a l'arret) avec le compte
+de test `joueur@dreadcast.test` / `local-test-password`.
+
 `.env.local` (`vercel env pull`) vise la base Neon de developpement, jamais
 la production. La reference de l'API est servie sur `/api/docs`.
 
@@ -91,6 +95,7 @@ pnpm build        # Build de production du front
 pnpm build:server # Bundle du serveur Node (dist-server/, image Docker)
 pnpm analyze      # Build avec rapport de taille dans dist/stats.html
 pnpm test         # Tests unitaires Vitest
+pnpm e2e          # Tests de bout en bout Playwright (front build + API locale)
 pnpm lint         # Oxlint seul ; lint:fix corrige
 pnpm format       # Formatage Oxfmt ; format:check sans reecriture
 pnpm preview      # Preview du build de production
@@ -235,10 +240,13 @@ Depuis la racine du projet:
 ```bash
 pnpm check
 pnpm test
+pnpm e2e
 pnpm build
 pnpm analyze
 ```
 
 Les tests de modele couvrent notamment la validation des payloads DnD, les
-annonces d'accessibilite et les mutations de drop. Les parcours UI doivent etre
-verifies sur desktop et mobile lors des changements touchant l'atelier.
+annonces d'accessibilite et les mutations de drop. Les parcours de l'atelier
+(sauvegarde, onglets, emplacements) sont couverts par les tests Playwright de
+`e2e/` (`pnpm exec playwright install chromium` la premiere fois) ; le mobile
+reste a verifier a la main.

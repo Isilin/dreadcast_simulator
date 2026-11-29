@@ -34,6 +34,8 @@ export default defineConfig(({ mode }) => ({
       '**/*.gen.ts',
       // Other checkouts of the project (git worktrees).
       '.claude/**',
+      'test-results',
+      'playwright-report',
     ],
     rules: {
       '@tanstack/query/exhaustive-deps': 'error',
@@ -116,6 +118,8 @@ export default defineConfig(({ mode }) => ({
       'coverage',
       'public/assets',
       '**/*.gen.ts',
+      'test-results',
+      'playwright-report',
       // Written by release-please and drizzle-kit.
       'CHANGELOG.md',
       '.release-please-manifest.json',
@@ -178,7 +182,7 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     // .claude/worktrees holds other checkouts of the project.
-    exclude: [...configDefaults.exclude, '.claude/**'],
+    exclude: [...configDefaults.exclude, '.claude/**', 'e2e/**'],
   },
   build: {
     rolldownOptions: {
