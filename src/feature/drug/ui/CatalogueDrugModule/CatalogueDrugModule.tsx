@@ -24,7 +24,8 @@ export const CatalogueDrugModule = ({
     id={`module-drug-catalogue-${drug.id}`}
     dragData={{ kind: 'drug', drug }}
     name={drug.name}
-    detail={isActive ? 'Active' : 'Disponible'}
+    // Only the active drug says so: "Disponible" on every card was noise.
+    detail={isActive ? 'Active' : undefined}
     image={drug.image}
     onClick={onActivate}
     tabIndex={tabIndex}

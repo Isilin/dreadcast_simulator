@@ -264,8 +264,6 @@
   display: grid;
   gap: var(--space-4);
   width: 100%;
-  max-width: 56ch;
-  padding-inline: var(--space-4);
   color: var(--text-primary);
   font: 400 var(--type-ui)/1.5 var(--font-data);
 }

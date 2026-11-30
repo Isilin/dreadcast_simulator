@@ -42,9 +42,6 @@ export const PseudoDialog = () => {
             <PseudoForm onCreated={close} />
           ) : null}
         </Modal.Content>
-        <Modal.Footer>
-          <Modal.Close />
-        </Modal.Footer>
       </Modal>
     </Dialog.Root>
   );

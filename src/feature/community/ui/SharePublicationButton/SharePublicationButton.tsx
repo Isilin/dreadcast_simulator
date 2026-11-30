@@ -60,7 +60,7 @@ export const SharePublicationButton = ({
       </p>
 
       <Dialog.Root open={isFallbackOpen} onOpenChange={setIsFallbackOpen}>
-        <Modal>
+        <Modal size="sm">
           <Modal.Header>
             <Modal.Title>Lien de la publication</Modal.Title>
           </Modal.Header>
@@ -80,9 +80,6 @@ export const SharePublicationButton = ({
               />
             </div>
           </Modal.Content>
-          <Modal.Footer>
-            <Modal.Close />
-          </Modal.Footer>
         </Modal>
       </Dialog.Root>
     </>

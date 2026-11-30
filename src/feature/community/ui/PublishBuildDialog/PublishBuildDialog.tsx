@@ -61,9 +61,6 @@ export const PublishBuildDialog = ({
           />
         ) : null}
       </Modal.Content>
-      <Modal.Footer>
-        <Modal.Close />
-      </Modal.Footer>
     </Modal>
   </Dialog.Root>
 );

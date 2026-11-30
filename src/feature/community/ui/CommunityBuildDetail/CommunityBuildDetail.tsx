@@ -301,7 +301,7 @@ export const CommunityBuildDetail = ({ id }: CommunityBuildDetailProps) => {
       />
 
       <Dialog.Root open={isUnpublishOpen} onOpenChange={setIsUnpublishOpen}>
-        <Modal>
+        <Modal size="sm">
           <Modal.Header>
             <Modal.Title>Dépublier ce build ?</Modal.Title>
           </Modal.Header>
@@ -322,7 +322,7 @@ export const CommunityBuildDetail = ({ id }: CommunityBuildDetailProps) => {
             <Modal.Close />
             <button
               type="button"
-              className={styles.dangerAction}
+              className={styles.dialogDanger}
               onClick={handleUnpublish}
               disabled={unpublish.isPending}
             >

@@ -6,16 +6,25 @@ import { Spinner } from '@/ui';
 
 interface ForYouSectionProps {
   currentVersion: string | null | undefined;
+  /** Builds the list below already shows. */
+  listedIds: ReadonlySet<string>;
 }
 
 /**
  * Subscriber recommendations: builds close to the ones they published,
  * favorited or rated 4+ stars; trending builds until there is a signal.
  */
-export const ForYouSection = ({ currentVersion }: ForYouSectionProps) => {
+export const ForYouSection = ({
+  currentVersion,
+  listedIds,
+}: ForYouSectionProps) => {
   const { data, isPending, isError } = useForYou();
 
-  if (isError || (data && data.items.length === 0)) {
+  // Nothing to add when every pick is already in the list just below (a
+  // Communauté with few builds).
+  const addsNothing =
+    data !== undefined && data.items.every(({ id }) => listedIds.has(id));
+  if (isError || (data && data.items.length === 0) || addsNothing) {
     return null;
   }
 

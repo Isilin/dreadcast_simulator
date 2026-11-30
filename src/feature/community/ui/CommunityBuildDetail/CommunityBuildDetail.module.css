@@ -125,6 +125,12 @@
   composes: buttonDanger from '../community.controls.module.css';
 }
 
+/* In a dialog footer: as tall as its "Annuler". */
+.dialogDanger {
+  composes: buttonDanger from '../community.controls.module.css';
+  min-height: var(--control-height);
+}
+
 .muted {
   composes: muted from '../community.controls.module.css';
 }

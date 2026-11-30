@@ -21,7 +21,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--control-height-sm);
+  min-height: var(--control-height);
   padding: 0 var(--space-3);
   border: 1px solid color-mix(in srgb, var(--status-danger) 60%, transparent);
   border-radius: var(--small-radius);
