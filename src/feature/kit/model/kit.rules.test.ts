@@ -3,15 +3,24 @@ import { describe, expect, it } from 'vite-plus/test';
 import {
   SPARE_TECH_THRESHOLD,
   canAffordKit,
+  computeKitsDamageBonus,
   computeRemainingTech,
   describeTechShortfall,
+  formatDamageBonus,
   formatTechShortfall,
   getTechBudgetStatus,
 } from './kit.rules';
 import type { KitSelection } from './kit.types';
 
 const selection = (tech: number, number: number): KitSelection => ({
-  kit: { id: `kit-${tech}`, name: 'Kit', tech, type: 'head', effects: [] },
+  kit: {
+    id: `kit-${tech}`,
+    name: 'Kit',
+    tech,
+    type: 'head',
+    damageBonus: 0,
+    effects: [],
+  },
   number,
 });
 
@@ -53,5 +62,30 @@ describe('tech shortfall', () => {
     expect(describeTechShortfall(160, 140)).toBe(
       'Tech insuffisante : ce kit demande 160, il reste 140 sur l’équipement.',
     );
+  });
+});
+
+describe('computeKitsDamageBonus', () => {
+  const damageKit = (damageBonus: number, number: number): KitSelection => ({
+    kit: {
+      id: `kit-${damageBonus}`,
+      name: 'Kit',
+      tech: 0,
+      type: '2handsMelee',
+      damageBonus,
+      effects: [],
+    },
+    number,
+  });
+
+  it('adds the damage of every installed kit copy', () => {
+    expect(computeKitsDamageBonus([])).toBe(0);
+    expect(computeKitsDamageBonus([damageKit(3, 2), damageKit(-1, 1)])).toBe(5);
+  });
+
+  it('formats a signed bonus', () => {
+    expect(formatDamageBonus(2)).toBe('+2');
+    expect(formatDamageBonus(0)).toBe('+0');
+    expect(formatDamageBonus(-1)).toBe('−1');
   });
 });

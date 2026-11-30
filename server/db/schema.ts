@@ -436,6 +436,8 @@ export const kit = pgTable(
     type: item_type().notNull(),
     created_at: timestamptz().default(sql`CURRENT_TIMESTAMP`),
     updated_at: timestamptz().default(sql`CURRENT_TIMESTAMP`),
+    // Flat damage added to the weapon by a weapon kit (can be negative).
+    damage_bonus: integer().default(0).notNull(),
   },
   (table) => [
     index('idx_kit_tech').using(
@@ -453,6 +455,10 @@ export const kit = pgTable(
       using: sql`true`,
     }),
     check('valid_tech', sql`tech >= 0`),
+    check(
+      'valid_kit_damage_bonus',
+      sql`(damage_bonus >= '-10'::integer) AND (damage_bonus <= 10)`,
+    ),
   ],
 );
 

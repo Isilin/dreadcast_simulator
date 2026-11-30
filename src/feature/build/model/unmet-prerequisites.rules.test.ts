@@ -46,6 +46,7 @@ const lamp: Kit = {
   name: 'Lampe',
   tech: 60,
   type: 'head',
+  damageBonus: 0,
   effects: [],
   prerequisites: [{ kind: 'implant', implant: 'Génie' }],
 };

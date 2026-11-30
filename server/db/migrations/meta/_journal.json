@@ -36,6 +36,13 @@
       "when": 1796030980605,
       "tag": "0004_subscription_plans_public",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796048728286,
+      "tag": "0005_kit_damage_bonus_game_versions",
+      "breakpoints": true
     }
   ]
 }

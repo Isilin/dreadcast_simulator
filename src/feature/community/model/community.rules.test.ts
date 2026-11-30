@@ -70,6 +70,7 @@ const catalogs: BuildCatalogs = {
       name: 'Kit',
       tech: 10,
       type: 'head',
+      damageBonus: 0,
       effects: [{ property: 'health', value: 20 }],
     },
   ],

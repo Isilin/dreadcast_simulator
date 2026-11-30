@@ -41,7 +41,7 @@ describe('catalog repository (Postgres, seeded)', () => {
 
     const items = await makeCatalogRepo(testDb.db).items();
 
-    expect(items).toHaveLength(408);
+    expect(items).toHaveLength(414);
     const names = items.map((item) => item.name);
     expect(names).toEqual(
       [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
@@ -63,7 +63,7 @@ describe('catalog repository (Postgres, seeded)', () => {
     const catalog = makeCatalogRepo(testDb.db);
 
     const kits = await catalog.kits();
-    expect(kits).toHaveLength(220);
+    expect(kits).toHaveLength(222);
     expectEnumOrder(kits.map((kit) => kit.kit_effect));
 
     const implants = await catalog.implants();
@@ -102,5 +102,49 @@ describe('catalog repository (Postgres, seeded)', () => {
       code: 'NO_ROWS',
     });
     expect(await catalog.titles()).toEqual([]);
+  });
+
+  it('carries the Dreadcast v4.17.2 balance', async () => {
+    const catalog = makeCatalogRepo(testDb.db);
+    const items = new Map(
+      (await catalog.items()).map((item) => [item.id, item]),
+    );
+    const kits = new Map((await catalog.kits()).map((kit) => [kit.id, kit]));
+    const effect = (
+      list: ReadonlyArray<{ property: string; value: number }> | undefined,
+      property: string,
+    ) => list?.find((entry) => entry.property === property)?.value;
+
+    expect(items.get('606')).toMatchObject({
+      type: '2handsShot',
+      min_heal: 25,
+      max_heal: 75,
+    });
+    expect(items.get('590')?.type).toBe('1handMelee');
+    expect(items.get('553')).toMatchObject({
+      min_damage: 12,
+      max_damage: 16,
+      reach: 4,
+      tech: 260,
+    });
+    const blouse = items.get('134')?.item_effect;
+    expect(effect(blouse, 'medicine')).toBe(15);
+    expect(effect(blouse, 'stamina')).toBeUndefined();
+    expect(items.get('163')).toBeUndefined();
+    expect(items.get('311')?.name).toBe('Bottes à piques');
+    expect(items.get('608')).toMatchObject({
+      name: 'Viper F-142',
+      min_heal: 20,
+      max_heal: 40,
+      item_prerequisite: [{ property: 'medicine', value: 150 }],
+    });
+
+    expect(kits.get('514')).toMatchObject({ damage_bonus: 3 });
+    expect(effect(kits.get('514')?.kit_effect, 'strength')).toBe(15);
+    expect(kits.get('508')).toMatchObject({ tech: 120, damage_bonus: -1 });
+    expect(kits.get('537')?.kit_effect).toEqual([
+      { property: 'perception', value: 8 },
+    ]);
+    expect(kits.get('516')?.damage_bonus).toBe(0);
   });
 });

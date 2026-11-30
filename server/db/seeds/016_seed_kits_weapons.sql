@@ -41,7 +41,7 @@ INSERT INTO kit (id, name, tech, type) VALUES
   ('536', 'Elfique', 230, '2handsShot'::item_type),
   ('537', 'En titane', 100, '2handsShot'::item_type),
   ('538', 'Renforcé', 60, '2handsShot'::item_type),
-  ('539', 'À canon lourd', 140, '2handsShot'::item_type)
+  ('539', 'instable', 140, '2handsShot'::item_type)
 ON CONFLICT (id) DO NOTHING;
 
 -- Insertion des effets

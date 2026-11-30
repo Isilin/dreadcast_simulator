@@ -148,7 +148,7 @@ jobs:
           done
           curl -sf http://127.0.0.1:3001/api/health | grep -q '"ok"'
           test "$(curl -sf http://127.0.0.1:3001/api/items)" = '[]'
-          curl -sf http://127.0.0.1:3001/api/community/meta | grep -q '"current_version":"v15"'
+          curl -sf http://127.0.0.1:3001/api/community/meta | grep -q '"current_version":"v4.17.2"'
           # Restart: nothing left to apply.
           docker restart app-pg
           for _ in $(seq 1 30); do

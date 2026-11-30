@@ -1,6 +1,7 @@
 import {
   canAffordKit,
   describeTechShortfall,
+  formatDamageBonus,
   formatTechShortfall,
 } from '../../model/kit.rules';
 import type { Kit } from '../../model/kit.types';
@@ -40,7 +41,11 @@ export const CatalogueKitModule = ({
       id={`module-kit-catalogue-${kit.id}`}
       dragData={{ kind: 'kit', kit }}
       name={kit.name}
-      detail={`Tech ${kit.tech}`}
+      detail={
+        kit.damageBonus === 0
+          ? `Tech ${kit.tech}`
+          : `Tech ${kit.tech} · Dégâts ${formatDamageBonus(kit.damageBonus)}`
+      }
       note={isTooExpensive ? formatTechShortfall(remainingTech) : undefined}
       title={
         isTooExpensive

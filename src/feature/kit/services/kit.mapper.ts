@@ -16,6 +16,8 @@ export const toDomain = (dto: KitDto): Kit => {
     name: dto.name,
     tech: dto.tech,
     type: dto.type,
+    // A catalogue cached from an older API (up to 1 h) has no damage_bonus.
+    damageBonus: (dto.damage_bonus as number | undefined) ?? 0,
     effects: [...dto.kit_effect],
     prerequisites: prerequisites.length > 0 ? prerequisites : undefined,
   };

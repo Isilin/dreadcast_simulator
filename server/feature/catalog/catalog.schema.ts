@@ -146,6 +146,9 @@ export const Kit = z
     name: z.string(),
     tech: NonNegative,
     type: ItemType,
+    damage_bonus: z.number().int().min(-10).max(10).openapi({
+      description: 'Flat damage the kit adds to its weapon (can be negative).',
+    }),
     kit_effect: z.array(StatModifier),
     kit_prerequisite: z.array(StatModifier),
     kit_prerequisite_title: z.array(TitlePrerequisite),

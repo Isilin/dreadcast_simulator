@@ -17,7 +17,11 @@ import {
   EquipmentSlot,
   isTwoHandedOffhand,
 } from '@/feature/item';
-import { KitBudgetButton, type KitsState } from '@/feature/kit';
+import {
+  KitBudgetButton,
+  computeKitsDamageBonus,
+  type KitsState,
+} from '@/feature/kit';
 import { Silhouette } from '@/feature/profile';
 
 interface WorkbenchBoardProps {
@@ -71,6 +75,7 @@ export const WorkbenchBoard = ({
         }
         effects={isOffhand ? [] : computeSlotEffects(item, kitsBySpot[spot])}
         isOffhand={isOffhand}
+        kitDamageBonus={computeKitsDamageBonus(kitsBySpot[spot])}
         isActive={targetsEquipmentSlot(catalogueFilter) && activeSpot === spot}
         draggedItem={draggedData?.kind === 'item' ? draggedData.item : null}
         onActivate={onActivateSpot}

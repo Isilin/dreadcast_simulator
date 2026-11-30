@@ -60,10 +60,11 @@ describe('setupPreviewDatabase', () => {
       '0002_role_set_option',
       '0003_subscription_cancel',
       '0004_subscription_plans_public',
+      '0005_kit_damage_bonus_game_versions',
     ]);
     expect(report.seeds.length).toBeGreaterThan(0);
     expect(report.account).toBe('preview@example.com');
-    expect(await counts()).toMatchObject({ items: 408, kits: 220 });
+    expect(await counts()).toMatchObject({ items: 414, kits: 222 });
     expect(await bcrypt.compare('first-password', await storedHash())).toBe(
       true,
     );

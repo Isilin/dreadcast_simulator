@@ -25,6 +25,7 @@ const kits: KitSelection[] = [
       name: 'Lampe',
       tech: 60,
       type: 'head',
+      damageBonus: 0,
       effects: [
         { property: 'perception', value: 4 },
         { property: 'robustness', value: -1 },
