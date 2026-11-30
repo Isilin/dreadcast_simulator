@@ -44,6 +44,7 @@ export const DrugEquipmentSlot = ({
       data-drop-invalid={isDragActive && !isValidDrop}
       data-drag-active={isDragActive}
       aria-label="Emplacement drogue"
+      data-spot="drug"
     >
       <div className={styles.header}>
         <button

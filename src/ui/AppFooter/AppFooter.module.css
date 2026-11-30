@@ -50,6 +50,11 @@
 
 @media (max-width: 900px) {
   .footer {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-header);
+    /* Opaque: the page scrolls under it now. */
+    background: var(--canvas);
     grid-template-columns: 1fr auto;
     row-gap: var(--space-2);
   }

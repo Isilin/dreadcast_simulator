@@ -148,6 +148,21 @@
   transform: none;
 }
 
+/* Phones and tablets: the page itself scrolls and the header goes with it,
+   instead of two bars framing a window on the content. The footer (build
+   tabs) stays at the bottom, see AppFooter. */
+@media (max-width: 900px) {
+  .shell {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .content {
+    width: 100%;
+    overflow-y: visible;
+  }
+}
+
 @media (max-width: 640px) {
   .header {
     grid-template-columns: 1fr auto;

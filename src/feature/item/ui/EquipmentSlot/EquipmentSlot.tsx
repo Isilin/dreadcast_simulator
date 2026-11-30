@@ -73,6 +73,7 @@ export const EquipmentSlot = ({
       data-offhand={isOffhand}
       data-prerequisites-unmet={hasUnmetPrerequisites}
       aria-label={`Emplacement ${spotLabel}`}
+      data-spot={spot}
     >
       <div className={styles.header}>
         <button

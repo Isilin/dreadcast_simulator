@@ -1,6 +1,11 @@
 import { DndContext } from '@dnd-kit/core';
 import { useState } from 'react';
 
+import {
+  getCatalogueElement,
+  getSlotElement,
+  revealInStackedLayout,
+} from '../../model/stacked-layout';
 import { useWorkbenchDnd } from '../../model/workbench-dnd.hook';
 import {
   type CatalogueFilter,
@@ -87,6 +92,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const openKitPanel = (spot: ItemSpot) => {
     setActiveSpot(spot);
     setCatalogueFilter('kits');
+    revealInStackedLayout(getCatalogueElement);
   };
 
   const selectEquipmentSpot = (spot: ItemSpot) => {
@@ -100,9 +106,18 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     setCatalogueFilter(getFilterOnSpotFocus);
   };
 
+  /** Slot clicked on the board: on a phone, the catalogue is a screen up. */
+  const activateSpot = (spot: ItemSpot) => {
+    focusSpot(spot);
+    revealInStackedLayout(getCatalogueElement);
+  };
+
   const equipItem = (item: Item) => {
+    const equippedSpot = getEquippedSpot(activeSpot, item);
     setItem(activeSpot, item);
-    setActiveSpot(getEquippedSpot(activeSpot, item));
+    setActiveSpot(equippedSpot);
+    // Back to the slot, to see the item land and the stats move.
+    revealInStackedLayout(() => getSlotElement(equippedSpot), 'center');
   };
 
   const removeItem = (spot: ItemSpot) => {
@@ -112,6 +127,12 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
 
   const activateDrug = (drug: Drug) => {
     setDrug(drug.id);
+    revealInStackedLayout(() => getSlotElement('drug'), 'center');
+  };
+
+  const openDrugCatalogue = () => {
+    selectCatalogueTab('drugs');
+    revealInStackedLayout(getCatalogueElement);
   };
 
   /** Kits only go on an item within the tech it has left. */
@@ -201,7 +222,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           kitsBySpot={kitsBySpot}
           draggedData={draggedData}
           selectedDrug={selectedDrug}
-          onActivateSpot={focusSpot}
+          onActivateSpot={activateSpot}
           onKitOpen={openKitPanel}
           onKitClose={() => setCatalogueFilter('equipment')}
           onDamageBonusChange={(spot: ItemSpot, bonus: DamageBonusType) =>
@@ -211,7 +232,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           onKitIncrease={(index: number) => changeKitNumber(index, 1)}
           onKitDecrease={(index: number) => changeKitNumber(index, -1)}
           onKitDelete={(index: number) => deleteKit(activeSpot, index)}
-          onDrugActivate={() => selectCatalogueTab('drugs')}
+          onDrugActivate={openDrugCatalogue}
           onDrugClear={() => setDrug(null)}
         />
         <InspectorPanel buildKey={persistence.active} />
