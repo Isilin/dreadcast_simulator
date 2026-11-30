@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.4.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.3.3...v1.4.0) (2026-11-30)
+
+
+### Features
+
+* **catalog:** Dreadcast v4.17.2 balance ([#103](https://github.com/Isilin/dreadcast_simulator/issues/103)) ([60e3c05](https://github.com/Isilin/dreadcast_simulator/commit/60e3c0592f2ef743d914a151690b964d3ebb4b93))
+* keep the stats in view, guard kits and subscriptions, clearer interface ([#99](https://github.com/Isilin/dreadcast_simulator/issues/99)) ([1f1206b](https://github.com/Isilin/dreadcast_simulator/commit/1f1206b66dbea0b0daa264c0bd2da712e35b5e4d))
+* welcome first-time visitors and bring them back after signing in ([#101](https://github.com/Isilin/dreadcast_simulator/issues/101)) ([ec3ddae](https://github.com/Isilin/dreadcast_simulator/commit/ec3ddae8c87719da7ccfa6b29ff4b5143cea1524))
+
+
+### Bug Fixes
+
+* **a11y:** reach the board by keyboard, one main landmark, titled pages ([#100](https://github.com/Isilin/dreadcast_simulator/issues/100)) ([b01d361](https://github.com/Isilin/dreadcast_simulator/commit/b01d3611c8807ea5520ca8a81b01b57d89b94c79))
+* **catalog:** v4.17.2 follow-up item fixes ([#104](https://github.com/Isilin/dreadcast_simulator/issues/104)) ([ae015fa](https://github.com/Isilin/dreadcast_simulator/commit/ae015fad6734cce8940981123ccc9cfa38c1d352))
+* point the share metadata to the production domain ([#97](https://github.com/Isilin/dreadcast_simulator/issues/97)) ([29d4c45](https://github.com/Isilin/dreadcast_simulator/commit/29d4c45c940c439f8ba8b26566780011028decac))
+
 ## [1.3.3](https://github.com/Isilin/dreadcast_simulator/compare/v1.3.2...v1.3.3) (2026-11-29)
 
 
