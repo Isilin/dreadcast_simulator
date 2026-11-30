@@ -1,6 +1,7 @@
 import type { Prerequisite, PrerequisiteContext } from './prerequisite.types';
 
 import { StatValues, type Stat } from '@/domain';
+import { formatRace } from '@/feature/profile';
 import { createEmptyStats } from '@/utils/stats';
 
 /**
@@ -58,13 +59,15 @@ export const formatPrerequisite = (
 ): string => {
   switch (prerequisite.kind) {
     case 'stat':
-      return `${StatValues[prerequisite.property].label} ${prerequisite.value} (actuel ${context.pureStats[prerequisite.property]})`;
+      // "base": race and implants, the value the game checks (the stat sheet
+      // shows the same base next to the total).
+      return `${StatValues[prerequisite.property].label} ${prerequisite.value} (base ${context.pureStats[prerequisite.property]})`;
     case 'title':
       return `Titre : ${titleNames[prerequisite.titleId] ?? prerequisite.titleId}`;
     case 'implant':
       return `Implant : ${prerequisite.implant} (non installé)`;
     case 'race':
-      return `Race : ${prerequisite.races.join(' ou ')}`;
+      return `Race : ${prerequisite.races.map(formatRace).join(' ou ')}`;
   }
 };
 

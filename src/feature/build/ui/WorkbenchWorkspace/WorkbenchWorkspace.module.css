@@ -71,8 +71,8 @@
 .eyebrow {
   margin: 0 0 4px;
   color: var(--action-primary);
-  font: 600 10px/1.2 var(--font-data);
-  letter-spacing: 0.1em;
+  font: 600 var(--type-caption)/1.2 var(--font-data);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -80,6 +80,19 @@
   margin: 0;
   color: var(--text-primary);
   font: 700 22px/1 var(--font-display);
+}
+
+.statStrip {
+  display: none;
+}
+
+@media (max-width: 1279px) {
+  .statStrip {
+    display: block;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+    background: color-mix(in srgb, var(--surface-sunken) 70%, transparent);
+  }
 }
 
 .body {

@@ -22,6 +22,13 @@
       "when": 1795895054695,
       "tag": "0002_role_set_option",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795981718832,
+      "tag": "0003_subscription_cancel",
+      "breakpoints": true
     }
   ]
 }

@@ -54,6 +54,7 @@ const subscriptionStub: SubscriptionRepo = {
   listMine: notFaked('listMine'),
   hasActive: notFaked('hasActive'),
   create: notFaked('create'),
+  cancelPending: notFaked('cancelPending'),
 };
 
 const profileStub: ProfileRepo = {

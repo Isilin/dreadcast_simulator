@@ -19,12 +19,11 @@
   min-height: var(--control-height);
   padding: 0 var(--space-3);
   margin: 0;
-  outline: 0;
   border: 1px solid var(--border-strong);
   border-radius: var(--small-radius);
   background: var(--surface-sunken);
   color: var(--text-primary);
-  font: 600 11px/1 var(--font-data);
+  font: 600 var(--type-caption)/1 var(--font-data);
   user-select: none;
   transition:
     border-color 0.12s ease,
@@ -53,9 +52,9 @@
   display: inline-block;
   margin: 0;
   color: var(--action-primary);
-  font: 600 10px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
 }
 
 .title {
@@ -67,7 +66,7 @@
   margin: var(--space-2) 0 0;
   max-width: 70ch;
   color: var(--text-secondary);
-  font: 400 13px/1.5 var(--font-data);
+  font: 400 var(--type-ui)/1.5 var(--font-data);
 }
 
 .grid {
@@ -103,7 +102,7 @@
 .cardMeta {
   margin: 0;
   color: var(--text-secondary);
-  font: 400 11px/1.3 var(--font-data);
+  font: 400 var(--type-caption)/1.3 var(--font-data);
 }
 
 .cta {
@@ -113,12 +112,15 @@
   border-radius: var(--small-radius);
   background: var(--action-primary-muted);
   color: var(--action-primary-strong);
-  font: 600 11px/1 var(--font-data);
+  font: 600 var(--type-caption)/1 var(--font-data);
   cursor: pointer;
 }
 
+/* A request already waits: the plans read as unavailable, not as actions. */
 .cta:disabled {
-  opacity: 0.7;
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+  background: transparent;
   cursor: not-allowed;
 }
 
@@ -168,31 +170,192 @@
   padding: 0 var(--space-2);
   border: 1px solid var(--border-subtle);
   background: var(--surface-raised);
-  font: 400 11px/1.2 var(--font-data);
+  font: 400 var(--type-caption)/1.2 var(--font-data);
 }
 
 .statusRow {
   color: var(--text-secondary);
 }
 
-.pendingMessage {
-  display: grid;
-  gap: 0.75rem;
-  line-height: 1.45;
-  max-width: 42rem;
-}
-
-.pendingMessage p {
-  margin: 0;
-}
-
-.paymentAddress {
-  font: 400 13px/1.4 var(--font-data);
-  padding: var(--space-2);
+/* Buttons of the request flow, after the page's own back button. */
+.secondaryButton,
+.primaryButton,
+.dangerButton {
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
-  background: var(--surface-sunken);
+  border-radius: var(--small-radius);
   color: var(--text-primary);
-  word-break: break-all;
+  background: var(--surface-sunken);
+  font: 600 var(--type-caption)/1 var(--font-data);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.primaryButton {
+  border-color: var(--action-primary);
+  color: var(--action-primary-strong);
+  background: var(--action-primary-muted);
+}
+
+.dangerButton {
+  border-color: var(--status-danger);
+  color: var(--status-danger);
+  background: color-mix(in srgb, var(--status-danger) 10%, transparent);
+}
+
+.secondaryButton:hover:not(:disabled),
+.backButton:hover {
+  border-color: var(--action-primary);
+  background: var(--surface-interactive);
+}
+
+.primaryButton:hover:not(:disabled) {
+  box-shadow: var(--glow-primary);
+}
+
+.secondaryButton:disabled,
+.primaryButton:disabled,
+.dangerButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.backButton:focus-visible,
+.secondaryButton:focus-visible,
+.primaryButton:focus-visible,
+.dangerButton:focus-visible,
+.cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Request dialog: what the request commits to, before it is sent. */
+.request {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 56ch;
+  padding-inline: var(--space-4);
+  color: var(--text-primary);
+  font: 400 var(--type-ui)/1.5 var(--font-data);
+}
+
+.requestSummary {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.requestPrice {
+  margin: 0;
+  color: var(--action-primary-strong);
+  font: 700 30px/1 var(--font-display);
+}
+
+.requestDuration {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+.steps li::marker {
+  color: var(--action-primary);
+  font-weight: 600;
+}
+
+.inlineAddress,
+.address {
+  font-family: var(--font-data);
+  overflow-wrap: anywhere;
+}
+
+.inlineAddress {
+  padding: 0 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--small-radius);
+  background: var(--surface-sunken);
+}
+
+.requestHint {
+  margin: 0;
+  color: var(--text-secondary);
+  font: 400 var(--type-caption)/1.5 var(--font-data);
+}
+
+/* A request waiting for an admin: stays on the page until it is settled. */
+.pending {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--status-warning) 55%, transparent);
+  border-radius: var(--small-radius);
+  background: color-mix(in srgb, var(--status-warning) 7%, var(--surface-base));
+}
+
+.pendingHeader {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.pendingTitle {
+  margin: 0;
+  font: 700 20px/1.2 var(--font-display);
+  text-wrap: balance;
+}
+
+.pendingMeta,
+.paymentLine {
+  margin: 0;
+  color: var(--text-secondary);
+  font: 400 var(--type-ui)/1.5 var(--font-data);
+}
+
+.paymentLine strong {
+  color: var(--text-primary);
+}
+
+.payment {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.addressRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.address {
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--small-radius);
+  color: var(--text-primary);
+  background: var(--surface-sunken);
+  font-size: var(--type-ui);
+  user-select: all;
+}
+
+.pendingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.confirmQuestion {
+  color: var(--text-primary);
+  font: 600 var(--type-ui)/1.3 var(--font-data);
 }
 
 @media (max-width: 768px) {

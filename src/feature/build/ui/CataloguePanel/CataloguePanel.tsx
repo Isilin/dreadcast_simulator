@@ -16,8 +16,10 @@ import { useCatalogueResults } from './useCatalogueResults';
 
 import type { ItemSpot } from '@/domain';
 import type { Drug } from '@/feature/drug';
+import { ImplantsPanel } from '@/feature/implant';
 import type { Item, ItemsState } from '@/feature/item';
 import type { Kit, KitSelection } from '@/feature/kit';
+import { TitlesPanel } from '@/feature/title';
 
 interface CataloguePanelProps {
   allItems: Item[] | undefined;
@@ -80,6 +82,7 @@ export const CataloguePanel = ({
     isCatalogueLoading,
     isCatalogueUnavailable,
     meetsPrerequisites,
+    remainingTech,
   } = useCatalogueResults({
     allItems,
     allKits,
@@ -98,6 +101,10 @@ export const CataloguePanel = ({
     hasKitsError,
     hasDrugsError,
   });
+  // Implants and titles keep their own summary (installed, unlocked).
+  const isListPanel =
+    catalogueFilter === 'implants' || catalogueFilter === 'titles';
+
   return (
     <aside className={styles.catalogue} aria-label="Catalogue du build">
       <div className={styles.panelHeader}>
@@ -105,9 +112,11 @@ export const CataloguePanel = ({
           <p className={styles.eyebrow}>Inventaire disponible</p>
           <h1>Catalogue</h1>
         </div>
-        <span className={styles.counter} aria-live="polite">
-          {catalogueCount} éléments
-        </span>
+        {isListPanel ? null : (
+          <span className={styles.counter} aria-live="polite">
+            {catalogueCount} éléments
+          </span>
+        )}
       </div>
 
       <CatalogueFilters
@@ -125,22 +134,35 @@ export const CataloguePanel = ({
         onSelectCatalogueTab={onSelectCatalogueTab}
         onSelectEquipmentSpot={onSelectEquipmentSpot}
       />
-      <CatalogueGrid
-        activeItem={activeItem}
-        activeSpot={activeSpot}
-        catalogueCount={catalogueCount}
-        catalogueFilter={catalogueFilter}
-        isCatalogueLoading={isCatalogueLoading}
-        isCatalogueUnavailable={isCatalogueUnavailable}
-        meetsPrerequisites={meetsPrerequisites}
-        selectedDrugId={selectedDrugId}
-        visibleDrugs={visibleDrugs}
-        visibleItems={visibleItems}
-        visibleKits={visibleKits}
-        onActivateDrug={onActivateDrug}
-        onAddKit={onAddKit}
-        onEquip={onEquip}
-      />
+      {catalogueFilter === 'implants' ? (
+        <div className={styles.listPanel}>
+          <ImplantsPanel />
+        </div>
+      ) : null}
+      {catalogueFilter === 'titles' ? (
+        <div className={styles.listPanel}>
+          <TitlesPanel />
+        </div>
+      ) : null}
+      {isListPanel ? null : (
+        <CatalogueGrid
+          activeItem={activeItem}
+          activeSpot={activeSpot}
+          catalogueCount={catalogueCount}
+          catalogueFilter={catalogueFilter}
+          isCatalogueLoading={isCatalogueLoading}
+          isCatalogueUnavailable={isCatalogueUnavailable}
+          meetsPrerequisites={meetsPrerequisites}
+          remainingTech={remainingTech}
+          selectedDrugId={selectedDrugId}
+          visibleDrugs={visibleDrugs}
+          visibleItems={visibleItems}
+          visibleKits={visibleKits}
+          onActivateDrug={onActivateDrug}
+          onAddKit={onAddKit}
+          onEquip={onEquip}
+        />
+      )}
     </aside>
   );
 };

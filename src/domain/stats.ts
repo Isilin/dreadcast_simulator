@@ -9,7 +9,7 @@ export const StatValues = {
   engineering: { tag: 'ING', label: 'Ingénierie' },
   health: { tag: 'SANT', label: 'Santé' },
   stamina: { tag: 'FORM', label: 'Forme' },
-  integrity: { tag: 'ETAT', label: 'Etat max' },
+  integrity: { tag: 'ÉTAT', label: 'État max' },
   speed: { tag: 'VIT', label: 'Vitesse' },
   raceDamage: { tag: 'RD', label: 'Dégâts aux autres races' },
   hitRating: { tag: 'HR', label: 'Score de toucher' },

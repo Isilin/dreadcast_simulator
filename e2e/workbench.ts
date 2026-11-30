@@ -22,8 +22,8 @@ export const createAccount = async (
 
 export const signIn = async (page: Page, { email, password }: Account) => {
   await page.goto('/connection');
-  await page.getByPlaceholder('exemple@dreadcast.net').fill(email);
-  await page.getByPlaceholder('••••••••').fill(password);
+  await page.getByLabel('Adresse e-mail').fill(email);
+  await page.getByLabel('Mot de passe').fill(password);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page.getByRole('button', { name: 'Compte' })).toBeVisible();
 };
@@ -71,18 +71,21 @@ export const renameBuild = async (page: Page, name: string) => {
   await input.press('Enter');
 };
 
+/** Implants sit in the catalogue, next to the equipment and the drugs. */
 export const addFirstImplantLevel = async (page: Page) => {
   await page.getByRole('tab', { name: 'Implants' }).click();
   await page
     .getByRole('button', { name: /^Ajouter un niveau de / })
     .first()
     .click();
-  await page.getByRole('tab', { name: 'Statistiques' }).click();
+  await page.getByRole('tab', { name: 'Équipement' }).click();
 };
 
 /**
  * What the workbench shows: every slot, the drug, the build name and the
- * final statistics (they add up the items, the implants and the drug).
+ * final statistics (they add up the items, the implants and the drug). The
+ * stats are the base, bonus and total cells of every line: the names never
+ * change, and the difference an edit highlights for a moment sits by them.
  */
 export const boardSummary = async (page: Page) => ({
   name: await page.getByRole('textbox', { name: 'Nom du build' }).inputValue(),
@@ -90,10 +93,9 @@ export const boardSummary = async (page: Page) => ({
     .getByRole('region', { name: /^Emplacement / })
     .allInnerTexts(),
   stats: await page
-    .getByRole('tablist', { name: 'Détails du build' })
-    .locator('xpath=..')
-    .getByRole('tabpanel')
-    .innerText(),
+    .getByRole('region', { name: 'Statistiques', exact: true })
+    .locator('tbody td')
+    .allInnerTexts(),
 });
 
 /** Builds of the signed-in account, as the API stores them. */

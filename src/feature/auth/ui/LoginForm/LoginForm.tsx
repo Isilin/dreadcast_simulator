@@ -46,13 +46,13 @@ export const LoginForm = () => {
           Connexion
         </h1>
         <p className={styles.subtitle}>
-          Connectez-vous avec votre utilisateur et votre mot de passe pour
-          accéder au simulateur.
+          Le simulateur s’utilise sans compte. Connectez-vous pour retrouver vos
+          builds sur tous vos appareils et accéder à la Communauté.
         </p>
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <label className={styles.label} htmlFor="auth-user">
-            Utilisateur (email)
+            Adresse e-mail
           </label>
           <input
             className={styles.input}
@@ -61,7 +61,7 @@ export const LoginForm = () => {
             autoComplete="username"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="exemple@dreadcast.net"
+            placeholder="vous@exemple.fr"
             required
             disabled={isSubmitting}
           />

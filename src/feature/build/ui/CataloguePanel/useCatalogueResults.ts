@@ -78,15 +78,16 @@ export const useCatalogueResults = ({
       isEquippable: (item) => meetsPrerequisites(item.prerequisites),
     },
   );
+  const remainingTech = activeItem
+    ? computeRemainingTech(activeItem.tech, kits)
+    : 0;
   const visibleKits = filterKits(
     (allKits ?? []).filter(
       (kit) => kit.type === activeItem?.type && matchesQuery(kit.name),
     ),
     kitFilters,
     {
-      remainingTech: activeItem
-        ? computeRemainingTech(activeItem.tech, kits)
-        : 0,
+      remainingTech,
       isEquippable: (kit) => meetsPrerequisites(kit.prerequisites),
     },
   );
@@ -114,5 +115,7 @@ export const useCatalogueResults = ({
     isCatalogueLoading,
     isCatalogueUnavailable,
     meetsPrerequisites,
+    /** Tech left on the active item once its kits are installed. */
+    remainingTech,
   };
 };

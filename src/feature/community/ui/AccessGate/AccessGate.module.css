@@ -12,8 +12,8 @@
 .overline {
   margin: 0;
   color: var(--status-warning);
-  font: 600 10px/1.2 var(--font-data);
-  letter-spacing: 0.12em;
+  font: 600 var(--type-caption)/1.2 var(--font-data);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -24,7 +24,7 @@
 
 .text {
   color: var(--text-secondary);
-  font: 400 12px/1.5 var(--font-data);
+  font: 400 var(--type-caption)/1.5 var(--font-data);
 }
 
 .text p {

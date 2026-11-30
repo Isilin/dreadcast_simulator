@@ -6,7 +6,7 @@
 
 .label {
   color: var(--text-secondary);
-  font: 600 10px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -27,7 +27,7 @@
   border-radius: var(--small-radius);
   color: var(--text-primary);
   background: var(--surface-sunken);
-  font: 600 11px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
@@ -73,7 +73,7 @@
   border-radius: var(--small-radius);
   background: var(--surface-raised);
   color: var(--text-primary);
-  font: 400 11px/1.2 var(--font-data);
+  font: 400 var(--type-caption)/1.2 var(--font-data);
   transform-origin: var(--transform-origin);
   transition:
     transform 150ms,
@@ -107,7 +107,7 @@
   align-items: center;
   grid-template-columns: 12px 1fr;
   color: var(--text-primary);
-  font: 400 11px/1.2 var(--font-data);
+  font: 400 var(--type-caption)/1.2 var(--font-data);
   cursor: default;
   -webkit-user-select: none;
   user-select: none;
@@ -161,7 +161,7 @@
   cursor: default;
   border-radius: var(--small-radius);
   height: var(--space-4);
-  font: 400 10px/1 var(--font-data);
+  font: 400 var(--type-caption)/1 var(--font-data);
   display: flex;
   align-items: center;
   justify-content: center;

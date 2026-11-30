@@ -65,6 +65,39 @@ describe('subscription repository (Postgres)', () => {
     expect(await repo.hasActive()).toBe(false);
   });
 
+  it('withdraws its own pending request only', async () => {
+    const repo = subscriptionsOf(alice);
+    const [plan] = await repo.activePlans();
+    if (!plan) {
+      throw new Error('No plan');
+    }
+    const request = await repo.create(plan, {
+      startsAt: '2026-11-28T00:00:00Z',
+      endsAt: '2026-12-28T00:00:00Z',
+    });
+
+    expect(await subscriptionsOf(bob).cancelPending(request.id)).toBe(false);
+    expect(await repo.cancelPending(request.id)).toBe(true);
+    expect(await repo.cancelPending(request.id)).toBe(false);
+    expect((await repo.listMine()).some(({ id }) => id === request.id)).toBe(
+      false,
+    );
+  });
+
+  it('keeps a validated subscription', async () => {
+    const carol = await createUser(testDb, 'carol@example.com');
+    await subscribe(testDb, carol);
+    const [validated] = await subscriptionsOf(carol).listMine();
+    if (!validated) {
+      throw new Error('No subscription');
+    }
+
+    expect(await subscriptionsOf(carol).cancelPending(validated.id)).toBe(
+      false,
+    );
+    expect(await subscriptionsOf(carol).listMine()).toHaveLength(1);
+  });
+
   it('sees a validated subscription as active, for its owner only', async () => {
     await subscribe(testDb, bob);
     expect(await subscriptionsOf(bob).hasActive()).toBe(true);

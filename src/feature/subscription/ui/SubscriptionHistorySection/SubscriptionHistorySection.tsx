@@ -31,7 +31,7 @@ export const SubscriptionHistorySection = ({
 
   return (
     <section className={styles.history} aria-label="Historique des abonnements">
-      <h2 className={styles.historyTitle}>Etat actuel</h2>
+      <h2 className={styles.historyTitle}>État actuel</h2>
 
       {isLoading ? (
         <p className={styles.info}>Chargement des abonnements...</p>
@@ -66,16 +66,18 @@ export const SubscriptionHistorySection = ({
                   <span>{subscription.planName}</span>
                   <span>{formatPrice(subscription.priceCents)}</span>
                   <span className={styles.statusRow}>
-                    Statut:{' '}
+                    Statut :{' '}
                     <strong>
                       {subscription.status === 'pending'
-                        ? 'En attente de validation admin'
-                        : 'Valide'}
+                        ? 'En attente de validation'
+                        : 'Validé'}
                     </strong>
                   </span>
+                  {/* No period before an admin has checked the payment. */}
                   <span>
-                    {formatDate(subscription.startsAt)} -{' '}
-                    {formatDate(subscription.endsAt)}
+                    {subscription.status === 'pending'
+                      ? `Demandé le ${formatDate(subscription.createdAt)}`
+                      : `${formatDate(subscription.startsAt)} – ${formatDate(subscription.endsAt)}`}
                   </span>
                 </li>
               ))}

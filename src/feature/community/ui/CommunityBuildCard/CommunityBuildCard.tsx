@@ -4,7 +4,6 @@ import {
   describeWeapons,
   formatCommunityDate,
   formatStatValue,
-  GENDER_LABELS,
   wasUpdatedAfterPublication,
   type CommunityBuildSummary,
 } from '../../model';
@@ -14,6 +13,7 @@ import { StarRatingDisplay } from '../StarRating';
 import styles from './CommunityBuildCard.module.css';
 
 import { StatValues } from '@/domain';
+import { GENDER_LABELS, formatRace } from '@/feature/profile';
 import Routes from '@/utils/routes';
 
 interface CommunityBuildCardProps {
@@ -73,7 +73,7 @@ export const CommunityBuildCard = ({
       </h3>
 
       <p className={styles.meta}>
-        par <strong>{build.authorPseudo}</strong> · {build.race}{' '}
+        par <strong>{build.authorPseudo}</strong> · {formatRace(build.race)}{' '}
         {GENDER_LABELS[build.gender].toLowerCase()} ·{' '}
         {describeWeapons(build.weaponTypes, build.hasHealWeapon)}
       </p>

@@ -102,5 +102,21 @@ export const makeSubscriptionRepo =
             ),
           ),
         ),
+      cancelPending: (id) =>
+        withUser(db, user, async (tx) => {
+          // The row policy allows the same rows; the filter keeps the answer
+          // exact whatever the policies.
+          const deleted = await tx
+            .delete(subscription)
+            .where(
+              and(
+                mine,
+                eq(subscription.id, id),
+                eq(subscription.status, 'pending'),
+              ),
+            )
+            .returning({ id: subscription.id });
+          return deleted.length > 0;
+        }),
     };
   };

@@ -8,7 +8,7 @@ Préparez votre personnage de [Dreadcast](https://dreadcast.net), le jeu de rôl
 
 ## L'atelier
 
-Tout se passe sur un seul écran : le catalogue à gauche, le personnage au centre, son profil et ses statistiques à droite.
+Tout se passe sur un seul écran : le catalogue à gauche (équipement, drogues, implants, titres), le personnage au centre, son profil et ses statistiques à droite, toujours visibles.
 
 - **Profil** : choisissez le genre et la race, qui fixent les statistiques de départ.
 - **Équipement** : tête, torse, jambes, pieds, accessoire secondaire et armes. Glissez un objet du catalogue sur son emplacement ; une arme à deux mains occupe les deux bras. Chaque arme peut recevoir son bonus de dégâts (+0 à +5).
@@ -18,7 +18,7 @@ Tout se passe sur un seul écran : le catalogue à gauche, le personnage au cent
 - **Drogue** : activez une drogue et ses effets secondaires.
 - **Titres** : cochez les titres débloqués par votre personnage.
 - **Prérequis** : un objet ou un kit dont les conditions ne sont pas remplies (statistiques, titre, implant, race) est signalé.
-- **Statistiques** : force, agilité, résistance, santé, dégâts, chances de critique… recalculées à chaque modification.
+- **Statistiques** : attributs, vitalité et combat, recalculés à chaque modification, avec pour chacun la base (race et implants, celle des prérequis), le bonus de l'équipement, des kits et de la drogue, et le total.
 
 | Catalogue et filtres                                   | Gestion des kits                              | Implants                                        |
 | ------------------------------------------------------ | --------------------------------------------- | ----------------------------------------------- |
@@ -49,7 +49,7 @@ Les membres connectés sans abonnement parcourent la liste en aperçu ; le déta
 
 ## Abonnements
 
-Plusieurs durées d'abonnement (en années de jeu, ou illimité) sont proposées depuis le menu du compte. Chaque demande est validée par un administrateur.
+Plusieurs durées d'abonnement (en années de jeu, ou illimité) sont proposées depuis le menu du compte. La page récapitule le prix et l'adresse de versement avant l'envoi de la demande ; un administrateur la valide après vérification du versement. Tant qu'elle n'est pas validée, la demande reste affichée avec l'adresse et peut être annulée.
 
 ## FAQ
 

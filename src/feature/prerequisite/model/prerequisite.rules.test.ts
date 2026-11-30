@@ -126,7 +126,7 @@ describe('formatPrerequisite', () => {
 
   it('shows the required and the current stat', () => {
     expect(formatPrerequisite(agility50, context, {})).toBe(
-      'Agilité 50 (actuel 32)',
+      'Agilité 50 (base 32)',
     );
   });
 

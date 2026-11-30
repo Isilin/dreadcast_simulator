@@ -4,7 +4,7 @@ import { workbenchSlotLabels } from './workbench.types';
 import type { ItemSpot } from '@/domain';
 import { getEquippedSpot, itemMatchsSpot } from '@/feature/item';
 import type { Item } from '@/feature/item';
-import type { Kit } from '@/feature/kit';
+import { canAffordKit, describeTechShortfall, type Kit } from '@/feature/kit';
 
 export interface DropHandlerActions {
   setItem: (spot: ItemSpot, item: Item) => void;
@@ -16,6 +16,8 @@ export interface DropHandlerArgs extends DropHandlerActions {
   dragData: WorkbenchDragData | null;
   dropData: WorkbenchDropTarget | null;
   activeItem: Item | null;
+  /** Tech left on the active item: a kit costing more is refused. */
+  remainingTech: number;
 }
 
 export interface DropHandlerResult {
@@ -27,6 +29,7 @@ export const handleDrop = ({
   dragData,
   dropData,
   activeItem,
+  remainingTech,
   setItem,
   addKit,
   setDrug,
@@ -52,6 +55,11 @@ export const handleDrop = ({
     dropData.kind === 'kit-rack' &&
     activeItem?.type === dragData.kit.type
   ) {
+    if (!canAffordKit(dragData.kit.tech, remainingTech)) {
+      return {
+        message: describeTechShortfall(dragData.kit.tech, remainingTech),
+      };
+    }
     addKit(dropData.spot, dragData.kit);
     return {
       message: `${dragData.kit.name} ajouté à ${workbenchSlotLabels[dropData.spot]}.`,

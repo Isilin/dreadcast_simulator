@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import {
   SPARE_TECH_THRESHOLD,
+  canAffordKit,
   computeRemainingTech,
+  describeTechShortfall,
+  formatTechShortfall,
   getTechBudgetStatus,
 } from './kit.rules';
 import type { KitSelection } from './kit.types';
@@ -31,5 +34,24 @@ describe('getTechBudgetStatus', () => {
     expect(getTechBudgetStatus(0)).toBe('full');
     expect(getTechBudgetStatus(SPARE_TECH_THRESHOLD)).toBe('low');
     expect(getTechBudgetStatus(SPARE_TECH_THRESHOLD + 1)).toBe('spare');
+  });
+});
+
+describe('canAffordKit', () => {
+  it('lets a kit in up to the last tech point, never past it', () => {
+    expect(canAffordKit(160, 300)).toBe(true);
+    expect(canAffordKit(140, 140)).toBe(true);
+    expect(canAffordKit(160, 140)).toBe(false);
+    expect(canAffordKit(10, -20)).toBe(false);
+  });
+});
+
+describe('tech shortfall', () => {
+  it('says how much tech is left, never below zero', () => {
+    expect(formatTechShortfall(140)).toBe('Reste 140 de tech');
+    expect(formatTechShortfall(-20)).toBe('Reste 0 de tech');
+    expect(describeTechShortfall(160, 140)).toBe(
+      'Tech insuffisante : ce kit demande 160, il reste 140 sur l’équipement.',
+    );
   });
 });

@@ -35,14 +35,14 @@
   place-items: center;
   border: 1px solid var(--action-primary);
   color: var(--action-primary-strong);
-  font: 700 12px/1 var(--font-data);
+  font: 700 var(--type-caption)/1 var(--font-data);
   box-shadow: var(--glow-primary);
 }
 
 .brandText {
   display: grid;
   gap: 1px;
-  font: 600 10px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -59,7 +59,7 @@
   padding: 6px var(--space-3);
   border-inline: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font: 600 11px/1 var(--font-data);
+  font: 600 var(--type-caption)/1 var(--font-data);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -78,7 +78,7 @@
   padding: 6px var(--space-3);
   border-radius: var(--small-radius);
   color: var(--text-secondary);
-  font: 600 11px/1 var(--font-data);
+  font: 600 var(--type-caption)/1 var(--font-data);
   letter-spacing: 0.08em;
   text-decoration: none;
   text-transform: uppercase;

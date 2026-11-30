@@ -3,7 +3,12 @@ import { Outlet, createRootRoute } from '@tanstack/react-router';
 import { AccountMenuItem, PseudoDialog } from '@/feature/account';
 import { AuthAccessButton, AuthBootstrap } from '@/feature/auth';
 import { ThemeProvider } from '@/feature/theme';
-import { AppShell, ThemeToggle, type AppShellNavLink } from '@/ui';
+import {
+  AppShell,
+  NotFoundPage,
+  ThemeToggle,
+  type AppShellNavLink,
+} from '@/ui';
 import Routes from '@/utils/routes';
 
 const NAV_LINKS: AppShellNavLink[] = [
@@ -12,6 +17,8 @@ const NAV_LINKS: AppShellNavLink[] = [
 ];
 
 export const Route = createRootRoute({
+  // Inside the shell: the header and the navigation stay on a dead link.
+  notFoundComponent: NotFoundPage,
   component: () => (
     <AuthBootstrap>
       <ThemeProvider>

@@ -1,7 +1,7 @@
 .inspector {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-width: 0;
   min-height: 0;
   height: 100%;
@@ -12,18 +12,18 @@
   overflow: hidden;
 }
 
-.section {
+.profile {
   display: grid;
   align-content: start;
   gap: var(--space-2);
   min-width: 0;
 }
 
-.eyebrow {
+.sectionTitle {
   margin: 0;
   color: var(--action-primary);
-  font: 600 10px/1.2 var(--font-data);
-  letter-spacing: 0.1em;
+  font: 600 var(--type-caption)/1.2 var(--font-data);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -33,7 +33,7 @@
   min-width: 0;
 }
 
-.tabsSection {
+.stats {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -42,30 +42,31 @@
   min-height: 0;
 }
 
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.tabPanel {
-  display: flex;
+.statsBody {
   flex: 1;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
 }
 
-@media (max-width: 900px) {
+/* Below the three-column workbench the inspector spans the full width
+   under the catalogue and the board: it grows with its content. */
+@media (max-width: 1279px) {
   .inspector {
     height: auto;
     overflow: visible;
   }
 
-  .tabPanel {
-    max-height: 60dvh;
+  .statsBody {
+    overflow: visible;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1279px) {
+  .profileControls {
+    grid-template-columns: auto minmax(220px, 320px);
+    justify-content: start;
+    align-items: end;
+    column-gap: var(--space-5);
   }
 }

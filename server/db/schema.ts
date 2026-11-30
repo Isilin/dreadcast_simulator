@@ -660,6 +660,14 @@ export const subscription = pgTable(
       for: 'insert',
       to: ['authenticated'],
     }),
+    // A request not validated yet can be withdrawn; a validated subscription
+    // stays (its payment was checked).
+    pgPolicy('Allow user cancel own pending subscriptions', {
+      as: 'permissive',
+      for: 'delete',
+      to: ['authenticated'],
+      using: sql`((( SELECT auth.uid() AS uid) = user_id) AND (status = 'pending'::text))`,
+    }),
     pgPolicy('Allow user read own subscriptions', {
       as: 'permissive',
       for: 'select',

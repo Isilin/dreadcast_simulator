@@ -1,9 +1,9 @@
 import type { ItemSpot } from '@/domain';
 
-/** Tabs of the catalogue panel. */
-export type CatalogueTab = 'equipment' | 'drugs';
+/** Tabs of the catalogue panel: everything a build can take. */
+export type CatalogueTab = 'equipment' | 'drugs' | 'implants' | 'titles';
 /** What the catalogue lists: kits are reached from an equipment slot. */
-export type CatalogueFilter = 'equipment' | 'kits' | 'drugs';
+export type CatalogueFilter = CatalogueTab | 'kits';
 
 export const workbenchSlotLabels: Record<ItemSpot, string> = {
   head: 'Tête',
@@ -19,15 +19,19 @@ export const bodySlots: ItemSpot[] = ['head', 'chest', 'legs', 'feet'];
 export const weaponSlots: ItemSpot[] = ['leftArm', 'rightArm', 'secondary'];
 
 export const getCatalogueTab = (filter: CatalogueFilter): CatalogueTab =>
-  filter === 'drugs' ? 'drugs' : 'equipment';
+  filter === 'kits' ? 'equipment' : filter;
+
+/** The catalogue lists what goes on the equipment slots of the board. */
+export const targetsEquipmentSlot = (filter: CatalogueFilter): boolean =>
+  filter === 'equipment' || filter === 'kits';
 
 /**
  * Catalogue after an equipment slot gets the focus (click or drop): the
- * drugs make way for the equipment, an open kit panel follows the slot.
+ * other tabs make way for the equipment, an open kit panel follows the slot.
  */
 export const getFilterOnSpotFocus = (
   filter: CatalogueFilter,
-): CatalogueFilter => (filter === 'drugs' ? 'equipment' : filter);
+): CatalogueFilter => (filter === 'kits' ? 'kits' : 'equipment');
 
 export const getWorkspaceTitle = (catalogueFilter: CatalogueFilter): string =>
   catalogueFilter === 'kits' ? 'Gestion des kits' : "Poste d'équipement";

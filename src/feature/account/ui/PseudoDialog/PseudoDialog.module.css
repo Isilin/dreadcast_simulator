@@ -2,7 +2,7 @@
   display: grid;
   gap: var(--space-2);
   width: min(100%, 420px);
-  font: 400 13px/1.5 var(--font-data);
+  font: 400 var(--type-ui)/1.5 var(--font-data);
 }
 
 .current p {
@@ -15,5 +15,5 @@
 
 .note {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }

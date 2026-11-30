@@ -15,7 +15,7 @@ export const fetchImplants = async (
     ErrorClass: ImplantRepositoryError,
     failed: {
       code: IMPLANT_REPOSITORY_ERROR_CODE.FETCH_IMPLANTS_FAILED,
-      message: 'Impossible de recuperer la liste des implants.',
+      message: 'Impossible de récupérer la liste des implants.',
     },
     invalid: {
       code: IMPLANT_REPOSITORY_ERROR_CODE.INVALID_IMPLANTS_PAYLOAD,

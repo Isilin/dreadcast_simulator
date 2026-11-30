@@ -4,7 +4,7 @@
   border-radius: var(--small-radius);
   color: var(--text-secondary);
   background: var(--surface-sunken);
-  font: 600 10px/1 var(--font-data);
+  font: 600 var(--type-caption)/1 var(--font-data);
 }
 
 .tab[data-active='true'] {

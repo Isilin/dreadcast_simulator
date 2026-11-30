@@ -12,14 +12,14 @@ const ensureSession = (): Promise<void> =>
     () =>
       new AccountRepositoryError({
         code: ACCOUNT_REPOSITORY_ERROR_CODE.MISSING_AUTH_SESSION,
-        message: 'Session utilisateur manquante.',
+        message: 'Connectez-vous pour accéder à votre profil.',
         status: 401,
       }),
   );
 
 const invalidProfile = {
   code: ACCOUNT_REPOSITORY_ERROR_CODE.INVALID_PROFILE_PAYLOAD,
-  message: 'Le format du profil recu est invalide.',
+  message: 'Le profil reçu est illisible.',
 };
 
 export const fetchAccountProfile = async (
@@ -31,7 +31,7 @@ export const fetchAccountProfile = async (
     ErrorClass: AccountRepositoryError,
     failed: {
       code: ACCOUNT_REPOSITORY_ERROR_CODE.FETCH_PROFILE_FAILED,
-      message: 'Impossible de recuperer le profil.',
+      message: 'Impossible de récupérer votre profil.',
     },
     invalid: invalidProfile,
   });

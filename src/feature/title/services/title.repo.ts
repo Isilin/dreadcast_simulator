@@ -13,7 +13,7 @@ export const fetchTitles = async (signal?: AbortSignal): Promise<Title[]> => {
     ErrorClass: TitleRepositoryError,
     failed: {
       code: TITLE_REPOSITORY_ERROR_CODE.FETCH_TITLES_FAILED,
-      message: 'Impossible de recuperer la liste des titres.',
+      message: 'Impossible de récupérer la liste des titres.',
     },
     invalid: {
       code: TITLE_REPOSITORY_ERROR_CODE.INVALID_TITLES_PAYLOAD,

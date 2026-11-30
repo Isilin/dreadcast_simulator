@@ -1,32 +1,26 @@
-import { Dialog } from '@base-ui/react/dialog';
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import {
-  SubscriptionHero,
-  SubscriptionHistorySection,
-  SubscriptionPlansSection,
-} from '..';
-import type { SubscriptionRecord } from '../../model';
+import { getPendingSubscriptions, type SubscriptionPlan } from '../../model';
 import {
   useCreateSubscription,
   useSubscriptionPlans,
   useSubscriptions,
 } from '../../services';
-import { formatPrice } from '../SubscriptionPageUtils';
+import { PendingSubscriptionCard } from '../PendingSubscriptionCard';
+import { SubscriptionHero } from '../SubscriptionHero';
+import { SubscriptionHistorySection } from '../SubscriptionHistorySection';
+import { SubscriptionPlansSection } from '../SubscriptionPlansSection';
+import { SubscriptionRequestDialog } from '../SubscriptionRequestDialog';
 import styles from './SubscriptionPage.module.css';
 
-import { Modal } from '@/ui';
 import Routes from '@/utils/routes';
-
-const SUBSCRIPTION_CREDITS_ADDRESS =
-  import.meta.env.VITE_SUBSCRIPTION_CREDITS_ADDRESS ??
-  'DREADCAST-CREDITS-ADMIN';
 
 export const SubscriptionPage = () => {
   const navigate = useNavigate();
-  const [pendingSubscription, setPendingSubscription] =
-    useState<SubscriptionRecord | null>(null);
+  const [requestedPlan, setRequestedPlan] = useState<SubscriptionPlan | null>(
+    null,
+  );
   const {
     data: subscriptions = [],
     isLoading,
@@ -40,21 +34,20 @@ export const SubscriptionPage = () => {
     error: plansError,
   } = useSubscriptionPlans();
   const createMutation = useCreateSubscription();
+  const pendingSubscriptions = useMemo(
+    () => getPendingSubscriptions(subscriptions),
+    [subscriptions],
+  );
 
-  const handleChoosePlan = (planCode: string) => {
-    createMutation.mutate(planCode, {
-      onSuccess: (createdSubscription) => {
-        setPendingSubscription(createdSubscription);
-      },
+  const openRequest = (plan: SubscriptionPlan) => {
+    createMutation.reset();
+    setRequestedPlan(plan);
+  };
+
+  const sendRequest = (plan: SubscriptionPlan) => {
+    createMutation.mutate(plan.code, {
+      onSuccess: () => setRequestedPlan(null),
     });
-  };
-
-  const handleBackToHome = () => {
-    navigate({ to: Routes.home });
-  };
-
-  const handleClosePendingModal = () => {
-    setPendingSubscription(null);
   };
 
   return (
@@ -63,7 +56,7 @@ export const SubscriptionPage = () => {
         <button
           type="button"
           className={styles.backButton}
-          onClick={handleBackToHome}
+          onClick={() => void navigate({ to: Routes.home })}
         >
           Retour
         </button>
@@ -71,14 +64,20 @@ export const SubscriptionPage = () => {
 
       <SubscriptionHero />
 
+      {pendingSubscriptions.map((subscription) => (
+        <PendingSubscriptionCard
+          key={subscription.id}
+          subscription={subscription}
+        />
+      ))}
+
       <SubscriptionPlansSection
         plans={subscriptionPlans}
         isLoading={isPlansLoading}
         isError={isPlansError}
         queryError={plansError}
-        createError={createMutation.isError ? createMutation.error : null}
-        isMutating={createMutation.isPending}
-        onChoosePlan={handleChoosePlan}
+        hasPendingRequest={pendingSubscriptions.length > 0}
+        onChoosePlan={openRequest}
       />
 
       <SubscriptionHistorySection
@@ -88,45 +87,13 @@ export const SubscriptionPage = () => {
         error={error}
       />
 
-      <Dialog.Root
-        open={pendingSubscription !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            handleClosePendingModal();
-          }
-        }}
-      >
-        <Modal>
-          <Modal.Header>
-            <Modal.Title>Abonnement en attente de validation</Modal.Title>
-          </Modal.Header>
-          <Modal.Content>
-            {pendingSubscription ? (
-              <div className={styles.pendingMessage}>
-                <p>
-                  Votre plan <strong>{pendingSubscription.planName}</strong> a
-                  bien été enregistré en attente.
-                </p>
-                <p>
-                  Pensez a verser{' '}
-                  <strong>{formatPrice(pendingSubscription.priceCents)}</strong>{' '}
-                  en crédits à l'adresse suivante :
-                </p>
-                <p className={styles.paymentAddress}>
-                  {SUBSCRIPTION_CREDITS_ADDRESS}
-                </p>
-                <p>
-                  Un administrateur validera ensuite votre abonnement après
-                  vérification du paiement.
-                </p>
-              </div>
-            ) : null}
-          </Modal.Content>
-          <Modal.Footer>
-            <Modal.Close />
-          </Modal.Footer>
-        </Modal>
-      </Dialog.Root>
+      <SubscriptionRequestDialog
+        plan={requestedPlan}
+        isSubmitting={createMutation.isPending}
+        error={createMutation.isError ? createMutation.error : null}
+        onConfirm={sendRequest}
+        onClose={() => setRequestedPlan(null)}
+      />
     </main>
   );
 };

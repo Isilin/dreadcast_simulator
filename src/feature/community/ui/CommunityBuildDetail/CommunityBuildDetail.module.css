@@ -9,7 +9,7 @@
 .back {
   justify-self: start;
   color: var(--text-secondary);
-  font: 600 11px/1 var(--font-data);
+  font: 600 var(--type-caption)/1 var(--font-data);
   text-decoration: none;
 
   &:hover {
@@ -48,7 +48,7 @@
 .meta {
   margin: 0;
   color: var(--text-secondary);
-  font: 400 12px/1.4 var(--font-data);
+  font: 400 var(--type-caption)/1.4 var(--font-data);
 }
 
 .meta strong {
@@ -64,13 +64,13 @@
 
 .dates {
   color: var(--text-disabled);
-  font: 400 11px/1.2 var(--font-data);
+  font: 400 var(--type-caption)/1.2 var(--font-data);
 }
 
 .description {
   margin: var(--space-1) 0 0;
   max-width: 80ch;
-  font: 400 13px/1.6 var(--font-data);
+  font: 400 var(--type-ui)/1.6 var(--font-data);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -91,7 +91,7 @@
 
 .keyStats dt {
   color: var(--text-secondary);
-  font: 600 10px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
 }
 
 .keyStats dd {
@@ -127,7 +127,7 @@
   border: 1px solid var(--status-warning);
   border-radius: var(--small-radius);
   background: var(--color-orange-light);
-  font: 400 12px/1.5 var(--font-data);
+  font: 400 var(--type-caption)/1.5 var(--font-data);
 }
 
 .state {
@@ -136,7 +136,7 @@
   gap: var(--space-3);
   padding: var(--space-6) var(--space-3);
   color: var(--text-secondary);
-  font: 400 13px/1.5 var(--font-data);
+  font: 400 var(--type-ui)/1.5 var(--font-data);
   text-align: center;
 }
 
@@ -155,7 +155,7 @@
   gap: var(--space-2);
   width: min(100%, 480px);
   padding: 0 var(--space-3);
-  font: 400 13px/1.5 var(--font-data);
+  font: 400 var(--type-ui)/1.5 var(--font-data);
 }
 
 .dialogBody p {

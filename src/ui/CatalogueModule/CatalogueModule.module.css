@@ -42,6 +42,21 @@
   cursor: not-allowed;
 }
 
+/* Disabled with a reason: the reason stays readable, the rest dims. */
+.select[data-noted='true']:disabled {
+  border-style: dashed;
+  opacity: 1;
+}
+
+.select[data-noted='true']:disabled > :not(.note) {
+  opacity: 0.5;
+}
+
+.note {
+  color: var(--status-danger);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
+}
+
 /* The grip sits over the visual: the text no longer needs room for it. */
 .select[data-with-visual='true'] {
   padding-right: var(--space-2);
@@ -54,12 +69,12 @@
 }
 
 .name {
-  font: 600 11px/1.2 var(--font-data);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
 }
 
 .detail {
   color: var(--text-secondary);
-  font: 400 9px/1.2 var(--font-data);
+  font: 400 var(--type-caption)/1.2 var(--font-data);
 }
 
 .module[data-dragging='true'] .select {
