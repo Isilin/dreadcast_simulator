@@ -50,7 +50,8 @@ export const CatalogueModule = ({
   rovingIndex,
   onClick,
 }: CatalogueModuleProps) => {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+  // Pointer drag only: Enter or Space clicks (see CatalogueItem).
+  const { listeners, setNodeRef, isDragging } = useDraggable({
     id,
     data: dragData,
     disabled,
@@ -71,9 +72,8 @@ export const CatalogueModule = ({
         data-noted={Boolean(note)}
         onClick={onClick}
         disabled={disabled}
-        {...attributes}
         {...listeners}
-        tabIndex={tabIndex ?? attributes.tabIndex}
+        tabIndex={tabIndex}
         data-catalogue-index={rovingIndex}
       >
         {disabled ? null : (

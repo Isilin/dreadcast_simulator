@@ -67,6 +67,19 @@ describe('persistence selectors', () => {
     ).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
   });
 
+  it('shows no placeholder slots up to 5 for an unlimited account', () => {
+    expect(
+      getBuildSlots({ mode: 'remote', hasUnlimitedSlots: true, builds: {} }),
+    ).toEqual(['1']);
+    expect(
+      getBuildSlots({
+        mode: 'remote',
+        hasUnlimitedSlots: true,
+        builds: { '1': createSnapshot() },
+      }),
+    ).toEqual(['1', '2']);
+  });
+
   it('normalizes persisted names and falls back to slot names', () => {
     expect(getBuildNameForSlot({}, '2')).toBe('Build 2');
     expect(

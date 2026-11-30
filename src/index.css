@@ -54,6 +54,12 @@ textarea {
   outline-offset: 3px;
 }
 
+/* The browser's grey placeholder falls under 4.5:1 on our surfaces. */
+::placeholder {
+  color: var(--text-disabled);
+  opacity: 1;
+}
+
 :root[data-theme='light'] {
   color-scheme: light;
 }

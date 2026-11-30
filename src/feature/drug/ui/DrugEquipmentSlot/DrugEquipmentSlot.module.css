@@ -62,7 +62,8 @@
 }
 
 .control:focus-visible {
-  outline: 1px solid var(--action-primary);
+  /* The app's focus ring: 2px, apart from the 1px "selected" border. */
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 

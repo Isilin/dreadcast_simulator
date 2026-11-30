@@ -49,10 +49,9 @@ export const getBuildSlots = ({
     .filter((slot) => Number.isInteger(slot) && slot > 0);
   const maxExistingSlot =
     existingSlotNumbers.length > 0 ? Math.max(...existingSlotNumbers) : 0;
-  const totalVisibleSlots = Math.max(
-    AUTHENTICATED_FREE_SLOTS,
-    maxExistingSlot + 1,
-  );
+  // The builds and one empty slot after them: no disabled placeholders up to
+  // the free plan's 5, which an unlimited account will never hit.
+  const totalVisibleSlots = maxExistingSlot + 1;
 
   return Array.from({ length: totalVisibleSlots }, (_, index) =>
     String(index + 1),

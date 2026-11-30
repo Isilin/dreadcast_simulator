@@ -28,7 +28,10 @@ export const CatalogueItem = ({
   rovingIndex,
   onEquip,
 }: CatalogueItemProps) => {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+  // Pointer drag only: by keyboard, Enter or Space is a plain click that
+  // equips the item on the selected slot, so dnd-kit's attributes (a
+  // "draggable" role description and space-to-pick-up instructions) would lie.
+  const { listeners, setNodeRef, isDragging } = useDraggable({
     id: `item-${item.id}`,
     data: { kind: 'item', item },
   });
@@ -45,9 +48,8 @@ export const CatalogueItem = ({
         className={styles.select}
         onClick={() => onEquip(item)}
         title={`Équiper ${item.name} sur ${spotLabel}`}
-        {...attributes}
         {...listeners}
-        tabIndex={tabIndex ?? attributes.tabIndex}
+        tabIndex={tabIndex}
         data-catalogue-index={rovingIndex}
       >
         <span className={styles.grip} aria-hidden="true">
