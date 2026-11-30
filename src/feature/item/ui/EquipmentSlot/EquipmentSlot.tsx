@@ -27,6 +27,8 @@ interface EquipmentSlotProps {
   effects?: StatModifier[];
   /** Right arm mirroring a two-handed weapon: shown greyed out. */
   isOffhand?: boolean;
+  /** Flat damage added by the installed weapon kits. */
+  kitDamageBonus?: number;
   isActive: boolean;
   draggedItem: Item | null;
   onActivate: (spot: ItemSpot) => void;
@@ -41,6 +43,7 @@ export const EquipmentSlot = ({
   kitControl,
   effects = [],
   isOffhand = false,
+  kitDamageBonus = 0,
   isActive,
   draggedItem,
   onActivate,
@@ -126,6 +129,15 @@ export const EquipmentSlot = ({
                 </option>
               ))}
             </select>
+            {kitDamageBonus !== 0 ? (
+              <span
+                className={styles.kitDamage}
+                title="Bonus de dégâts des kits installés"
+              >
+                kits {kitDamageBonus < 0 ? '−' : '+'}
+                {Math.abs(kitDamageBonus)}
+              </span>
+            ) : null}
           </label>
         ) : null}
       </div>

@@ -87,7 +87,13 @@ export const makeCatalogRepo = (db: Db): CatalogRepo => ({
     withAnon(db, async (tx) =>
       decodeKits(
         await tx.query.kit.findMany({
-          columns: { id: true, name: true, tech: true, type: true },
+          columns: {
+            id: true,
+            name: true,
+            tech: true,
+            type: true,
+            damage_bonus: true,
+          },
           with: {
             kit_effect: PROPERTY_VALUE,
             kit_prerequisite: PROPERTY_VALUE,

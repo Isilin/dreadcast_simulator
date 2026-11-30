@@ -19,6 +19,16 @@ export const computeSpotTechCost = (kits: KitSelection[]): number => {
 };
 
 /**
+ * Flat damage the kits add to their weapon (every copy counts).
+ */
+export const computeKitsDamageBonus = (kits: KitSelection[]): number =>
+  kits.reduce((acc, { kit, number }) => acc + kit.damageBonus * number, 0);
+
+/** Signed damage bonus, e.g. "+2" or "−1" (typographic minus). */
+export const formatDamageBonus = (bonus: number): string =>
+  bonus < 0 ? `−${-bonus}` : `+${bonus}`;
+
+/**
  * Accumulates effects from kits into a stats object
  */
 const accumulateKitEffects = (

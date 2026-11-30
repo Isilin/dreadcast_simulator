@@ -77,6 +77,7 @@ describe('computeSuitStats', () => {
       name: 'Kit',
       tech: 10,
       type: 'head',
+      damageBonus: 0,
       effects: [{ property: 'agility', value: 3 }],
     };
     const kits: KitsState = { ...emptyKits(), head: [{ kit, number: 2 }] };

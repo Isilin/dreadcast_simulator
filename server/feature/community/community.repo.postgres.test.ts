@@ -136,10 +136,16 @@ describe('community repository (Postgres)', () => {
 
     expect(await publicRepo.gameVersions()).toEqual([
       {
-        code: 'v15',
-        label: 'Version 15',
-        released_at: null,
+        code: 'v4.17.2',
+        label: 'Version 4.17.2',
+        released_at: '2026-11-30',
         is_current: true,
+      },
+      {
+        code: 'v4.15',
+        label: 'Version 4.15',
+        released_at: null,
+        is_current: false,
       },
     ]);
   });

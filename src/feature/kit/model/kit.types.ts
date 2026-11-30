@@ -7,6 +7,8 @@ export interface Kit {
   name: string;
   tech: number;
   type: ItemType;
+  /** Flat damage added to the weapon, 0 for most kits. */
+  damageBonus: number;
   effects: StatModifier[];
   prerequisites?: Prerequisite[];
 }

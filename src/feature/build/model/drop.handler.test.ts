@@ -24,6 +24,7 @@ const kit: Kit = {
   name: 'Blindage',
   tech: 3,
   type: 'head',
+  damageBonus: 0,
   effects: [],
 };
 

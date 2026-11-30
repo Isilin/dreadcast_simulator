@@ -3,6 +3,7 @@ import {
   computeRemainingTech,
   computeSpotTotalEffect,
   describeTechShortfall,
+  formatDamageBonus,
   getTechBudgetStatus,
 } from '../../model/kit.rules';
 import type { KitSelection } from '../../model/kit.types';
@@ -94,6 +95,9 @@ export const KitRack = ({
                 <span className={styles.tech}>
                   Tech {kit.tech}
                   {number > 1 ? ` · total ${kit.tech * number}` : ''}
+                  {kit.damageBonus !== 0
+                    ? ` · Dégâts ${formatDamageBonus(kit.damageBonus)}`
+                    : ''}
                 </span>
                 <StatEffects effects={kit.effects} />
               </div>

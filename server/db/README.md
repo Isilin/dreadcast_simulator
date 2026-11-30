@@ -67,6 +67,16 @@ a chaque build de preview et dans les tests: ils doivent rester rejouables
 (`ON CONFLICT`). La prod ne les rejoue pas: son catalogue vient des donnees
 migrees depuis Supabase.
 
+Une mise a jour d'equilibrage du jeu s'ecrit dans un nouveau seed
+(`021_seed_v4_17_2.sql` par exemple): `UPDATE`, effets en
+`ON CONFLICT ... DO UPDATE`, `DELETE` des effets qui tombent a 0. Une fois la
+version deployee (le seed peut lire une colonne ajoutee par une migration),
+l'executer une fois en prod, dans une transaction, apres une sauvegarde:
+
+```sh
+psql -U postgres -d dc_simulateur -v ON_ERROR_STOP=1 -1 -f 021_seed_v4_17_2.sql
+```
+
 ## Nouvelle base sur forge-pg
 
 `forge-pg` heberge une base et un role par application. Supabase trie avec
@@ -104,7 +114,7 @@ UPDATE user_profile SET pseudo = '<nouveau>' WHERE user_id = '<user_id>';
 -- Passer a une nouvelle version du jeu
 UPDATE game_version SET is_current = false WHERE is_current;
 INSERT INTO game_version (code, label, released_at, is_current)
-VALUES ('v16', 'Version 16', CURRENT_DATE, true);
+VALUES ('v4.18', 'Version 4.18', CURRENT_DATE, true);
 ```
 
 Les comptes et les abonnements se gerent avec la CLI de l'image (voir

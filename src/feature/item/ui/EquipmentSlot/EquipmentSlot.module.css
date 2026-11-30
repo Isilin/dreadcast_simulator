@@ -185,6 +185,12 @@
   font: 600 var(--type-caption)/1 var(--font-data);
 }
 
+.kitDamage {
+  color: var(--text-secondary);
+  font: 600 var(--type-caption)/1 var(--font-data);
+  white-space: nowrap;
+}
+
 /* Tall screens: room for a second line of effects. */
 @media (min-height: 980px) {
   .effects {
