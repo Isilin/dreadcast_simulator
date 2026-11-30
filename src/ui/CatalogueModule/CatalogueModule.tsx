@@ -8,7 +8,8 @@ interface CatalogueModuleProps {
   id: string;
   dragData: Data;
   name: string;
-  detail: string;
+  /** Line under the name; left out when there is nothing to add. */
+  detail?: string;
   /** Visual shown above the name. */
   image?: string;
   /** Extra content under the detail line (e.g. stat effects). */
@@ -84,7 +85,7 @@ export const CatalogueModule = ({
           <img className={styles.visual} src={image} alt="" loading="lazy" />
         ) : null}
         <span className={styles.name}>{name}</span>
-        <small className={styles.detail}>{detail}</small>
+        {detail ? <small className={styles.detail}>{detail}</small> : null}
         {note ? <small className={styles.note}>{note}</small> : null}
         {children}
       </button>

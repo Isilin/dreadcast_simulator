@@ -92,12 +92,7 @@ export const SubscriptionRequestDialog = ({
         ) : null}
       </Modal.Content>
       <Modal.Footer>
-        <Dialog.Close
-          className={styles.secondaryButton}
-          disabled={isSubmitting}
-        >
-          Annuler
-        </Dialog.Close>
+        <Modal.Close disabled={isSubmitting} />
         <button
           type="button"
           className={styles.primaryButton}

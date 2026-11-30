@@ -1,5 +1,6 @@
 export * from './ArrowLeft.icon';
 export * from './Check.icon';
+export * from './Close.icon';
 export * from './ChevronUpDown.icon';
 export * from './Eye.icon';
 export * from './Github.icon';

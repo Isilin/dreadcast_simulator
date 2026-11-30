@@ -95,7 +95,7 @@ export const BuildNameEditor = ({ persistence }: BuildNameEditorProps) => {
           if (!isDeleting) setIsDeleteDialogOpen(open);
         }}
       >
-        <Modal>
+        <Modal size="sm">
           <Modal.Header>
             <Modal.Title>Supprimer le build</Modal.Title>
           </Modal.Header>
@@ -113,7 +113,7 @@ export const BuildNameEditor = ({ persistence }: BuildNameEditorProps) => {
             </div>
           </Modal.Content>
           <Modal.Footer>
-            <Modal.Close />
+            <Modal.Close disabled={isDeleting} />
             <button
               type="button"
               className={styles.confirmDelete}

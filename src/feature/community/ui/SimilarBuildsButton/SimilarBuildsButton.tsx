@@ -42,7 +42,7 @@ export const SimilarBuildsButton = () => {
           if (!open) setRequestedStats(null);
         }}
       >
-        <Modal>
+        <Modal size="lg">
           <Modal.Header>
             <Modal.Title>Builds proches du mien</Modal.Title>
           </Modal.Header>
@@ -51,9 +51,6 @@ export const SimilarBuildsButton = () => {
               <SimilarBuildsList stats={requestedStats} />
             ) : null}
           </Modal.Content>
-          <Modal.Footer>
-            <Modal.Close />
-          </Modal.Footer>
         </Modal>
       </Dialog.Root>
     </>

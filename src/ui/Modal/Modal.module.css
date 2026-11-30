@@ -12,44 +12,51 @@
   }
 }
 
+/* Sized to its content: a two-line confirmation no longer spans 980px. */
 .popup {
+  --modal-width: 640px;
+
   box-sizing: border-box;
   position: fixed;
   z-index: var(--z-modal);
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: 980px;
-  max-height: 48rem;
-  margin-top: -2rem;
-  padding: var(--small-gap);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: min(var(--modal-width), calc(100vw - 2 * var(--space-4)));
+  max-height: min(48rem, calc(100dvh - 2 * var(--space-4)));
   border-radius: var(--radius);
   outline: 1px solid var(--border-strong);
+  color: var(--text-primary);
   background-color: var(--surface-raised);
-  color: var(--color-gray-900);
-  transition: all 150ms;
+  box-shadow: var(--elevation-2);
+  transform: translate(-50%, -50%);
   transition:
     transform 150ms,
     opacity 150ms;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
+
+  &[data-size='sm'] {
+    --modal-width: 480px;
+  }
+
+  &[data-size='lg'] {
+    --modal-width: 980px;
+  }
 
   &[data-starting-style],
   &[data-ending-style] {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.9);
+    transform: translate(-50%, -50%) scale(0.96);
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .popup {
-    width: 100vw;
-    max-width: 100%;
-    max-height: 100vh;
-    margin: 0;
-    border-radius: 0;
     top: 0;
     left: 0;
+    width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
     transform: none;
   }
 
@@ -59,88 +66,93 @@
   }
 }
 
-@media (min-width: 769px) and (max-width: 1199px) {
-  .popup {
-    width: 90vw;
-    max-width: 700px;
-  }
-}
-
 .header,
 .footer {
   display: flex;
   align-items: center;
-  gap: var(--gap);
-  position: sticky;
-  z-index: 1;
-  padding: var(--gap);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
 }
 
 .header {
   border-bottom: 1px solid var(--border-subtle);
-  top: 0;
 }
 
 .title {
-  margin: 0 var(--very-small-gap);
-  line-height: 1.75rem;
-  font-weight: 500;
+  flex: 1;
+  margin: 0;
+  font: 700 18px/1.3 var(--font-display);
+  text-wrap: balance;
 }
 
-.footer {
-  position: relative;
-  border-top: 1px solid var(--border-subtle);
-  justify-content: flex-end;
-  bottom: 0;
-}
+/* × of the header: closes every dialog, actions or not. */
+.dismiss {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--small-radius);
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
 
-.content {
-  font-size: var(--font-size-lg);
-  color: var(--color-gray-600);
-  display: flex;
-  justify-content: center;
-  flex-flow: row wrap;
-  gap: var(--gap);
-  overflow-y: auto;
-  padding: var(--gap) 0;
-}
-
-.close {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--color-gray-200);
-  border-radius: 0.375rem;
-  background-color: var(--color-gray-100);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.5rem;
-  color: var(--color-gray-900);
-  user-select: none;
-  transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease;
-
-  @media (hover: hover) {
-    &:hover {
-      background-color: var(--color-gray-200);
-      cursor: pointer;
-    }
-  }
-
-  &:active {
-    background-color: var(--color-gray-100);
+  &:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background: var(--surface-interactive);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-blue);
-    outline-offset: -1px;
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.content {
+  overflow-y: auto;
+  padding: var(--space-4);
+  color: var(--text-primary);
+  font: 400 var(--type-body)/1.5 var(--font-data);
+}
+
+/* Secondary button of the footer, in the same family as the app's. */
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--small-radius);
+  color: var(--text-primary);
+  background: var(--surface-sunken);
+  font: 600 var(--type-caption)/1 var(--font-data);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--action-primary);
+    background: var(--surface-interactive);
   }
 
-  &:hover {
-    transform: translateY(2px) scale(0.98);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 }

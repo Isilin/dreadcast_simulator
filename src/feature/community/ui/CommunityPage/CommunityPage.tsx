@@ -69,6 +69,10 @@ export const CommunityPage = ({
   );
 
   const result = search.data;
+  const listedIds = useMemo(
+    () => new Set(result?.items.map(({ id }) => id) ?? []),
+    [result],
+  );
   const pageCount = result
     ? Math.max(1, Math.ceil(result.total / result.pageSize))
     : 1;
@@ -127,7 +131,10 @@ export const CommunityPage = ({
           ) : null}
 
           {isSubscriber ? (
-            <ForYouSection currentVersion={meta?.currentVersion} />
+            <ForYouSection
+              currentVersion={meta?.currentVersion}
+              listedIds={listedIds}
+            />
           ) : null}
 
           <div className={styles.layout}>

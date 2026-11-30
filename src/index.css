@@ -12,7 +12,10 @@
 :root {
   isolation: isolate;
 
-  color-scheme: light dark;
+  /* Scrollbars and native controls follow the theme chosen in the app
+     (light below), not the OS one. */
+  color-scheme: dark;
+  scrollbar-color: var(--border-strong) transparent;
   color: var(--text);
   background-color: var(--color-gray-50);
   font-family: var(--font);
@@ -49,6 +52,10 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 ::selection {

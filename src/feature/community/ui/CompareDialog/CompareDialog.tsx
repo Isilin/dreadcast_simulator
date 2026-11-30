@@ -83,7 +83,7 @@ export const CompareDialog = ({
   return (
     <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
       <Dialog.Trigger className={styles.trigger}>Comparer</Dialog.Trigger>
-      <Modal>
+      <Modal size="lg">
         <Modal.Header>
           <Modal.Title>Comparer avec mon build</Modal.Title>
         </Modal.Header>
@@ -158,9 +158,6 @@ export const CompareDialog = ({
             ) : null}
           </div>
         </Modal.Content>
-        <Modal.Footer>
-          <Modal.Close />
-        </Modal.Footer>
       </Modal>
     </Dialog.Root>
   );
