@@ -79,7 +79,7 @@ export const KitRack = ({
         </p>
       ) : kits.length === 0 ? (
         <p className={styles.emptyState}>
-          Déposez ou cliquez un kit du catalogue.
+          Choisissez un kit dans le catalogue : il s’ajoute ici.
         </p>
       ) : (
         <ul className={styles.list}>

@@ -13,7 +13,7 @@ import { ImplantEffectsPopin } from '../ImplantEffectsPopin';
 import { THUMBS } from '../ImplantIcon/thumbs';
 import styles from './ImplantsPanel.module.css';
 
-import { MinusIcon, PlusIcon, StatusCounterBadge, UiImage } from '@/ui';
+import { MinusIcon, PlusIcon, UiImage } from '@/ui';
 
 interface ImplantRowProps {
   implant: Implant;
@@ -67,6 +67,14 @@ const ImplantRow = ({ implant, level, cap, onChange }: ImplantRowProps) => (
   </li>
 );
 
+/** What is left of the levels a character can install, in words. */
+const describeRemaining = (remaining: number) => {
+  if (remaining > 1) return `${remaining} restants`;
+  if (remaining === 1) return '1 restant';
+  if (remaining === 0) return 'Maximum atteint';
+  return `${-remaining} de trop`;
+};
+
 export const ImplantsPanel = () => {
   const { data: implants = [], status } = useImplants();
   const levels = useImplantsState();
@@ -75,9 +83,26 @@ export const ImplantsPanel = () => {
 
   return (
     <div className={styles.panel}>
-      <p className={styles.summary}>
-        Implants installés{' '}
-        <StatusCounterBadge value={count} maxValue={MAX_IMPLANTS} />
+      {/* Levels, not implants: Brute 4 counts for 4 of the 58. */}
+      <p
+        className={styles.summary}
+        data-status={
+          count > MAX_IMPLANTS
+            ? 'over'
+            : count === MAX_IMPLANTS
+              ? 'full'
+              : undefined
+        }
+      >
+        <span>
+          Niveaux d’implants{' '}
+          <strong className={styles.count}>
+            {count} / {MAX_IMPLANTS}
+          </strong>
+        </span>
+        <span className={styles.remaining}>
+          {describeRemaining(MAX_IMPLANTS - count)}
+        </span>
       </p>
       {status === 'pending' ? (
         <p className={styles.message}>Chargement des implants...</p>

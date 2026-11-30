@@ -15,8 +15,23 @@
   font: 600 var(--type-caption)/1.2 var(--font-data);
 }
 
-.summary > span {
-  font: 700 var(--type-caption)/1 var(--font-data);
+.count {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.remaining {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.summary[data-status='full'] .remaining {
+  color: var(--status-success);
+}
+
+.summary[data-status='over'] .count,
+.summary[data-status='over'] .remaining {
+  color: var(--status-danger);
 }
 
 .message {

@@ -61,6 +61,7 @@ describe('setupPreviewDatabase', () => {
       '0003_subscription_cancel',
       '0004_subscription_plans_public',
       '0005_kit_damage_bonus_game_versions',
+      '0006_subscription_plan_label',
     ]);
     expect(report.seeds.length).toBeGreaterThan(0);
     expect(report.account).toBe('preview@example.com');

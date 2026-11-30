@@ -31,7 +31,9 @@ export const STAT_GROUPS = [
   },
   {
     id: 'combat',
-    label: 'Combat',
+    // Bonuses from items, kits and drug: the weapon's own damage is not one
+    // of these lines, and "Dégâts au CaC 0" with a mace read as no damage.
+    label: 'Bonus de combat',
     stats: [
       'cacDamage',
       'criticalCacChance',
@@ -53,14 +55,29 @@ const SHEET_LABELS: Partial<Record<Stat, string>> = {
   raceDamage: 'Dégâts autres races',
 };
 
+/**
+ * Readable names for the compact readout, where the combat codes (CD, CCC,
+ * CHD…) meant nothing to a player; attributes keep their in-game codes.
+ */
+const SHORT_LABELS: Partial<Record<Stat, string>> = {
+  cacDamage: 'CaC',
+  criticalCacChance: 'Crit. CaC',
+  criticalCacDamage: 'Dég. crit. CaC',
+  hitDamages: 'Tir',
+  criticalHitDamage: 'Dég. crit. Tir',
+  hitRating: 'Toucher',
+  raceDamage: 'Races',
+  teamHeal: 'Soin équipe',
+};
+
 export interface StatLine {
   stat: Stat;
   /** Name shown in the row. */
   label: string;
   /** Name of the domain, for tooltips and assistive technologies. */
   fullLabel: string;
-  /** Short code (FOR, AGI…) for the compact readout. */
-  tag: string;
+  /** Short name for the compact readout: FOR, AGI… or "Crit. CaC". */
+  shortLabel: string;
   /** Race and implants: the "pure" value the prerequisites are checked on. */
   base: number;
   /** Items, kits and drug, minus the two-handed penalty. */
@@ -104,7 +121,7 @@ export const buildStatSheet = (
       stat,
       label: SHEET_LABELS[stat] ?? StatValues[stat].label,
       fullLabel: StatValues[stat].label,
-      tag: StatValues[stat].tag,
+      shortLabel: SHORT_LABELS[stat] ?? StatValues[stat].tag,
       base: bases[stat],
       bonus: totals[stat] - bases[stat],
       total: totals[stat],

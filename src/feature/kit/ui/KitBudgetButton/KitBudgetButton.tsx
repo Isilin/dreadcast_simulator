@@ -47,7 +47,15 @@ export const KitBudgetButton = ({
     >
       <WrenchIcon className={styles.icon} />
       <span className={styles.label}>
-        {count > 0 ? `Kits (${count})` : 'Ajouter des kits'}
+        {count > 0 ? (
+          `Kits (${count})`
+        ) : (
+          <>
+            {/* "Ajou…" in a narrow slot: the short form fits. */}
+            <span className={styles.long}>Ajouter des kits</span>
+            <span className={styles.short}>Kits</span>
+          </>
+        )}
         <span className="visuallyHidden"> sur {spotLabel}</span>
       </span>
       {count > 0 ? (

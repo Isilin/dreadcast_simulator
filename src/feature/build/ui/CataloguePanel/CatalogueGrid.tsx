@@ -7,7 +7,7 @@ import { useCatalogueRoving } from './useCatalogueRoving';
 
 import type { ItemSpot } from '@/domain';
 import { CatalogueDrugModule, type Drug } from '@/feature/drug';
-import { CatalogueItem, type Item } from '@/feature/item';
+import { CatalogueItem, getEquippedSpot, type Item } from '@/feature/item';
 import { CatalogueKitModule, canAffordKit, type Kit } from '@/feature/kit';
 import type { Prerequisite } from '@/feature/prerequisite';
 
@@ -80,7 +80,9 @@ export const CatalogueGrid = ({
             <CatalogueItem
               key={item.id}
               item={item}
-              spotLabel={workbenchSlotLabels[activeSpot]}
+              // A two-handed weapon picked for the right hand goes to the left:
+              // say so before the click, not after.
+              spotLabel={workbenchSlotLabels[getEquippedSpot(activeSpot, item)]}
               prerequisitesMet={meetsPrerequisites(item.prerequisites)}
               tabIndex={tabIndexOf(index)}
               rovingIndex={index}

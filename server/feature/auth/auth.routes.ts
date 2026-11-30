@@ -33,7 +33,11 @@ const loginRoute = createRoute({
     'Password sign-in: sets the HttpOnly session cookie (30 days, extended while used).',
   middleware: middlewares(
     noStore,
-    invalidRequestAs(() => badRequest('Payload de connexion invalide')),
+    invalidRequestAs(() =>
+      badRequest(
+        'Adresse e-mail invalide : elle doit avoir la forme vous@exemple.fr.',
+      ),
+    ),
   ),
   request: { body: jsonBody(LoginPayload) },
   responses: {

@@ -144,11 +144,9 @@
   text-decoration: none;
 }
 
+/* Wraps rather than "Chance de coup c…": the full name is the point. */
 .statLabel {
-  overflow: hidden;
   color: var(--text-secondary);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .stat dd {

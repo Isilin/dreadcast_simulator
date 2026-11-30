@@ -1,4 +1,5 @@
 .button {
+  container: kit-budget / inline-size;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -94,6 +95,26 @@
 
 .button[data-status='over'] .value {
   color: var(--status-danger);
+}
+
+/* A narrow slot (1024px, two-handed weapon): the label and the figures fit
+   without truncation, the gauge gives way first. */
+.short {
+  display: none;
+}
+
+@container kit-budget (max-width: 210px) {
+  .gauge {
+    display: none;
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
 }
 
 /* Very short screens, as the equipment slot. */

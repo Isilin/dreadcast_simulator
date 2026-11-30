@@ -57,8 +57,8 @@ describe('canAffordKit', () => {
 
 describe('tech shortfall', () => {
   it('says how much tech is left, never below zero', () => {
-    expect(formatTechShortfall(140)).toBe('Reste 140 de tech');
-    expect(formatTechShortfall(-20)).toBe('Reste 0 de tech');
+    expect(formatTechShortfall(160, 140)).toBe('Manque 20 de tech');
+    expect(formatTechShortfall(160, -20)).toBe('Manque 160 de tech');
     expect(describeTechShortfall(160, 140)).toBe(
       'Tech insuffisante : ce kit demande 160, il reste 140 sur l’équipement.',
     );

@@ -46,7 +46,11 @@ export const CatalogueKitModule = ({
           ? `Tech ${kit.tech}`
           : `Tech ${kit.tech} · Dégâts ${formatDamageBonus(kit.damageBonus)}`
       }
-      note={isTooExpensive ? formatTechShortfall(remainingTech) : undefined}
+      note={
+        isTooExpensive
+          ? formatTechShortfall(kit.tech, remainingTech)
+          : undefined
+      }
       title={
         isTooExpensive
           ? describeTechShortfall(kit.tech, remainingTech)

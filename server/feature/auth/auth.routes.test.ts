@@ -78,7 +78,8 @@ describe('POST /api/auth/login', () => {
 
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({
-      error: 'Payload de connexion invalide',
+      error:
+        'Adresse e-mail invalide : elle doit avoir la forme vous@exemple.fr.',
     });
   });
 
@@ -90,7 +91,8 @@ describe('POST /api/auth/login', () => {
 
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({
-      error: 'Payload de connexion invalide',
+      error:
+        'Adresse e-mail invalide : elle doit avoir la forme vous@exemple.fr.',
     });
   });
 });
