@@ -28,3 +28,15 @@ test('a slot clicked after the drug slot shows the equipment again', async ({
   await expect(page.getByTitle(/^Équiper .+ sur Torse$/).first()).toBeVisible();
   await expect(catalogueCards(page).first()).toBeVisible();
 });
+
+test('equips an item from the catalogue by keyboard', async ({ page }) => {
+  await openWorkbench(page);
+  await selectSlot(page, 'Tête');
+
+  // Enter on a card equips it, as a click does: no keyboard drag in between.
+  const card = page.getByTitle(/^Équiper .+ sur Tête$/).first();
+  await card.focus();
+  await page.keyboard.press('Enter');
+
+  await expect(slot(page, 'Tête')).not.toContainText('Aucun équipement');
+});

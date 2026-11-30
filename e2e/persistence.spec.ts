@@ -11,6 +11,7 @@ import {
   openWorkbench,
   renameBuild,
   signIn,
+  slot,
 } from './workbench';
 
 /** Builds a little of everything: four items, a drug, an implant, a name. */
@@ -133,6 +134,24 @@ test.describe('account', () => {
 
     await expect(page.getByRole('tab', { name: '2' })).toBeEnabled();
     await expect(page.getByRole('tab', { name: '3' })).toBeDisabled();
+  });
+
+  test('opens a new build with + for a subscriber', async ({ page }) => {
+    await signIn(page, await createAccount(page, { subscriber: true }));
+    await openWorkbench(page);
+    await equipFirstItem(page, 'Tête');
+    await expectSaved(page);
+
+    // The build and one empty slot: no disabled placeholders up to 5.
+    await expect(page.getByRole('tab', { name: /^\d+/ })).toHaveCount(2);
+
+    await page.getByRole('button', { name: 'Nouveau build' }).click();
+
+    await expect(page.getByRole('tab', { name: '2' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(slot(page, 'Tête')).toContainText('Aucun équipement');
   });
 });
 

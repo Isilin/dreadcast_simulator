@@ -25,7 +25,6 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
     slots,
     selectableSlots,
     storageMode,
-    hasUnlimitedSlots,
     getBuildName,
     loadError,
     retryLoad,
@@ -62,11 +61,15 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
     return <span className={styles.empty}>Pas encore enregistré</span>;
   };
 
+  // The next free slot, while it has no build yet: the + opens it.
+  const openSlot =
+    nextFreeSlot && !builds[nextFreeSlot] ? nextFreeSlot : undefined;
+
   // What the + gives depends on the account: say it before the click.
   const addSlotLabel =
     storageMode === 'local'
       ? 'Nouveau build : connectez-vous pour en garder jusqu’à 5'
-      : hasUnlimitedSlots
+      : openSlot
         ? 'Nouveau build'
         : 'Plus de 5 builds : réservé aux abonnés';
 
@@ -79,17 +82,14 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
       return;
     }
 
-    if (!hasUnlimitedSlots) {
-      await navigate({ to: Routes.subscription });
+    // Opening the empty slot is what creates the build: the first edit
+    // saves it. Subscribers always have one; members, until their 5th.
+    if (openSlot) {
+      setActive(openSlot);
       return;
     }
 
-    // Le useMemo ajoute toujours un slot vide en fin de tableau pour les abonnés.
-    // Il suffit d'y naviguer pour "créer" le slot suivant.
-    const nextEmptySlot = slots[slots.length - 1];
-    if (nextEmptySlot) {
-      setActive(nextEmptySlot);
-    }
+    await navigate({ to: Routes.subscription });
   };
 
   return (
@@ -130,7 +130,8 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
         </button>
       </Tabs.List>
       {slots.map((s) => (
-        <Tabs.Panel key={s} value={s} className={styles.panel}>
+        // A status line, not content to reach: out of the Tab order.
+        <Tabs.Panel key={s} value={s} className={styles.panel} tabIndex={-1}>
           {renderStatus(s)}
         </Tabs.Panel>
       ))}

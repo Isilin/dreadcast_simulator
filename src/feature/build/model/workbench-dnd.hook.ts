@@ -1,5 +1,4 @@
 import {
-  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
@@ -38,9 +37,11 @@ export const useWorkbenchDnd = ({
     null,
   );
   const [dragAnnouncement, setDragAnnouncement] = useState('');
+  // No keyboard sensor: by keyboard, a catalogue card is a button that
+  // equips on the selected slot. A keyboard drag took Enter and Space from
+  // that click and its arrow steps fought the catalogue's roving focus.
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor),
   );
 
   const onDragStart = ({ active }: DragStartEvent) => {
@@ -109,10 +110,6 @@ export const useWorkbenchDnd = ({
         return `${getDragLabel(dragData)} déplacé.`;
       },
       onDragCancel: () => 'Déplacement annulé.',
-    },
-    screenReaderInstructions: {
-      draggable:
-        'Pour déplacer un élément, appuyez sur la barre espace. Utilisez les flèches pour choisir une zone. Appuyez de nouveau sur espace pour déposer, ou sur Échap pour annuler.',
     },
   };
 

@@ -37,7 +37,7 @@ export const openWorkbench = async (page: Page) => {
 export const catalogueCards = (page: Page) =>
   page
     .getByRole('complementary', { name: 'Catalogue du build' })
-    .locator('button[aria-roledescription="draggable"]');
+    .locator('button[data-catalogue-index]');
 
 export const selectSlot = (page: Page, label: string) =>
   page

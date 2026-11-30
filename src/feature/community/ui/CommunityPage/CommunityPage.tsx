@@ -149,14 +149,15 @@ export const CommunityPage = ({
 
             <section className={styles.results} aria-live="polite">
               <div className={styles.toolbar}>
-                <p className={styles.count}>
+                {/* The results' heading, between the page's h1 and the cards' h3. */}
+                <h2 className={styles.count}>
                   {result
                     ? `${result.total} build${result.total > 1 ? 's' : ''}`
                     : 'Recherche…'}
                   {search.isFetching && result ? (
                     <Spinner size={12} label="Mise à jour" />
                   ) : null}
-                </p>
+                </h2>
                 <label className={styles.sort}>
                   <span>Trier par</span>
                   <select
