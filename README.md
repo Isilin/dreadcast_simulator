@@ -13,12 +13,12 @@ Tout se passe sur un seul écran : le catalogue à gauche (équipement, drogues,
 - **Profil** : choisissez le genre et la race, qui fixent les statistiques de départ.
 - **Équipement** : tête, torse, jambes, pieds, accessoire secondaire et armes. Glissez un objet du catalogue sur son emplacement ; une arme à deux mains occupe les deux bras. Chaque arme peut recevoir son bonus de dégâts (+0 à +5).
 - **Catalogue** : recherche par nom, filtres par emplacement, par spécialisation (médecin, tireur, tank…), par bonus de statistique, ou seulement ce que votre personnage peut porter.
-- **Kits** : ajoutez des kits sur chaque équipement dans la limite de sa technologie, avec la jauge de tech restante et les effets cumulés.
+- **Kits** : ajoutez des kits sur chaque équipement dans la limite de sa technologie, avec la jauge de tech restante et les effets cumulés ; un kit trop coûteux pour la tech restante indique ce qui manque.
 - **Implants** : réglez le niveau de chaque implant, dans la limite du nombre d'implants installables.
 - **Drogue** : activez une drogue et ses effets secondaires.
 - **Titres** : cochez les titres débloqués par votre personnage.
 - **Prérequis** : un objet ou un kit dont les conditions ne sont pas remplies (statistiques, titre, implant, race) est signalé.
-- **Statistiques** : attributs, vitalité et combat, recalculés à chaque modification, avec pour chacun la base (race et implants, celle des prérequis), le bonus de l'équipement, des kits et de la drogue, et le total.
+- **Statistiques** : attributs, vitalité et combat, recalculés à chaque modification, avec pour chacun la base (race et implants, celle des prérequis), le bonus de l'équipement, des kits et de la drogue, et le total ; chaque modification affiche l'écart sur les statistiques touchées.
 
 | Catalogue et filtres                                   | Gestion des kits                              | Implants                                        |
 | ------------------------------------------------------ | --------------------------------------------- | ----------------------------------------------- |
