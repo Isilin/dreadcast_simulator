@@ -1,6 +1,11 @@
 import type { SubscriptionDateRange } from './subscription.rules.js';
 import type { Subscription, SubscriptionPlan } from './subscription.schema.js';
 
+/** Plans anyone can read, signed in or not: the prices are public. */
+export interface SubscriptionPlansRepo {
+  readonly activePlans: () => Promise<ReadonlyArray<SubscriptionPlan>>;
+}
+
 /** Subscriptions of one user. */
 export interface SubscriptionRepo {
   readonly activePlans: () => Promise<ReadonlyArray<SubscriptionPlan>>;

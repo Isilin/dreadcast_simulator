@@ -76,6 +76,18 @@
   font: 400 var(--type-caption)/1.4 var(--font-data);
 }
 
+.accountHelp {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font: 400 var(--type-caption)/1.5 var(--font-data);
+}
+
+.accountHelp strong {
+  color: var(--text-primary);
+}
+
 @media (max-width: 768px) {
   .page {
     min-height: calc(100vh - 88px);

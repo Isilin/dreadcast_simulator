@@ -43,6 +43,10 @@ export const AuthAccessButton = ({
   const isConnexionPage = useRouterState({
     select: (state) => state.location.pathname === Routes.connection,
   });
+  // Back to this page once signed in (a shared build, the plans…).
+  const currentHref = useRouterState({
+    select: (state) => state.location.href,
+  });
   const { session } = useAuthState();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -82,7 +86,12 @@ export const AuthAccessButton = ({
 
   const handleClick = async () => {
     if (!isAuthenticated) {
-      await navigate({ to: isConnexionPage ? Routes.home : Routes.connection });
+      await (isConnexionPage
+        ? navigate({ to: Routes.home })
+        : navigate({
+            to: Routes.connection,
+            search: { redirect: currentHref },
+          }));
       return;
     }
 

@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 
 import { getPendingSubscriptions, type SubscriptionPlan } from '../../model';
@@ -14,6 +14,7 @@ import { SubscriptionPlansSection } from '../SubscriptionPlansSection';
 import { SubscriptionRequestDialog } from '../SubscriptionRequestDialog';
 import styles from './SubscriptionPage.module.css';
 
+import { useAuthState } from '@/feature/auth';
 import Routes from '@/utils/routes';
 
 export const SubscriptionPage = () => {
@@ -21,12 +22,16 @@ export const SubscriptionPage = () => {
   const [requestedPlan, setRequestedPlan] = useState<SubscriptionPlan | null>(
     null,
   );
+  const { session, isBootstrapping } = useAuthState();
+  const isSignedIn = Boolean(session?.user);
+  // A visitor sees the plans and prices; the requests need an account.
+  const isGuest = !isBootstrapping && !isSignedIn;
   const {
     data: subscriptions = [],
     isLoading,
     isError,
     error,
-  } = useSubscriptions();
+  } = useSubscriptions({ enabled: isSignedIn });
   const {
     data: subscriptionPlans = [],
     isLoading: isPlansLoading,
@@ -77,15 +82,37 @@ export const SubscriptionPage = () => {
         isError={isPlansError}
         queryError={plansError}
         hasPendingRequest={pendingSubscriptions.length > 0}
+        isGuest={isGuest}
         onChoosePlan={openRequest}
       />
 
-      <SubscriptionHistorySection
-        subscriptions={subscriptions}
-        isLoading={isLoading}
-        isError={isError}
-        error={error}
-      />
+      {isGuest ? (
+        <section className={styles.guest} aria-label="Demander un abonnement">
+          <p>
+            Connectez-vous pour demander un abonnement et suivre vos demandes.
+          </p>
+          <Link
+            to={Routes.connection}
+            search={{ redirect: Routes.subscription }}
+            className={styles.primaryButton}
+          >
+            Se connecter
+          </Link>
+          <p className={styles.requestHint}>
+            Pas encore de compte ? L’administrateur du simulateur les crée :
+            demandez le vôtre sur Discord (isilibn) ou en jeu à Pelagia.
+          </p>
+        </section>
+      ) : null}
+
+      {isSignedIn ? (
+        <SubscriptionHistorySection
+          subscriptions={subscriptions}
+          isLoading={isLoading}
+          isError={isError}
+          error={error}
+        />
+      ) : null}
 
       <SubscriptionRequestDialog
         plan={requestedPlan}

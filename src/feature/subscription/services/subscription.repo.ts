@@ -45,10 +45,10 @@ export const fetchSubscriptions = async (
   return subscriptions.map(toDomain);
 };
 
+/** Public: a visitor sees the prices before signing in. */
 export const fetchSubscriptionPlans = async (
   signal?: AbortSignal,
 ): Promise<SubscriptionPlan[]> => {
-  await ensureSession();
   const plans = await callApi(
     (client) => client.api['subscription-plans'].$get(),
     {

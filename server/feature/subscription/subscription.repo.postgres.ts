@@ -1,11 +1,14 @@
 import { z } from '@hono/zod-openapi';
 import { and, asc, desc, eq, gte } from 'drizzle-orm';
 
-import { withUser, type Db } from '../../db/client.js';
+import { withAnon, withUser, type Db } from '../../db/client.js';
 import { decodeRows, single } from '../../db/rows.js';
 import { subscription, subscription_plan } from '../../db/schema.js';
 import type { User } from '../../platform/auth.js';
-import type { SubscriptionRepo } from './subscription.repo.js';
+import type {
+  SubscriptionPlansRepo,
+  SubscriptionRepo,
+} from './subscription.repo.js';
 import { Subscription } from './subscription.schema.js';
 
 // The status is plain text in the database: validate the rows against the
@@ -34,6 +37,18 @@ const PLAN_COLUMNS = {
   price_cents: subscription_plan.price_cents,
   sort_order: subscription_plan.sort_order,
 };
+
+/** Active plans, read as a guest (row policy for anon: active plans only). */
+export const makeSubscriptionPlansRepo = (db: Db): SubscriptionPlansRepo => ({
+  activePlans: () =>
+    withAnon(db, (tx) =>
+      tx
+        .select(PLAN_COLUMNS)
+        .from(subscription_plan)
+        .where(eq(subscription_plan.is_active, true))
+        .orderBy(asc(subscription_plan.sort_order)),
+    ),
+});
 
 export const makeSubscriptionRepo =
   (db: Db) =>

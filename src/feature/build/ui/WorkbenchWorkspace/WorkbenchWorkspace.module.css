@@ -115,6 +115,23 @@
   min-height: 0;
 }
 
+/* Empty build only: how to start, gone with the first item. */
+.body > .startHint {
+  flex: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--action-primary) 40%, transparent);
+  border-radius: var(--small-radius);
+  color: var(--text-secondary);
+  background: var(--action-primary-muted);
+  font: 400 var(--type-ui)/1.5 var(--font-data);
+  text-wrap: pretty;
+}
+
+.startHint strong {
+  color: var(--action-primary-strong);
+}
+
 @media (max-width: 640px) {
   .header {
     flex-wrap: wrap;

@@ -538,6 +538,13 @@ export const subscription_plan = pgTable(
       to: ['public'],
       using: sql`(( SELECT auth.uid() AS uid) IS NOT NULL)`,
     }),
+    // Prices are public: a visitor reads the active plans before signing in.
+    pgPolicy('Allow read active subscription_plan to anon', {
+      as: 'permissive',
+      for: 'select',
+      to: ['anon'],
+      using: sql`is_active`,
+    }),
     check('valid_subscription_plan_price', sql`price_cents > 0`),
     check(
       'valid_subscription_plan_duration',

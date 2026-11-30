@@ -57,12 +57,14 @@ const request = makeTestApi({
 const auth = { token: VALID_TOKEN };
 
 describe('subscriptions', () => {
-  it('lists the active plans to signed-in users only', async () => {
-    expect((await request('/api/subscription-plans')).status).toBe(401);
+  it('lists the active plans to everyone, guests included', async () => {
+    const guest = await request('/api/subscription-plans');
+    expect(guest.status).toBe(200);
+    expect(await guest.json()).toEqual([plan]);
 
-    const response = await request('/api/subscription-plans', auth);
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual([plan]);
+    const member = await request('/api/subscription-plans', auth);
+    expect(member.status).toBe(200);
+    expect(await member.json()).toEqual([plan]);
   });
 
   it('creates a pending subscription with 201', async () => {

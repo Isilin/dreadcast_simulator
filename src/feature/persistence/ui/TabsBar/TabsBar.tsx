@@ -2,6 +2,7 @@ import { Tabs } from '@base-ui/react/tabs';
 import { useNavigate } from '@tanstack/react-router';
 
 import type { BuildPersistenceState } from '../../model/persitence.hook';
+import { getDefaultBuildName } from '../../services/persistence.service';
 import styles from './TabsBar.module.css';
 
 import Routes from '@/utils/routes';
@@ -71,7 +72,10 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
 
   const handleAddSlot = async () => {
     if (storageMode === 'local') {
-      await navigate({ to: Routes.connection });
+      await navigate({
+        to: Routes.connection,
+        search: { redirect: Routes.home },
+      });
       return;
     }
 
@@ -107,7 +111,12 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
                 : `${styles.tab} ${styles.inactive}`
             }
           >
-            {s}
+            <span className={styles.tabNumber}>{s}</span>
+            {/* A name of its own reads better than "Build 2" next to a 2. */}
+            {selectableSlots.includes(s) &&
+            getBuildName(s) !== getDefaultBuildName(s) ? (
+              <span className={styles.tabName}>{getBuildName(s)}</span>
+            ) : null}
           </Tabs.Tab>
         ))}
         <button

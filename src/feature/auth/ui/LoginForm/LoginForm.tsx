@@ -3,7 +3,12 @@ import { useState, type SubmitEvent } from 'react';
 
 import styles from './LoginForm.module.css';
 
-export const LoginForm = () => {
+interface LoginFormProps {
+  /** Page the visitor came from: back there once signed in. */
+  redirectTo?: string;
+}
+
+export const LoginForm = ({ redirectTo }: LoginFormProps) => {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -36,7 +41,7 @@ export const LoginForm = () => {
       return;
     }
 
-    await navigate({ to: '/' });
+    await navigate({ href: redirectTo ?? '/' });
   };
 
   return (
@@ -95,6 +100,13 @@ export const LoginForm = () => {
             {isSubmitting ? 'Connexion en cours...' : 'Se connecter'}
           </button>
         </form>
+
+        {/* No sign-up form: accounts are made by hand (admin CLI). */}
+        <p className={styles.accountHelp}>
+          <strong>Pas encore de compte ?</strong> Les comptes sont créés par
+          l’administrateur du simulateur : demandez le vôtre sur Discord
+          (isilibn) ou en jeu à Pelagia.
+        </p>
       </section>
     </div>
   );

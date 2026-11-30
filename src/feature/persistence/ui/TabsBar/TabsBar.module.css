@@ -17,6 +17,10 @@
 }
 
 .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 18ch;
   min-height: var(--control-height-sm);
   padding: 0 var(--space-2);
   border: 1px solid transparent;
@@ -89,6 +93,17 @@
   padding: var(--space-1) 0;
   color: var(--text-secondary);
   font: 400 var(--type-caption)/1.2 var(--font-data);
+}
+
+.tabNumber {
+  flex: none;
+}
+
+.tabName {
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Quieter than a save date, still 4.5:1 (no opacity on the text). */

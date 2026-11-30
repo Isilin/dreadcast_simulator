@@ -15,7 +15,10 @@ import {
   jsonContent,
   middlewares,
 } from '../../platform/router.js';
-import type { SubscriptionRepo } from './subscription.repo.js';
+import type {
+  SubscriptionPlansRepo,
+  SubscriptionRepo,
+} from './subscription.repo.js';
 import { buildSubscriptionDateRange } from './subscription.rules.js';
 import {
   CancelledSubscription,
@@ -27,16 +30,18 @@ import {
 
 export const subscriptionRoutes = (
   subscriptions: (user: User) => SubscriptionRepo,
+  plans: SubscriptionPlansRepo,
   { requireUser }: AuthMiddlewares,
 ) => {
   const plansRoute = createRoute({
     method: 'get',
     path: '/subscription-plans',
     tags: ['subscriptions'],
-    middleware: middlewares(noStore, requireUser),
+    // Public: a visitor sees the prices before signing in.
+    middleware: middlewares(noStore),
     responses: {
       200: jsonContent(z.array(SubscriptionPlan), 'Active plans'),
-      ...errorResponses(401, 500),
+      ...errorResponses(500),
     },
   });
 
@@ -85,7 +90,7 @@ export const subscriptionRoutes = (
 
   return featureRouter()
     .openapi(plansRoute, async (c) =>
-      c.json([...(await subscriptions(c.var.user).activePlans())], 200),
+      c.json([...(await plans.activePlans())], 200),
     )
     .openapi(listMineRoute, async (c) =>
       c.json([...(await subscriptions(c.var.user).listMine())], 200),
