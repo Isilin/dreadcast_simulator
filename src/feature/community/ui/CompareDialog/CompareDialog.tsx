@@ -123,7 +123,7 @@ export const CompareDialog = ({
                 <table className={styles.table}>
                   <thead>
                     <tr>
-                      <th scope="col">Stat</th>
+                      <th scope="col">Statistique</th>
                       <th scope="col" title={title}>
                         Publié
                       </th>
@@ -134,9 +134,9 @@ export const CompareDialog = ({
                   <tbody>
                     {rows.map((row) => (
                       <tr key={row.stat}>
-                        <th scope="row" title={row.label}>
-                          {row.tag}
-                        </th>
+                        {/* Full names: the dialog has the room, the codes
+                            meant nothing to a newcomer. */}
+                        <th scope="row">{row.label}</th>
                         <td>{formatStatValue(row.published)}</td>
                         <td>{formatStatValue(row.mine)}</td>
                         <td

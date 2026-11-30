@@ -7,6 +7,7 @@ export * from './Fallback';
 export * from './Icon';
 export * from './IconButton';
 export * from './Modal';
+export * from './NotFoundPage';
 export * from './Popin';
 export * from './DroppablePanel';
 export * from './RemoveButton';

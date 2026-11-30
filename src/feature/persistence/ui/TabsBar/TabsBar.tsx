@@ -10,6 +10,11 @@ interface TabsBarProps {
   persistence: BuildPersistenceState;
 }
 
+const savedAtFormatter = new Intl.DateTimeFormat('fr-FR', {
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+
 export const TabsBar = ({ persistence }: TabsBarProps) => {
   const navigate = useNavigate();
   const {
@@ -51,10 +56,18 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
     }
     const savedAt = builds[slot]?.savedAt;
     if (savedAt) {
-      return new Date(savedAt).toLocaleString('fr-FR');
+      return `Enregistré le ${savedAtFormatter.format(new Date(savedAt))}`;
     }
-    return <span style={{ opacity: 0.5 }}>Vide</span>;
+    return <span className={styles.empty}>Pas encore enregistré</span>;
   };
+
+  // What the + gives depends on the account: say it before the click.
+  const addSlotLabel =
+    storageMode === 'local'
+      ? 'Nouveau build : connectez-vous pour en garder jusqu’à 5'
+      : hasUnlimitedSlots
+        ? 'Nouveau build'
+        : 'Plus de 5 builds : réservé aux abonnés';
 
   const handleAddSlot = async () => {
     if (storageMode === 'local') {
@@ -86,7 +99,7 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
             title={
               selectableSlots.includes(s)
                 ? getBuildName(s)
-                : `Commencez par le slot ${nextFreeSlot}`
+                : `Remplissez d’abord le build ${nextFreeSlot}`
             }
             className={
               active === s
@@ -101,8 +114,8 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
           type="button"
           className={styles.addTab}
           onClick={() => void handleAddSlot()}
-          aria-label="Ajouter un slot"
-          title="Ajouter un slot"
+          aria-label={addSlotLabel}
+          title={addSlotLabel}
         >
           +
         </button>

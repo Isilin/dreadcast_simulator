@@ -3,7 +3,6 @@ import { useEffect, useId, useState } from 'react';
 import {
   ALL_GAME_VERSIONS,
   countActiveFilters,
-  GENDER_LABELS,
   SPECIALIZATION_LABELS,
   SpecializationValues,
   WEAPON_KIND_LABELS,
@@ -14,7 +13,12 @@ import {
 import { AdvancedFilters } from '../AdvancedFilters';
 import styles from './CommunityFilters.module.css';
 
-import { RaceTypeValues, type Gender } from '@/feature/profile';
+import {
+  GENDER_LABELS,
+  RaceTypeValues,
+  formatRace,
+  type Gender,
+} from '@/feature/profile';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const GENDERS: Gender[] = ['male', 'female'];
@@ -147,7 +151,7 @@ export const CommunityFilters = ({
                 aria-pressed={filters.races.includes(race)}
                 onClick={() => onChange({ races: toggle(filters.races, race) })}
               >
-                {race}
+                {formatRace(race)}
               </button>
             ))}
           </div>

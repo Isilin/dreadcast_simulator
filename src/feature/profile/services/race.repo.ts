@@ -10,7 +10,7 @@ export const fetchRaces = async (signal?: AbortSignal): Promise<Race[]> => {
     ErrorClass: RaceRepositoryError,
     failed: {
       code: RACE_REPOSITORY_ERROR_CODE.FETCH_RACES_FAILED,
-      message: 'Impossible de recuperer la liste des races.',
+      message: 'Impossible de récupérer la liste des races.',
     },
     invalid: {
       code: RACE_REPOSITORY_ERROR_CODE.INVALID_RACES_PAYLOAD,

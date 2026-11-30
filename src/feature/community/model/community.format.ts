@@ -1,11 +1,8 @@
 import type { ItemSpot } from '@/domain';
 import type { ItemType } from '@/feature/item';
-import type { Gender } from '@/feature/profile';
 
-export const GENDER_LABELS: Record<Gender, string> = {
-  male: 'Homme',
-  female: 'Femme',
-};
+// Gender and race words come from the profile feature (GENDER_LABELS,
+// formatRace): the same in the workbench and the Communauté.
 
 export const SPOT_LABELS: Record<ItemSpot, string> = {
   head: 'Tête',

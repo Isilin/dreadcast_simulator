@@ -13,7 +13,7 @@ export const fetchDrugs = async (signal?: AbortSignal): Promise<Drug[]> => {
       ErrorClass: DrugRepositoryError,
       failed: {
         code: DRUG_REPOSITORY_ERROR_CODE.FETCH_DRUGS_FAILED,
-        message: 'Impossible de recuperer la liste des drogues.',
+        message: 'Impossible de récupérer la liste des drogues.',
       },
       invalid: {
         code: DRUG_REPOSITORY_ERROR_CODE.INVALID_DRUGS_PAYLOAD,
@@ -36,7 +36,7 @@ export const fetchDrugById = async (
       ErrorClass: DrugRepositoryError,
       failed: {
         code: DRUG_REPOSITORY_ERROR_CODE.FETCH_DRUG_FAILED,
-        message: `Impossible de recuperer la drogue ${id}.`,
+        message: `Impossible de récupérer la drogue ${id}.`,
       },
       invalid: {
         code: DRUG_REPOSITORY_ERROR_CODE.INVALID_DRUG_PAYLOAD,

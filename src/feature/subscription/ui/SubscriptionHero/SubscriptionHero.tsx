@@ -8,7 +8,7 @@ export const SubscriptionHero = () => {
       <p className={styles.subtitle}>
         Choisissez une durée et envoyez la demande, puis versez les crédits dans
         le jeu : un administrateur active l’abonnement après vérification. 1 an
-        ingame correspond à 1 mois réel.
+        en jeu correspond à 1 mois réel.
       </p>
     </section>
   );

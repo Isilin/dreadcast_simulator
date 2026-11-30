@@ -10,7 +10,7 @@ export const fetchKits = async (signal?: AbortSignal): Promise<Kit[]> => {
     ErrorClass: KitRepositoryError,
     failed: {
       code: KIT_REPOSITORY_ERROR_CODE.FETCH_KITS_FAILED,
-      message: 'Impossible de recuperer la liste des kits.',
+      message: 'Impossible de récupérer la liste des kits.',
     },
     invalid: {
       code: KIT_REPOSITORY_ERROR_CODE.INVALID_KITS_PAYLOAD,

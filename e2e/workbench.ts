@@ -22,8 +22,8 @@ export const createAccount = async (
 
 export const signIn = async (page: Page, { email, password }: Account) => {
   await page.goto('/connection');
-  await page.getByPlaceholder('exemple@dreadcast.net').fill(email);
-  await page.getByPlaceholder('••••••••').fill(password);
+  await page.getByLabel('Adresse e-mail').fill(email);
+  await page.getByLabel('Mot de passe').fill(password);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page.getByRole('button', { name: 'Compte' })).toBeVisible();
 };

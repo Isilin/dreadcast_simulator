@@ -10,7 +10,7 @@ export const fetchItems = async (signal?: AbortSignal): Promise<Item[]> => {
     ErrorClass: ItemRepositoryError,
     failed: {
       code: ITEM_REPOSITORY_ERROR_CODE.FETCH_ITEMS_FAILED,
-      message: 'Impossible de recuperer la liste des items.',
+      message: 'Impossible de récupérer la liste des équipements.',
     },
     invalid: {
       code: ITEM_REPOSITORY_ERROR_CODE.INVALID_ITEMS_PAYLOAD,

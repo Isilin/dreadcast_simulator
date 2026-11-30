@@ -1,6 +1,7 @@
 import { Field } from '@base-ui/react/field';
 import { Select } from '@base-ui/react/select';
 
+import { formatRace } from '../../model/profile.rules';
 import { useProfileActions, useProfileState } from '../../model/profile.store';
 import type { RaceType } from '../../model/profile.types';
 import { useRaces } from '../../services';
@@ -13,7 +14,10 @@ export const RaceSelector = () => {
   const { setRace } = useProfileActions();
   const { data: races, status } = useRaces();
 
-  const raceItems = races?.map((r) => ({ label: r.type, value: r.type }));
+  const raceItems = races?.map((r) => ({
+    label: formatRace(r.type),
+    value: r.type,
+  }));
 
   const handleChange = (value: RaceType | null) => {
     if (value === null) return;

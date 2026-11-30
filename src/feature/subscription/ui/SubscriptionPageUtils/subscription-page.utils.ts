@@ -11,7 +11,7 @@ export const SUBSCRIPTION_CREDITS_ADDRESS: string =
  */
 export const describePlanDuration = (durationIngameYears: number | null) => {
   if (durationIngameYears === null) return 'Accès illimité';
-  const years = `${durationIngameYears}\u00a0an${durationIngameYears > 1 ? 's' : ''}\u00a0ingame`;
+  const years = `${durationIngameYears}\u00a0an${durationIngameYears > 1 ? 's' : ''}\u00a0en\u00a0jeu`;
   const months = `${durationIngameYears}\u00a0mois\u00a0réel${durationIngameYears > 1 ? 's' : ''}`;
   return `Valable ${years} · ${months}`;
 };

@@ -47,7 +47,6 @@ export const STAT_GROUPS = [
 
 /** Shorter names where the domain one does not fit a sheet row. */
 const SHEET_LABELS: Partial<Record<Stat, string>> = {
-  integrity: 'État max',
   criticalCacChance: 'Chance de critique CaC',
   criticalCacDamage: 'Dégâts critiques CaC',
   criticalHitDamage: 'Dégâts critiques Tir',

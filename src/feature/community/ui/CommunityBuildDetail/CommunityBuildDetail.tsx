@@ -8,7 +8,6 @@ import {
   findMissingSnapshotIds,
   formatCommunityDate,
   formatStatValue,
-  GENDER_LABELS,
   wasUpdatedAfterPublication,
 } from '../../model';
 import {
@@ -31,6 +30,7 @@ import { StarRatingDisplay } from '../StarRating';
 import styles from './CommunityBuildDetail.module.css';
 
 import { StatValues } from '@/domain';
+import { GENDER_LABELS, formatRace } from '@/feature/profile';
 import { useActiveSubscription } from '@/feature/subscription';
 import { Modal, Spinner } from '@/ui';
 import Routes from '@/utils/routes';
@@ -155,7 +155,8 @@ export const CommunityBuildDetail = ({ id }: CommunityBuildDetailProps) => {
         </div>
         <h1 className={styles.title}>{summary.title}</h1>
         <p className={styles.meta}>
-          par <strong>{summary.authorPseudo}</strong> · {summary.race}{' '}
+          par <strong>{summary.authorPseudo}</strong> ·{' '}
+          {formatRace(summary.race)}{' '}
           {GENDER_LABELS[summary.gender].toLowerCase()} ·{' '}
           {describeWeapons(summary.weaponTypes, summary.hasHealWeapon)}
         </p>

@@ -8,7 +8,7 @@ const loadAuthService = () => import('./auth.service');
  */
 export const requireSession = async (
   createMissingSessionError: () => Error = () =>
-    new Error('Session utilisateur manquante.'),
+    new Error('Connectez-vous pour continuer.'),
 ): Promise<void> => {
   const { getCurrentSession } = await loadAuthService();
   if (!(await getCurrentSession())) {

@@ -5,6 +5,7 @@ import {
   COMMUNITY_SORT_LABELS,
   CommunitySortValues,
   DEFAULT_COMMUNITY_FILTERS,
+  countActiveFilters,
   type CommunityFilters as Filters,
   type CommunitySort,
 } from '../../model';
@@ -179,9 +180,27 @@ export const CommunityPage = ({
                 </p>
               ) : null}
 
+              {/* No result with filters is not the same as nothing published
+                  yet: say which, and offer the way out. */}
               {result && result.items.length === 0 ? (
                 <div className={styles.state}>
-                  <p>Aucun build ne correspond à ces critères.</p>
+                  {countActiveFilters(effectiveFilters) > 0 ? (
+                    <>
+                      <p>Aucun build ne correspond à ces filtres.</p>
+                      <button
+                        type="button"
+                        className={styles.stateAction}
+                        onClick={handleReset}
+                      >
+                        Retirer les filtres
+                      </button>
+                    </>
+                  ) : (
+                    <p>
+                      Aucun build publié pour l’instant. Les abonnés publient
+                      leurs builds depuis l’atelier.
+                    </p>
+                  )}
                 </div>
               ) : null}
 

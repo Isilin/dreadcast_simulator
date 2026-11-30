@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 
 import {
   formatStatValue,
-  GENDER_LABELS,
   restoreSnapshot,
   SPOT_LABELS,
   type BuildCatalogs,
@@ -11,6 +10,7 @@ import styles from './BuildSheet.module.css';
 
 import { ItemSpotValue, StatValues, type Stat } from '@/domain';
 import type { BuildSnapshot } from '@/feature/persistence';
+import { GENDER_LABELS, formatRace } from '@/feature/profile';
 import { useTitleNames } from '@/feature/title';
 import { UiImage } from '@/ui';
 
@@ -63,7 +63,8 @@ export const BuildSheet = ({ snapshot, catalogs, stats }: BuildSheetProps) => {
           Profil
         </h2>
         <p className={styles.profile}>
-          {snapshot.profile.race} · {GENDER_LABELS[snapshot.profile.gender]}
+          {formatRace(snapshot.profile.race)} ·{' '}
+          {GENDER_LABELS[snapshot.profile.gender]}
         </p>
       </section>
 

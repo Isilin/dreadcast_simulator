@@ -17,7 +17,7 @@ const ensureSession = (): Promise<void> =>
     () =>
       new SubscriptionRepositoryError({
         code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.MISSING_AUTH_SESSION,
-        message: 'Session utilisateur manquante.',
+        message: 'Connectez-vous pour voir les plans et vos abonnements.',
         status: 401,
       }),
   );
@@ -33,11 +33,11 @@ export const fetchSubscriptions = async (
       ErrorClass: SubscriptionRepositoryError,
       failed: {
         code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.FETCH_SUBSCRIPTIONS_FAILED,
-        message: 'Impossible de recuperer les abonnements.',
+        message: 'Impossible de récupérer vos abonnements.',
       },
       invalid: {
         code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.INVALID_SUBSCRIPTIONS_PAYLOAD,
-        message: 'Le format des abonnements recus est invalide.',
+        message: 'Les abonnements reçus sont illisibles.',
       },
     },
   );
@@ -56,11 +56,11 @@ export const fetchSubscriptionPlans = async (
       ErrorClass: SubscriptionRepositoryError,
       failed: {
         code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.FETCH_SUBSCRIPTION_PLANS_FAILED,
-        message: 'Impossible de recuperer les plans abonnement.',
+        message: 'Impossible de récupérer les plans d’abonnement.',
       },
       invalid: {
         code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.INVALID_SUBSCRIPTION_PLANS_PAYLOAD,
-        message: 'Le format des plans abonnement recus est invalide.',
+        message: 'Les plans d’abonnement reçus sont illisibles.',
       },
     },
   );
@@ -78,11 +78,11 @@ export const createSubscription = async (
       ErrorClass: SubscriptionRepositoryError,
       failed: {
         code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.CREATE_SUBSCRIPTION_FAILED,
-        message: 'Impossible de creer cet abonnement.',
+        message: 'Impossible d’envoyer cette demande d’abonnement.',
       },
       invalid: {
         code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.INVALID_SUBSCRIPTION_PAYLOAD,
-        message: 'Le format de l abonnement recu est invalide.',
+        message: 'La demande d’abonnement reçue est illisible.',
       },
       apiMessage: true,
     },

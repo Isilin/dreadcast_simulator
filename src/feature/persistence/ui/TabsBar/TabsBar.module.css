@@ -91,6 +91,11 @@
   font: 400 var(--type-caption)/1.2 var(--font-data);
 }
 
+/* Quieter than a save date, still 4.5:1 (no opacity on the text). */
+.empty {
+  color: var(--text-disabled);
+}
+
 .error {
   color: var(--status-danger);
 }

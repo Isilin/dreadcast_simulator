@@ -41,7 +41,7 @@ export const fetchRemoteBuilds = async (
     ErrorClass: PersistenceRepositoryError,
     failed: {
       code: 'FETCH_REMOTE_BUILDS_FAILED',
-      message: 'Impossible de recuperer les builds distants.',
+      message: 'Impossible de récupérer vos builds enregistrés.',
     },
     invalid: invalidBuilds,
   });
@@ -141,7 +141,7 @@ export const deleteRemoteBuild = async (slot: string): Promise<void> => {
         ErrorClass: PersistenceRepositoryError,
         failed: {
           code: 'DELETE_REMOTE_BUILD_FAILED',
-          message: 'Impossible de supprimer le build distant.',
+          message: 'Impossible de supprimer ce build enregistré.',
         },
         invalid: invalidBuilds,
       },
