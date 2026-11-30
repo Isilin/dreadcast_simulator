@@ -13,6 +13,10 @@ interface CatalogueItemProps {
   spotLabel: string;
   /** False shows a red warning with the missing prerequisites. */
   prerequisitesMet?: boolean;
+  /** Roving focus of the catalogue grid: 0 for the one stop, -1 otherwise. */
+  tabIndex?: number;
+  /** Position in the grid, for the arrow keys. */
+  rovingIndex?: number;
   onEquip: (item: Item) => void;
 }
 
@@ -20,6 +24,8 @@ export const CatalogueItem = ({
   item,
   spotLabel,
   prerequisitesMet = true,
+  tabIndex,
+  rovingIndex,
   onEquip,
 }: CatalogueItemProps) => {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -41,6 +47,8 @@ export const CatalogueItem = ({
         title={`Équiper ${item.name} sur ${spotLabel}`}
         {...attributes}
         {...listeners}
+        tabIndex={tabIndex ?? attributes.tabIndex}
+        data-catalogue-index={rovingIndex}
       >
         <span className={styles.grip} aria-hidden="true">
           <GripIcon />

@@ -17,6 +17,10 @@ interface CatalogueKitModuleProps {
   remainingTech?: number;
   /** False shows a red warning with the missing prerequisites. */
   prerequisitesMet?: boolean;
+  /** Roving focus of the catalogue grid: 0 for the one stop, -1 otherwise. */
+  tabIndex?: number;
+  /** Position in the grid, for the arrow keys. */
+  rovingIndex?: number;
   onAdd: () => void;
 }
 
@@ -25,6 +29,8 @@ export const CatalogueKitModule = ({
   disabled = false,
   remainingTech = Infinity,
   prerequisitesMet = true,
+  tabIndex,
+  rovingIndex,
   onAdd,
 }: CatalogueKitModuleProps) => {
   const isTooExpensive = !disabled && !canAffordKit(kit.tech, remainingTech);
@@ -42,6 +48,8 @@ export const CatalogueKitModule = ({
           : undefined
       }
       onClick={onAdd}
+      tabIndex={tabIndex}
+      rovingIndex={rovingIndex}
       disabled={disabled || isTooExpensive}
       alert={
         prerequisitesMet ? null : (

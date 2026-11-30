@@ -23,6 +23,9 @@ export const AppShell = ({ actions, nav, children }: AppShellProps) => {
   return (
     <AppFooterSlotContext.Provider value={footerSlot}>
       <div className={styles.shell}>
+        <a href="#contenu" className={styles.skipLink}>
+          Aller au contenu
+        </a>
         <header className={styles.header}>
           <Link
             to="/"
@@ -56,7 +59,10 @@ export const AppShell = ({ actions, nav, children }: AppShellProps) => {
           )}
           <div className={styles.actions}>{actions}</div>
         </header>
-        <main className={styles.content}>{children}</main>
+        {/* The only main landmark: pages render sections inside it. */}
+        <main id="contenu" className={styles.content} tabIndex={-1}>
+          {children}
+        </main>
         <AppFooter slotRef={setFooterSlot} />
       </div>
     </AppFooterSlotContext.Provider>

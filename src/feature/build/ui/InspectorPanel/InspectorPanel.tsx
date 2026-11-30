@@ -36,7 +36,12 @@ export const InspectorPanel = ({ buildKey }: InspectorPanelProps) => (
         <RaceSelector />
       </div>
     </section>
-    <section className={styles.stats} aria-labelledby="inspector-stats">
+    <section
+      id="statistiques"
+      className={styles.stats}
+      aria-labelledby="inspector-stats"
+      tabIndex={-1}
+    >
       <h2 id="inspector-stats" className={styles.sectionTitle}>
         Statistiques
       </h2>

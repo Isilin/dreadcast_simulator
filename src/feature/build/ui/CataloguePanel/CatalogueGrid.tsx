@@ -3,11 +3,12 @@ import {
   workbenchSlotLabels,
 } from '../../model/workbench.types';
 import styles from './CataloguePanel.module.css';
+import { useCatalogueRoving } from './useCatalogueRoving';
 
 import type { ItemSpot } from '@/domain';
 import { CatalogueDrugModule, type Drug } from '@/feature/drug';
 import { CatalogueItem, type Item } from '@/feature/item';
-import { CatalogueKitModule, type Kit } from '@/feature/kit';
+import { CatalogueKitModule, canAffordKit, type Kit } from '@/feature/kit';
 import type { Prerequisite } from '@/feature/prerequisite';
 
 interface CatalogueGridProps {
@@ -17,6 +18,8 @@ interface CatalogueGridProps {
   catalogueFilter: CatalogueFilter;
   isCatalogueLoading: boolean;
   isCatalogueUnavailable: boolean;
+  /** A card is being dragged: the arrow keys belong to the drag. */
+  isDragging: boolean;
   meetsPrerequisites: (prerequisites: Prerequisite[] | undefined) => boolean;
   /** Tech left on the active item: kits costing more are refused. */
   remainingTech: number;
@@ -36,6 +39,7 @@ export const CatalogueGrid = ({
   catalogueFilter,
   isCatalogueLoading,
   isCatalogueUnavailable,
+  isDragging,
   meetsPrerequisites,
   remainingTech,
   selectedDrugId,
@@ -45,54 +49,87 @@ export const CatalogueGrid = ({
   onActivateDrug,
   onAddKit,
   onEquip,
-}: CatalogueGridProps) => (
-  <div className={styles.grid}>
-    {catalogueFilter === 'equipment'
-      ? visibleItems.map((item) => (
-          <CatalogueItem
-            key={item.id}
-            item={item}
-            spotLabel={workbenchSlotLabels[activeSpot]}
-            prerequisitesMet={meetsPrerequisites(item.prerequisites)}
-            onEquip={onEquip}
-          />
-        ))
-      : null}
-    {catalogueFilter === 'drugs'
-      ? visibleDrugs.map((drug) => (
-          <CatalogueDrugModule
-            key={drug.id}
-            drug={drug}
-            isActive={selectedDrugId === drug.id}
-            onActivate={() => onActivateDrug(drug)}
-          />
-        ))
-      : null}
-    {catalogueFilter === 'kits'
-      ? visibleKits.map((kit) => (
-          <CatalogueKitModule
-            key={kit.id}
-            kit={kit}
-            onAdd={() => onAddKit(kit)}
-            disabled={!activeItem}
-            remainingTech={remainingTech}
-            prerequisitesMet={meetsPrerequisites(kit.prerequisites)}
-          />
-        ))
-      : null}
-    {isCatalogueLoading ? (
-      <p className={styles.emptyState}>Chargement du catalogue...</p>
-    ) : null}
-    {isCatalogueUnavailable ? (
-      <p className={styles.error} role="alert">
-        Catalogue indisponible. Réessayez après le rétablissement du service de
-        données.
-      </p>
-    ) : null}
-    {!isCatalogueLoading && !isCatalogueUnavailable && catalogueCount === 0 ? (
-      <p className={styles.emptyState}>
-        Aucun élément ne correspond à ce filtre.
-      </p>
-    ) : null}
-  </div>
-);
+}: CatalogueGridProps) => {
+  const isKitUsable = (kit: Kit | undefined) =>
+    Boolean(kit && activeItem && canAffordKit(kit.tech, remainingTech));
+  const cardCount =
+    catalogueFilter === 'equipment'
+      ? visibleItems.length
+      : catalogueFilter === 'drugs'
+        ? visibleDrugs.length
+        : catalogueFilter === 'kits'
+          ? visibleKits.length
+          : 0;
+  const { gridRef, tabIndexOf, onFocus, onKeyDown } = useCatalogueRoving(
+    cardCount,
+    (index) => catalogueFilter !== 'kits' || isKitUsable(visibleKits[index]),
+    isDragging,
+  );
+
+  return (
+    // The focus and the arrow keys bubble up from the cards (buttons).
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div
+      ref={gridRef}
+      className={styles.grid}
+      onFocus={onFocus}
+      onKeyDown={onKeyDown}
+    >
+      {catalogueFilter === 'equipment'
+        ? visibleItems.map((item, index) => (
+            <CatalogueItem
+              key={item.id}
+              item={item}
+              spotLabel={workbenchSlotLabels[activeSpot]}
+              prerequisitesMet={meetsPrerequisites(item.prerequisites)}
+              tabIndex={tabIndexOf(index)}
+              rovingIndex={index}
+              onEquip={onEquip}
+            />
+          ))
+        : null}
+      {catalogueFilter === 'drugs'
+        ? visibleDrugs.map((drug, index) => (
+            <CatalogueDrugModule
+              key={drug.id}
+              drug={drug}
+              isActive={selectedDrugId === drug.id}
+              tabIndex={tabIndexOf(index)}
+              rovingIndex={index}
+              onActivate={() => onActivateDrug(drug)}
+            />
+          ))
+        : null}
+      {catalogueFilter === 'kits'
+        ? visibleKits.map((kit, index) => (
+            <CatalogueKitModule
+              key={kit.id}
+              kit={kit}
+              onAdd={() => onAddKit(kit)}
+              disabled={!activeItem}
+              remainingTech={remainingTech}
+              prerequisitesMet={meetsPrerequisites(kit.prerequisites)}
+              tabIndex={tabIndexOf(index)}
+              rovingIndex={index}
+            />
+          ))
+        : null}
+      {isCatalogueLoading ? (
+        <p className={styles.emptyState}>Chargement du catalogue...</p>
+      ) : null}
+      {isCatalogueUnavailable ? (
+        <p className={styles.error} role="alert">
+          Catalogue indisponible. Réessayez après le rétablissement du service
+          de données.
+        </p>
+      ) : null}
+      {!isCatalogueLoading &&
+      !isCatalogueUnavailable &&
+      catalogueCount === 0 ? (
+        <p className={styles.emptyState}>
+          Aucun élément ne correspond à ce filtre.
+        </p>
+      ) : null}
+    </div>
+  );
+};

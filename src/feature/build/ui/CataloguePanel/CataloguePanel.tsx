@@ -43,6 +43,8 @@ interface CataloguePanelProps {
   onEquip: (item: Item) => void;
   onActivateDrug: (drug: Drug) => void;
   onAddKit: (kit: Kit) => void;
+  /** A card is being dragged: the arrow keys belong to the drag. */
+  isDragging: boolean;
 }
 
 export const CataloguePanel = ({
@@ -66,6 +68,7 @@ export const CataloguePanel = ({
   onEquip,
   onActivateDrug,
   onAddKit,
+  isDragging,
 }: CataloguePanelProps) => {
   const [query, setQuery] = useState('');
   const [equipmentFilters, setEquipmentFilters] = useState(
@@ -160,6 +163,7 @@ export const CataloguePanel = ({
           visibleKits={visibleKits}
           onActivateDrug={onActivateDrug}
           onAddKit={onAddKit}
+          isDragging={isDragging}
           onEquip={onEquip}
         />
       )}

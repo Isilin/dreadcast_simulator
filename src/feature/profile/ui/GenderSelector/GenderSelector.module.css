@@ -21,19 +21,23 @@
   font: 400 var(--type-caption)/1.2 var(--font-data);
 }
 
+/* The whole label is the target: 32px high, easy to hit on a phone. */
 .Item {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
+  min-height: 32px;
+  padding-right: var(--space-2);
   color: var(--text-primary);
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .Radio {
   box-sizing: border-box;
   display: flex;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   align-items: center;
   justify-content: center;
   border-radius: 100%;

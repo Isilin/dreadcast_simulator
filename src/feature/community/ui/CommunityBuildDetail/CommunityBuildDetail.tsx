@@ -33,6 +33,7 @@ import { StatValues } from '@/domain';
 import { GENDER_LABELS, formatRace } from '@/feature/profile';
 import { useActiveSubscription } from '@/feature/subscription';
 import { Modal, Spinner } from '@/ui';
+import { useDocumentTitle } from '@/utils/document-title';
 import Routes from '@/utils/routes';
 
 const LOCKED_DETAIL_TEXT =
@@ -56,6 +57,7 @@ export const CommunityBuildDetail = ({ id }: CommunityBuildDetailProps) => {
   const build = detail.data;
   const content = build?.content ?? null;
   const summary = build?.summary;
+  useDocumentTitle(summary ? `${summary.title} · Communauté` : 'Communauté');
   const isOutdated = Boolean(
     summary &&
     meta?.currentVersion &&

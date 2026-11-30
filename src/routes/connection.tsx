@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { LoginForm } from '@/feature/auth';
+import { useDocumentTitle } from '@/utils/document-title';
 import Routes from '@/utils/routes';
 
 export const Route = createFileRoute('/connection')({
@@ -17,5 +18,6 @@ export const Route = createFileRoute('/connection')({
 });
 
 function ConnectionPage() {
+  useDocumentTitle('Connexion');
   return <LoginForm />;
 }

@@ -80,7 +80,12 @@ export const WorkbenchWorkspace = ({
   const isKitView = catalogueFilter === 'kits';
 
   return (
-    <section className={styles.workspace} aria-label="Atelier de build">
+    <section
+      id="poste-equipement"
+      className={styles.workspace}
+      aria-label="Atelier de build"
+      tabIndex={-1}
+    >
       <header className={styles.header}>
         <div className={styles.titleGroup}>
           {isKitView ? (

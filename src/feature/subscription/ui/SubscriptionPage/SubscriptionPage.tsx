@@ -51,7 +51,7 @@ export const SubscriptionPage = () => {
   };
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <section className={styles.topActions}>
         <button
           type="button"
@@ -94,6 +94,6 @@ export const SubscriptionPage = () => {
         onConfirm={sendRequest}
         onClose={() => setRequestedPlan(null)}
       />
-    </main>
+    </div>
   );
 };

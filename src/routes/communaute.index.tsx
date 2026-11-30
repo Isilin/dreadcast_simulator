@@ -8,6 +8,7 @@ import {
   type CommunityFilters,
   type CommunityUrlSearch,
 } from '@/feature/community';
+import { useDocumentTitle } from '@/utils/document-title';
 
 export const Route = createFileRoute('/communaute/')({
   validateSearch: (search: Record<string, unknown>): CommunityUrlSearch =>
@@ -18,6 +19,7 @@ export const Route = createFileRoute('/communaute/')({
 function RouteComponent() {
   const navigate = useNavigate({ from: Route.fullPath });
   const search = Route.useSearch();
+  useDocumentTitle('Communauté');
   const filters = useMemo(
     () => parseCommunitySearch(search as Record<string, unknown>),
     [search],
