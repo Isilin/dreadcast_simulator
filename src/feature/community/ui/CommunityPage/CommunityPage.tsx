@@ -88,8 +88,10 @@ export const CommunityPage = ({
       {!isAccessLoading && !isAuthenticated ? (
         <GuestGate title="Connectez-vous pour explorer la Communauté">
           <p>
-            La Communauté est ouverte aux membres connectés. Les abonnés peuvent
-            aussi publier, noter et copier des builds.
+            Avec un compte, vous parcourez les builds publiés par les joueurs.
+            Avec un abonnement, vous ouvrez chaque fiche en détail, notez,
+            comparez, copiez les builds dans votre atelier et publiez les
+            vôtres. Un lien partagé s’ouvre en aperçu, même sans compte.
           </p>
         </GuestGate>
       ) : null}

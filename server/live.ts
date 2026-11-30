@@ -13,7 +13,10 @@ import {
   makeReviewRepo,
 } from './feature/community/community.repo.postgres.js';
 import { makeProfileRepo } from './feature/profile/profile.repo.postgres.js';
-import { makeSubscriptionRepo } from './feature/subscription/subscription.repo.postgres.js';
+import {
+  makeSubscriptionPlansRepo,
+  makeSubscriptionRepo,
+} from './feature/subscription/subscription.repo.postgres.js';
 import { readDatabaseConfig } from './platform/config.js';
 
 /** Production services, configured from the environment. */
@@ -31,6 +34,7 @@ export const makeLiveDeps = (
     reviews: makeReviewRepo(db),
     builds: makeBuildRepo(db),
     subscriptions: makeSubscriptionRepo(db),
+    subscriptionPlans: makeSubscriptionPlansRepo(db),
     profiles: makeProfileRepo(db),
     checkDatabase: async () => {
       await withAnon(db, (tx) =>

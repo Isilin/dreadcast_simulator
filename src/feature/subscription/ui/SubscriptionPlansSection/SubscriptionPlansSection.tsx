@@ -8,6 +8,8 @@ interface SubscriptionPlansSectionProps {
   isError: boolean;
   queryError: unknown;
   hasPendingRequest: boolean;
+  /** Not signed in: the plans lead to the sign-in page. */
+  isGuest: boolean;
   onChoosePlan: (plan: SubscriptionPlan) => void;
 }
 
@@ -21,6 +23,7 @@ export const SubscriptionPlansSection = ({
   isError,
   queryError,
   hasPendingRequest,
+  isGuest,
   onChoosePlan,
 }: SubscriptionPlansSectionProps) => (
   <section className={styles.grid} aria-label="Plans d'abonnement">
@@ -40,6 +43,7 @@ export const SubscriptionPlansSection = ({
         key={plan.code}
         plan={plan}
         hasPendingRequest={hasPendingRequest}
+        isGuest={isGuest}
         onChoosePlan={onChoosePlan}
       />
     ))}

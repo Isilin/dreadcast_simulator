@@ -27,7 +27,10 @@ export const createApp = (deps: Deps) => {
     .route('/', catalogRoutes(deps.catalog))
     .route('/', authRoutes(deps.auth, auth))
     .route('/', buildRoutes(deps, auth))
-    .route('/', subscriptionRoutes(deps.subscriptions, auth))
+    .route(
+      '/',
+      subscriptionRoutes(deps.subscriptions, deps.subscriptionPlans, auth),
+    )
     .route('/', profileRoutes(deps.profiles, auth))
     .route('/', communityRoutes(deps, auth))
     .route('/', healthRoutes(deps.checkDatabase));

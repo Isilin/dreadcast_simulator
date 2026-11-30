@@ -106,7 +106,13 @@
 }
 
 .cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: var(--control-height);
+  text-decoration: none;
+  padding: 0 var(--space-3);
+  text-align: center;
   margin-top: auto;
   border: 1px solid var(--action-primary);
   border-radius: var(--small-radius);
@@ -181,7 +187,11 @@
 .secondaryButton,
 .primaryButton,
 .dangerButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: var(--control-height);
+  text-decoration: none;
   padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--small-radius);
@@ -231,6 +241,22 @@
 .cta:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* Visitor: the plans are public, the requests need an account. */
+.guest {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--small-radius);
+  background: var(--surface-base);
+  font: 400 var(--type-ui)/1.5 var(--font-data);
+}
+
+.guest p {
+  margin: 0;
 }
 
 /* Request dialog: what the request commits to, before it is sent. */

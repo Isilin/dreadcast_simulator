@@ -23,7 +23,10 @@ import {
   makeReviewRepo,
 } from './feature/community/community.repo.postgres.js';
 import { makeProfileRepo } from './feature/profile/profile.repo.postgres.js';
-import { makeSubscriptionRepo } from './feature/subscription/subscription.repo.postgres.js';
+import {
+  makeSubscriptionPlansRepo,
+  makeSubscriptionRepo,
+} from './feature/subscription/subscription.repo.postgres.js';
 
 /**
  * API on an in-memory Postgres (PGlite), migrated and seeded at startup: no
@@ -52,6 +55,7 @@ const deps: Deps = {
   reviews: makeReviewRepo(db),
   builds: makeBuildRepo(db),
   subscriptions: makeSubscriptionRepo(db),
+  subscriptionPlans: makeSubscriptionPlansRepo(db),
   profiles: makeProfileRepo(db),
   checkDatabase: async () => {
     await withAnon(db, (tx) =>

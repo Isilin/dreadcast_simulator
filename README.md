@@ -49,7 +49,7 @@ Les membres connectés sans abonnement parcourent la liste en aperçu ; le déta
 
 ## Abonnements
 
-Plusieurs durées d'abonnement (en années de jeu, ou illimité) sont proposées depuis le menu du compte. La page récapitule le prix et l'adresse de versement avant l'envoi de la demande ; un administrateur la valide après vérification du versement. Tant qu'elle n'est pas validée, la demande reste affichée avec l'adresse et peut être annulée.
+Plusieurs durées d'abonnement (en années de jeu, ou illimité) sont proposées sur la page Abonnement, dont les prix sont visibles sans compte. La page récapitule le prix et l'adresse de versement avant l'envoi de la demande ; un administrateur la valide après vérification du versement. Tant qu'elle n'est pas validée, la demande reste affichée avec l'adresse et peut être annulée.
 
 ## FAQ
 

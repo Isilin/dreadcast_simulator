@@ -8,7 +8,10 @@ import {
   userClaims,
   type TestDb,
 } from '../../db/testing/test-db.js';
-import { makeSubscriptionRepo } from './subscription.repo.postgres.js';
+import {
+  makeSubscriptionPlansRepo,
+  makeSubscriptionRepo,
+} from './subscription.repo.postgres.js';
 
 let testDb: TestDb;
 let alice: string;
@@ -63,6 +66,18 @@ describe('subscription repository (Postgres)', () => {
     expect(created.created_at).toMatch(/T.*\+00:00$/);
     expect(await repo.listMine()).toEqual([created]);
     expect(await repo.hasActive()).toBe(false);
+  });
+
+  it('shows the active plans to a guest', async () => {
+    expect(await makeSubscriptionPlansRepo(testDb.db).activePlans()).toEqual([
+      {
+        code: 'month',
+        label: 'Un mois',
+        duration_ingame_years: 1,
+        price_cents: 1000,
+        sort_order: 1,
+      },
+    ]);
   });
 
   it('withdraws its own pending request only', async () => {

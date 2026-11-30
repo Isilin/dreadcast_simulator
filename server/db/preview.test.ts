@@ -59,6 +59,7 @@ describe('setupPreviewDatabase', () => {
       '0001_sessions',
       '0002_role_set_option',
       '0003_subscription_cancel',
+      '0004_subscription_plans_public',
     ]);
     expect(report.seeds.length).toBeGreaterThan(0);
     expect(report.account).toBe('preview@example.com');

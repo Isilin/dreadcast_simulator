@@ -124,6 +124,11 @@ const makeDeps = (fakes: Fakes): Deps => {
     reviews: () => ({ ...reviewStub, ...fakes.reviews }),
     builds: () => fakeBuildRepo(fakes.builds),
     subscriptions: () => ({ ...subscriptionStub, ...fakes.subscriptions }),
+    // The public plans come from the same fake as the user's.
+    subscriptionPlans: {
+      activePlans:
+        fakes.subscriptions?.activePlans ?? subscriptionStub.activePlans,
+    },
     profiles: () => ({ ...profileStub, ...fakes.profile }),
     checkDatabase: fakes.checkDatabase ?? (async () => undefined),
   };

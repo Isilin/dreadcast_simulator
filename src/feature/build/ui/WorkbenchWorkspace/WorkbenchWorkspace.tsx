@@ -78,6 +78,9 @@ export const WorkbenchWorkspace = ({
   onDrugClear,
 }: WorkbenchWorkspaceProps) => {
   const isKitView = catalogueFilter === 'kits';
+  // First visit (or a fresh build): say how to start, until the first item.
+  const isBuildEmpty =
+    Object.values(items).every((item) => !item) && !selectedDrug;
 
   return (
     <section
@@ -121,6 +124,13 @@ export const WorkbenchWorkspace = ({
       </div>
 
       <div className={styles.body}>
+        {!isKitView && isBuildEmpty ? (
+          <p className={styles.startHint}>
+            <strong>Pour commencer</strong>, choisissez un emplacement, puis
+            cliquez sur un équipement du catalogue ou glissez-le ici. Les
+            statistiques se recalculent à chaque ajout.
+          </p>
+        ) : null}
         {isKitView ? (
           <KitRack
             activeItem={activeItem}

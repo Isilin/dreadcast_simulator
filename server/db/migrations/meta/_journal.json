@@ -29,6 +29,13 @@
       "when": 1795981718832,
       "tag": "0003_subscription_cancel",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796030980605,
+      "tag": "0004_subscription_plans_public",
+      "breakpoints": true
     }
   ]
 }
