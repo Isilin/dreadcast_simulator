@@ -1,3 +1,8 @@
+/* Reached by the skip link: the panel itself takes the focus, quietly. */
+.workspace:focus {
+  outline: none;
+}
+
 .workspace {
   display: flex;
   flex-direction: column;

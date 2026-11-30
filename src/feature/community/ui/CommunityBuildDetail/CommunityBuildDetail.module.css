@@ -6,14 +6,26 @@
   color: var(--text-primary);
 }
 
+/* A real target (32px), not a line of small text. */
 .back {
+  display: inline-flex;
+  align-items: center;
   justify-self: start;
+  min-height: 32px;
+  padding-inline: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
+  border-radius: var(--small-radius);
   color: var(--text-secondary);
   font: 600 var(--type-caption)/1 var(--font-data);
   text-decoration: none;
 
   &:hover {
     color: var(--action-primary-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 }
 

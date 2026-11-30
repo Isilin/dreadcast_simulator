@@ -33,6 +33,11 @@
   min-width: 0;
 }
 
+/* Reached by the skip link: the section takes the focus, quietly. */
+.stats:focus {
+  outline: none;
+}
+
 .stats {
   display: flex;
   flex: 1;

@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import './App.css';
 
 import { Fallback } from '@/ui';
+import { useDocumentTitle } from '@/utils/document-title';
 import Routes from '@/utils/routes';
 
 const BuildWorkbench = lazy(() =>
@@ -29,6 +30,7 @@ function RouteComponent() {
   const navigate = useNavigate();
   const { slot } = Route.useSearch();
   const [initialSlot] = useState(slot);
+  useDocumentTitle('Atelier');
 
   // The slot is only an instruction for the first render: drop it from the
   // URL so that a reload reopens the last active slot instead.

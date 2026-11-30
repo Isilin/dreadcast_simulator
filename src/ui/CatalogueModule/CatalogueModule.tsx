@@ -26,6 +26,10 @@ interface CatalogueModuleProps {
   /** Longer explanation on hover. */
   title?: string;
   disabled?: boolean;
+  /** Roving focus of the catalogue grid: 0 for the one stop, -1 otherwise. */
+  tabIndex?: number;
+  /** Position in the grid, for the arrow keys. */
+  rovingIndex?: number;
   onClick: () => void;
 }
 
@@ -41,6 +45,8 @@ export const CatalogueModule = ({
   note,
   title,
   disabled = false,
+  tabIndex,
+  rovingIndex,
   onClick,
 }: CatalogueModuleProps) => {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -66,6 +72,8 @@ export const CatalogueModule = ({
         disabled={disabled}
         {...attributes}
         {...listeners}
+        tabIndex={tabIndex ?? attributes.tabIndex}
+        data-catalogue-index={rovingIndex}
       >
         {disabled ? null : (
           <span className={styles.grip} aria-hidden="true">

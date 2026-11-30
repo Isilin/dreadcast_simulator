@@ -40,7 +40,7 @@ export const LoginForm = () => {
   };
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <section className={styles.panel} aria-labelledby="connexion-title">
         <h1 id="connexion-title" className={styles.title}>
           Connexion
@@ -81,7 +81,11 @@ export const LoginForm = () => {
             disabled={isSubmitting}
           />
 
-          {errorMessage ? <p className={styles.error}>{errorMessage}</p> : null}
+          {errorMessage ? (
+            <p className={styles.error} role="alert">
+              {errorMessage}
+            </p>
+          ) : null}
 
           <button
             className={styles.submit}
@@ -92,6 +96,6 @@ export const LoginForm = () => {
           </button>
         </form>
       </section>
-    </main>
+    </div>
   );
 };

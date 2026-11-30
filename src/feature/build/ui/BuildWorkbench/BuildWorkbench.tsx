@@ -158,6 +158,15 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
       <p className="visuallyHidden" aria-live="polite">
         {dragAnnouncement}
       </p>
+      {/* The catalogue comes first in the tab order: skip over it. */}
+      <nav className={styles.skipLinks} aria-label="Accès rapide">
+        <a href="#poste-equipement" className={styles.skipLink}>
+          Aller au poste d’équipement
+        </a>
+        <a href="#statistiques" className={styles.skipLink}>
+          Aller aux statistiques
+        </a>
+      </nav>
       <div className={styles.workbench}>
         <CataloguePanel
           allItems={allItems}
@@ -180,6 +189,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           onEquip={equipItem}
           onActivateDrug={activateDrug}
           onAddKit={addKitToActiveSpot}
+          isDragging={draggedData !== null}
         />
         <WorkbenchWorkspace
           persistence={persistence}
