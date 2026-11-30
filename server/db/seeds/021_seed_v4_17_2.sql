@@ -259,7 +259,14 @@ INSERT INTO item_effect (item_id, property, value) VALUES
   ('449', 'perception'::stat_property, 2),
   -- Lunettes Cyber / 2.0
   ('415', 'computing'::stat_property, 26),
-  ('416', 'computing'::stat_property, 26)
+  ('416', 'computing'::stat_property, 26),
+  -- Follow-up fixes of v4.17.2
+  -- Armure ø-MED-001 / Armure ø-ING-001
+  ('107', 'medicine'::stat_property, 25),
+  ('108', 'engineering'::stat_property, 17),
+  -- Collier Cyber / Collier tech' (aligned on the kitted Boite à outils)
+  ('446', 'engineering'::stat_property, 8),
+  ('409', 'engineering'::stat_property, 8)
 ON CONFLICT (item_id, property) DO UPDATE SET value = EXCLUDED.value;
 
 DELETE FROM item_effect

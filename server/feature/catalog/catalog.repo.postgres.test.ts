@@ -131,6 +131,10 @@ describe('catalog repository (Postgres, seeded)', () => {
     expect(effect(blouse, 'medicine')).toBe(15);
     expect(effect(blouse, 'stamina')).toBeUndefined();
     expect(items.get('163')).toBeUndefined();
+    expect(effect(items.get('107')?.item_effect, 'medicine')).toBe(25);
+    expect(effect(items.get('108')?.item_effect, 'engineering')).toBe(17);
+    expect(effect(items.get('446')?.item_effect, 'engineering')).toBe(8);
+    expect(effect(items.get('409')?.item_effect, 'engineering')).toBe(8);
     expect(items.get('311')?.name).toBe('Bottes à piques');
     expect(items.get('608')).toMatchObject({
       name: 'Viper F-142',
