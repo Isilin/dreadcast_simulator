@@ -183,10 +183,6 @@
     display: none;
   }
 
-  .brandText strong {
-    font-size: 16px;
-  }
-
   .content {
     padding: var(--space-3);
   }

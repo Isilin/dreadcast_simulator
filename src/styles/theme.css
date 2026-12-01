@@ -52,6 +52,8 @@
 
   --card-bg: var(--surface-raised);
   --card-bd: var(--border-subtle);
+  /* The silhouette of the board, the same in both themes. */
+  --silhouette: oklch(64.9% 0.1677 255.26);
   --text: var(--text-primary);
   --muted: var(--text-secondary);
   --accent: var(--action-primary);
@@ -92,7 +94,7 @@
   --font: var(--font-data);
   --font-size-xs: var(--type-caption);
   --font-size-sm: var(--type-caption);
-  --font-size: 14px;
+  --font-size: var(--type-body);
   --font-size-lg: 16px;
   --font-size-xl: 18px;
   --font-size-xxl: 20px;

@@ -25,7 +25,7 @@
 .silhouetteFill {
   position: absolute;
   inset: 0;
-  background: oklch(64.9% 0.1677 255.26);
+  background: var(--silhouette);
   -webkit-mask: var(--img) center/contain no-repeat;
   mask: var(--img) center/contain no-repeat;
 }
