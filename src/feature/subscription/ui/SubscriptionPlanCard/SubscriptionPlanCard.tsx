@@ -1,4 +1,4 @@
-import type { SubscriptionPlan } from '../../model';
+import { pricePerYear, type SubscriptionPlan } from '../../model';
 import styles from '../SubscriptionPage/SubscriptionPage.module.css';
 import { describePlanDuration, formatPrice } from '../SubscriptionPageUtils';
 
@@ -6,23 +6,46 @@ import { Card } from '@/ui';
 
 interface SubscriptionPlanCardProps {
   plan: SubscriptionPlan;
+  /** The plan whose year in game costs least. */
+  isBestYearly?: boolean;
 }
 
 /** A plan is bought on the shop; an admin then grants it. */
-export const SubscriptionPlanCard = ({ plan }: SubscriptionPlanCardProps) => (
-  <Card className={styles.card}>
-    <h2 className={styles.cardTitle}>{plan.label}</h2>
-    <p className={styles.cardPrice}>{formatPrice(plan.priceCents)}</p>
-    <p className={styles.cardMeta}>
-      {describePlanDuration(plan.durationIngameYears)}
-    </p>
-    <a
-      className={styles.cta}
-      href={plan.purchaseUrl}
-      target="_blank"
-      rel="noopener noreferrer"
+export const SubscriptionPlanCard = ({
+  plan,
+  isBestYearly = false,
+}: SubscriptionPlanCardProps) => {
+  const perYear = pricePerYear(plan);
+  return (
+    <Card
+      className={
+        isBestYearly ? `${styles.card} ${styles.cardBest}` : styles.card
+      }
     >
-      Acheter
-    </a>
-  </Card>
-);
+      <h2 className={styles.cardTitle}>{plan.label}</h2>
+      <p className={styles.cardPrice}>{formatPrice(plan.priceCents)}</p>
+      <p className={styles.cardMeta}>
+        {describePlanDuration(plan.durationIngameYears)}
+        {/* The plans compare on what a year costs, whatever their length. */}
+        {perYear !== null && (plan.durationIngameYears ?? 0) > 1 ? (
+          <>
+            <br />
+            soit {formatPrice(perYear)} par an
+          </>
+        ) : null}
+      </p>
+      {/* Under the figures, so every card keeps its price on the same line. */}
+      {isBestYearly ? (
+        <span className={styles.bestBadge}>Meilleur prix par an</span>
+      ) : null}
+      <a
+        className={styles.cta}
+        href={plan.purchaseUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Acheter
+      </a>
+    </Card>
+  );
+};

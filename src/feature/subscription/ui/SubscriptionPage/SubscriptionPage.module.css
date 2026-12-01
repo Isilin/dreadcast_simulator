@@ -99,9 +99,11 @@
 }
 
 .card {
-  display: grid;
-  justify-content: flex-start;
-  align-items: stretch;
+  /* A column: title, price and duration line up across the cards, the
+     button sits at the bottom whatever the card holds. */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-3);
   width: auto !important;
   height: 220px !important;
@@ -109,6 +111,20 @@
   border-radius: var(--small-radius);
   border-color: var(--border-subtle);
   background: var(--surface-raised);
+}
+
+.bestBadge {
+  justify-self: start;
+  align-self: start;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--status-success);
+  border-radius: var(--rounded-radius);
+  color: var(--status-success);
+  font: 600 var(--type-caption)/1.3 var(--font-data);
+}
+
+.cardBest {
+  border-color: var(--status-success);
 }
 
 .cardTitle {
@@ -130,6 +146,7 @@
 
 .cta {
   display: inline-flex;
+  align-self: stretch;
   align-items: center;
   justify-content: center;
   min-height: var(--control-height);

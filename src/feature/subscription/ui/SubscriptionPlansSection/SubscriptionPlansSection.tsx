@@ -1,4 +1,4 @@
-import type { SubscriptionPlan } from '../../model';
+import { findBestYearlyPlan, type SubscriptionPlan } from '../../model';
 import styles from '../SubscriptionPage/SubscriptionPage.module.css';
 import { SubscriptionPlanCard } from '../SubscriptionPlanCard';
 
@@ -18,21 +18,30 @@ export const SubscriptionPlansSection = ({
   isLoading,
   isError,
   queryError,
-}: SubscriptionPlansSectionProps) => (
-  <section className={styles.grid} aria-label="Plans d'abonnement">
-    {isLoading ? <p className={styles.info}>Chargement des plans...</p> : null}
+}: SubscriptionPlansSectionProps) => {
+  const bestYearlyPlan = findBestYearlyPlan(plans);
+  return (
+    <section className={styles.grid} aria-label="Plans d'abonnement">
+      {isLoading ? (
+        <p className={styles.info}>Chargement des plans...</p>
+      ) : null}
 
-    {isError ? (
-      <p className={styles.error}>
-        {getErrorMessage(
-          queryError,
-          "Erreur de chargement des plans d'abonnement.",
-        )}
-      </p>
-    ) : null}
+      {isError ? (
+        <p className={styles.error}>
+          {getErrorMessage(
+            queryError,
+            "Erreur de chargement des plans d'abonnement.",
+          )}
+        </p>
+      ) : null}
 
-    {plans.map((plan) => (
-      <SubscriptionPlanCard key={plan.code} plan={plan} />
-    ))}
-  </section>
-);
+      {plans.map((plan) => (
+        <SubscriptionPlanCard
+          key={plan.code}
+          plan={plan}
+          isBestYearly={plan.code === bestYearlyPlan}
+        />
+      ))}
+    </section>
+  );
+};

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
+  findBestYearlyPlan,
   getActiveSubscription,
   getUpcomingSubscriptions,
   isSubscriptionActive,
+  pricePerYear,
 } from './subscription.rules';
 
 describe('subscription rules', () => {
@@ -73,5 +75,24 @@ describe('subscription rules', () => {
       '2026-06-01T00:00:00.000Z',
       '2026-09-01T00:00:00.000Z',
     ]);
+  });
+});
+
+describe('pricePerYear and findBestYearlyPlan', () => {
+  const plans = [
+    { code: 'annual_1', priceCents: 50000, durationIngameYears: 1 },
+    { code: 'annual_6', priceCents: 250000, durationIngameYears: 6 },
+    { code: 'annual_12', priceCents: 450000, durationIngameYears: 12 },
+    { code: 'lifetime', priceCents: 800000, durationIngameYears: null },
+  ];
+
+  it('prices a year in game, none for the lifetime plan', () => {
+    expect(pricePerYear(plans[1])).toBe(41667);
+    expect(pricePerYear(plans[3])).toBeNull();
+  });
+
+  it('finds the plan whose year costs least', () => {
+    expect(findBestYearlyPlan(plans)).toBe('annual_12');
+    expect(findBestYearlyPlan(plans.slice(0, 1))).toBeNull();
   });
 });
