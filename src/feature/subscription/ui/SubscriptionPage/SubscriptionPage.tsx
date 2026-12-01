@@ -13,6 +13,7 @@ export const SubscriptionPage = () => {
   const navigate = useNavigate();
   const { session, isBootstrapping } = useAuthState();
   const isSignedIn = Boolean(session?.user);
+  const isAdmin = session?.user.role === 'admin';
   // A visitor sees the plans and prices; the history needs an account.
   const isGuest = !isBootstrapping && !isSignedIn;
   const {
@@ -32,6 +33,11 @@ export const SubscriptionPage = () => {
   return (
     <div className={styles.page}>
       <section className={styles.topActions}>
+        {isAdmin ? (
+          <Link to={Routes.admin} className={styles.backButton}>
+            Gérer les abonnements
+          </Link>
+        ) : null}
         <button
           type="button"
           className={styles.backButton}
