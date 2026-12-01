@@ -13,6 +13,5 @@ export * from './DroppablePanel';
 export * from './RemoveButton';
 export * from './Spinner';
 export * from './StatEffects';
-export * from './StatusCounterBadge';
 export * from './ThemeToggle';
 export * from './UiImage';

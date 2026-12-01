@@ -37,6 +37,17 @@
   gap: 4px;
 }
 
+/* "Dég. crit. CaC" takes two tracks, not one track and its neighbour. */
+.cell[data-wide] {
+  grid-column: span 2;
+}
+
+.none {
+  margin: 0;
+  color: var(--text-secondary);
+  font: 400 var(--type-caption)/1.3 var(--font-data);
+}
+
 .tag {
   color: var(--text-secondary);
   font: 400 var(--type-caption)/1.2 var(--font-data);

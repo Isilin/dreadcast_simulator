@@ -107,7 +107,7 @@ export const EquipmentSlot = ({
                 >
                   {item
                     ? `Tech ${item.tech} · Intégrité ${item.integrity}`
-                    : 'Déposez un équipement'}
+                    : 'À choisir dans le catalogue'}
                 </span>
               )}
             </span>

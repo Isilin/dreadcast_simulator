@@ -66,8 +66,9 @@ export const DrugEquipmentSlot = ({
             ) : null}
             <span className={styles.details}>
               <strong>{drug?.name ?? 'Aucune drogue active'}</strong>
-              <span>{drug ? 'Substance active' : 'Déposez une drogue'}</span>
-              <small>1 emplacement</small>
+              <span>
+                {drug ? 'Substance active' : 'À choisir dans le catalogue'}
+              </span>
             </span>
           </span>
         </button>

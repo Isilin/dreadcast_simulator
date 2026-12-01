@@ -56,7 +56,7 @@ describe('buildStatSheet', () => {
     expect(attributes?.lines[0]).toMatchObject({
       stat: 'strength',
       label: 'Force',
-      tag: 'FOR',
+      shortLabel: 'FOR',
       base: 100,
       bonus: 22,
       total: 122,
@@ -77,6 +77,18 @@ describe('buildStatSheet', () => {
 
     expect(chance?.label).toBe('Chance de critique CaC');
     expect(chance?.fullLabel).toBe(StatValues.criticalCacChance.label);
+  });
+
+  it('names the combat group as bonuses, readable in the compact readout', () => {
+    const combat = buildStatSheet(statsOf({}), statsOf({})).find(
+      ({ id }) => id === 'combat',
+    );
+
+    expect(combat?.label).toBe('Bonus de combat');
+    expect(
+      combat?.lines.find(({ stat }) => stat === 'criticalCacChance')
+        ?.shortLabel,
+    ).toBe('Crit. CaC');
   });
 });
 

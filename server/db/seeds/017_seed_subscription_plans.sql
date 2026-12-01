@@ -11,7 +11,7 @@ VALUES
   ('annual_1', '1 an', 1, 50000, 1, true),
   ('annual_6', '6 ans', 6, 250000, 2, true),
   ('annual_12', '12 ans', 12, 450000, 3, true),
-  ('lifetime', 'Illimite', NULL, 800000, 4, true)
+  ('lifetime', 'Illimité', NULL, 800000, 4, true)
 ON CONFLICT (code) DO UPDATE
 SET
   label = EXCLUDED.label,

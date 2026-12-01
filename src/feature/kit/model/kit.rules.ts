@@ -88,8 +88,10 @@ export const canAffordKit = (kitTech: number, remainingTech: number): boolean =>
   kitTech <= remainingTech;
 
 /** Why a kit does not fit, in a few words for a catalogue card. */
-export const formatTechShortfall = (remainingTech: number): string =>
-  `Reste ${Math.max(0, remainingTech)} de tech`;
+export const formatTechShortfall = (
+  kitTech: number,
+  remainingTech: number,
+): string => `Manque ${kitTech - Math.max(0, remainingTech)} de tech`;
 
 /** Why a kit does not fit, as a sentence (titles, announcements). */
 export const describeTechShortfall = (
