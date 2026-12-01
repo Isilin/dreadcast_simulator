@@ -52,19 +52,60 @@
   white-space: nowrap;
 }
 
+.headerTools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.density {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--small-radius);
+  background: var(--surface-sunken);
+}
+
+.densityButton {
+  display: grid;
+  width: 28px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--small-radius);
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+
+.densityButton:hover {
+  color: var(--text-primary);
+}
+
+.densityButton[aria-pressed='true'] {
+  color: var(--action-primary-strong);
+  background: var(--action-primary-muted);
+}
+
+.densityButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* One row of four tabs: the column is wide enough for it from 268px. */
 .modeTabs {
   display: grid;
   grid-template-columns: repeat(4, auto);
-  gap: 6px;
+  gap: 4px;
 }
 
 .modeTabs > * {
   padding-inline: 4px;
 }
 
-/* Narrow catalogue (between 900 and 1279px): two rows of two tabs. The
-   four tabs need about 280px on one row. */
-@container catalogue (max-width: 280px) {
+@container catalogue (max-width: 268px) {
   .modeTabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -84,11 +125,28 @@
   background: var(--surface-sunken);
 }
 
-.slotFilters {
-  display: flex;
-  flex-wrap: wrap;
+.slotPicker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
+}
+
+.slotPickerLabel {
+  color: var(--text-secondary);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.slotSelect {
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--action-primary);
+  border-radius: var(--small-radius);
+  color: var(--action-primary-strong);
+  background: var(--action-primary-muted);
+  font: 600 var(--type-caption)/1 var(--font-data);
 }
 
 .catalogueContext {
@@ -97,22 +155,6 @@
   font: 600 var(--type-caption)/1 var(--font-data);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-
-.slotFilter {
-  min-height: 28px;
-  padding-inline: var(--space-2);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--small-radius);
-  color: var(--text-secondary);
-  background: var(--surface-sunken);
-  font: 600 var(--type-caption)/1 var(--font-data);
-}
-
-.slotFilter[data-active='true'] {
-  border-color: var(--action-primary);
-  color: var(--action-primary-strong);
-  background: var(--action-primary-muted);
 }
 
 .filtersDisclosure {
@@ -252,6 +294,12 @@
   overflow-y: auto;
 }
 
+/* One line per entry: about three times as many on screen. */
+.grid[data-density='list'] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
 /* Implants and titles: their panel owns the list and its scrolling. */
 .listPanel {
   display: flex;
@@ -288,7 +336,7 @@
     max-height: 60dvh;
   }
 
-  .grid {
+  .grid:not([data-density='list']) {
     grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   }
 }

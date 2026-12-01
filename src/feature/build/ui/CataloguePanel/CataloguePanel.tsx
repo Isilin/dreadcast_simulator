@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 
+import { useCatalogueDensity } from '../../model/catalogue-density';
 import {
   EMPTY_EQUIPMENT_FILTERS,
   EMPTY_KIT_FILTERS,
@@ -21,6 +22,7 @@ import { ImplantsPanel } from '@/feature/implant';
 import type { Item, ItemsState } from '@/feature/item';
 import type { Kit, KitSelection } from '@/feature/kit';
 import { TitlesPanel } from '@/feature/title';
+import { GridIcon, ListIcon } from '@/ui/Icon';
 
 interface CataloguePanelProps {
   allItems: Item[] | undefined;
@@ -76,6 +78,7 @@ export const CataloguePanel = ({
     EMPTY_EQUIPMENT_FILTERS,
   );
   const [kitFilters, setKitFilters] = useState(EMPTY_KIT_FILTERS);
+  const [density, setDensity] = useCatalogueDensity();
   const bonusStats = useMemo(() => getBonusStats(allItems ?? []), [allItems]);
   const kitBonusStats = useMemo(() => getBonusStats(allKits ?? []), [allKits]);
   const {
@@ -121,9 +124,34 @@ export const CataloguePanel = ({
           <h1>Catalogue</h1>
         </div>
         {isListPanel ? null : (
-          <span className={styles.counter} aria-live="polite">
-            {catalogueCount} éléments
-          </span>
+          <div className={styles.headerTools}>
+            <span className={styles.counter} aria-live="polite">
+              {catalogueCount} éléments
+            </span>
+            {/* Pictures to recognise an item, a line each to compare many. */}
+            <div className={styles.density} role="group" aria-label="Affichage">
+              <button
+                type="button"
+                className={styles.densityButton}
+                aria-pressed={density === 'grid'}
+                aria-label="Afficher en grille"
+                title="Grille"
+                onClick={() => setDensity('grid')}
+              >
+                <GridIcon />
+              </button>
+              <button
+                type="button"
+                className={styles.densityButton}
+                aria-pressed={density === 'list'}
+                aria-label="Afficher en liste"
+                title="Liste"
+                onClick={() => setDensity('list')}
+              >
+                <ListIcon />
+              </button>
+            </div>
+          </div>
         )}
       </div>
 
@@ -158,6 +186,7 @@ export const CataloguePanel = ({
           activeSpot={activeSpot}
           catalogueCount={catalogueCount}
           catalogueFilter={catalogueFilter}
+          density={density}
           isCatalogueLoading={isCatalogueLoading}
           isCatalogueUnavailable={isCatalogueUnavailable}
           meetsPrerequisites={meetsPrerequisites}

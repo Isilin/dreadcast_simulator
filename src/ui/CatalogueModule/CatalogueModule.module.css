@@ -124,3 +124,28 @@
   z-index: 1;
   display: flex;
 }
+
+/* List density: a smaller picture beside the text, when there is one. */
+:global([data-density='list']) .select {
+  min-height: 0;
+  padding-block: 6px;
+}
+
+:global([data-density='list']) .select[data-with-visual='true'] {
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: var(--space-2);
+  row-gap: 2px;
+  padding-right: 28px;
+}
+
+:global([data-density='list']) .select[data-with-visual='true'] .visual {
+  grid-row: span 4;
+  width: 40px;
+  height: 40px;
+}
+
+:global([data-density='list'])
+  .select[data-with-visual='true']
+  > :not(.visual, .grip) {
+  grid-column: 2;
+}
