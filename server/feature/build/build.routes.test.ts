@@ -69,7 +69,7 @@ describe('authentication', () => {
 
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({
-      error: 'Utilisateur non authentifie.',
+      error: 'Session absente ou expirée : connectez-vous.',
     });
   });
 
@@ -78,7 +78,7 @@ describe('authentication', () => {
 
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({
-      error: 'Session expirée : reconnectez-vous.',
+      error: 'Session absente ou expirée : connectez-vous.',
     });
     expect(response.headers.get('set-cookie')).toMatch(
       /^dc_session=; Max-Age=0; Path=\/api; HttpOnly; Secure; SameSite=Lax/,

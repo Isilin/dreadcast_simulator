@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 import { isDbError } from '../platform/db-error.js';
 import { withAnon, withUser } from './client.js';
 import { build, game_version } from './schema.js';
-import { createUser, makeTestDb, type TestDb } from './testing/test-db.js';
+import { createPlayer, makeTestDb, type TestDb } from './testing/test-db.js';
 
 let testDb: TestDb;
 let alice: string;
@@ -12,33 +12,51 @@ let bob: string;
 
 beforeAll(async () => {
   testDb = await makeTestDb();
-  alice = await createUser(testDb, 'alice@example.com');
-  bob = await createUser(testDb, 'bob@example.com');
+  alice = await createPlayer(testDb, '10001');
+  bob = await createPlayer(testDb, '10002');
 }, 60_000);
 
 afterAll(() => testDb.close());
 
-const as = (userId: string) => ({ userId, appMetadata: {} });
+const as = (dreadcastId: string) => ({ dreadcastId, role: 'user' as const });
 
 describe('withAnon / withUser', () => {
   it('runs as the anon role without user', async () => {
     const row = await withAnon(testDb.db, async (tx) => {
       const result = await tx.execute<{ role: string; uid: string | null }>(
-        sql`select current_user as role, auth.uid() as uid`,
+        sql`select current_user as role, nullif(current_setting('app.user_id', true), '') as uid`,
       );
       return result.rows[0];
     });
     expect(row).toEqual({ role: 'anon', uid: null });
   });
 
-  it('runs as the authenticated role with auth.uid()', async () => {
+  it('runs as the authenticated role with private.user_id()', async () => {
     const row = await withUser(testDb.db, as(alice), async (tx) => {
-      const result = await tx.execute<{ role: string; uid: string }>(
-        sql`select current_user as role, auth.uid() as uid`,
+      const result = await tx.execute<{
+        role: string;
+        uid: string;
+        admin: boolean;
+      }>(
+        sql`select current_user as role, private.user_id() as uid, private.is_admin() as admin`,
       );
       return result.rows[0];
     });
-    expect(row).toEqual({ role: 'authenticated', uid: alice });
+    expect(row).toEqual({ role: 'authenticated', uid: alice, admin: false });
+  });
+
+  it('tells admins apart (private.is_admin())', async () => {
+    const admin = await withUser(
+      testDb.db,
+      { dreadcastId: alice, role: 'admin' },
+      async (tx) => {
+        const result = await tx.execute<{ admin: boolean }>(
+          sql`select private.is_admin() as admin`,
+        );
+        return result.rows[0]?.admin;
+      },
+    );
+    expect(admin).toBe(true);
   });
 
   it('applies row level security: a user only sees their builds', async () => {
@@ -74,11 +92,11 @@ describe('withAnon / withUser', () => {
     );
   });
 
-  it('does not leak the claims into the next transaction', async () => {
+  it('does not leak the caller into the next transaction', async () => {
     await withUser(testDb.db, as(alice), async () => undefined);
     const uid = await withAnon(testDb.db, async (tx) => {
       const result = await tx.execute<{ uid: string | null }>(
-        sql`select auth.uid() as uid`,
+        sql`select nullif(current_setting('app.user_id', true), '') as uid`,
       );
       return result.rows[0]?.uid;
     });

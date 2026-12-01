@@ -2,14 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
 import {
   createPlan,
-  createUser,
+  createPlayer,
   makeTestDb,
   subscribe,
-  userClaims,
+  playerUser,
   type TestDb,
 } from '../../db/testing/test-db.js';
 import { makeBuildRepo } from '../build/build.repo.postgres.js';
-import { makeProfileRepo } from '../profile/profile.repo.postgres.js';
 import {
   makeCommunityPublicRepo,
   makeCommunityRepo,
@@ -53,29 +52,25 @@ let weaponId: string;
 let publicationId: string;
 
 const community = (userId: string) =>
-  makeCommunityRepo(testDb.db)(userClaims(userId));
+  makeCommunityRepo(testDb.db)(playerUser(userId));
 const reviews = (userId: string) =>
-  makeReviewRepo(testDb.db)(userClaims(userId));
+  makeReviewRepo(testDb.db)(playerUser(userId));
 
 beforeAll(async () => {
   testDb = await makeTestDb();
   await createPlan(testDb);
-  alice = await createUser(testDb, 'alice@example.com');
-  bob = await createUser(testDb, 'bob@example.com');
-  carol = await createUser(testDb, 'carol@example.com');
-  for (const [userId, pseudo] of [
-    [alice, 'Alice'],
-    [bob, 'Bob'],
-  ] as const) {
+  alice = await createPlayer(testDb, '10001', { name: 'Alice' });
+  bob = await createPlayer(testDb, '10002', { name: 'Bob' });
+  carol = await createPlayer(testDb, '10003', { name: 'Carol' });
+  for (const userId of [alice, bob]) {
     await subscribe(testDb, userId);
-    await makeProfileRepo(testDb.db)(userClaims(userId)).createPseudo(pseudo);
   }
 
   const { rows } = await testDb.admin.query<{ id: string }>(
     "SELECT id FROM public.item WHERE type = '1handShot' ORDER BY id LIMIT 1",
   );
   weaponId = rows[0]?.id ?? '';
-  await makeBuildRepo(testDb.db)(userClaims(alice)).insert(
+  await makeBuildRepo(testDb.db)(playerUser(alice)).insert(
     {
       profile: { race: 'Humain', gender: 'female' },
       items: { rightArm: { id: weaponId } },
@@ -121,7 +116,8 @@ describe('community repository (Postgres)', () => {
       race: 'Humain',
       gender: 'female',
       weapon_types: ['1handShot'],
-      author_pseudo: 'Alice',
+      author_id: alice,
+      author_name: 'Alice',
       rating_count: 0,
       rating_avg: null,
     });
@@ -246,7 +242,7 @@ describe('community repository (Postgres)', () => {
     ).rejects.toMatchObject({ code: '23505' });
 
     expect(await reviews(alice).page(publicationId, 0, 10)).toEqual({
-      rows: [review],
+      rows: [{ ...review, reviewer_name: 'Bob' }],
       total: 1,
     });
     expect(await reviews(alice).page(publicationId, 10, 10)).toEqual({

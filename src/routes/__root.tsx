@@ -1,6 +1,5 @@
 import { Outlet, createRootRoute } from '@tanstack/react-router';
 
-import { AccountMenuItem, PseudoDialog } from '@/feature/account';
 import { AuthAccessButton, AuthBootstrap } from '@/feature/auth';
 import { ThemeProvider } from '@/feature/theme';
 import {
@@ -27,17 +26,12 @@ export const Route = createRootRoute({
           actions={
             <>
               <ThemeToggle />
-              <AuthAccessButton
-                renderExtraMenuItems={(closeMenu) => (
-                  <AccountMenuItem onSelect={closeMenu} />
-                )}
-              />
+              <AuthAccessButton />
             </>
           }
         >
           <Outlet />
         </AppShell>
-        <PseudoDialog />
       </ThemeProvider>
     </AuthBootstrap>
   ),

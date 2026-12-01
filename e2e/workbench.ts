@@ -4,11 +4,13 @@ import { expect, type Page } from '@playwright/test';
 export const API_URL = 'http://localhost:3101';
 
 export interface Account {
-  email: string;
-  password: string;
+  dreadcastId: string;
+  name: string;
+  /** Session cookie opened by the local API (dc-auth is never reached). */
+  token: string;
 }
 
-/** A fresh account on the local API: tests never share builds. */
+/** A fresh player on the local API: tests never share builds. */
 export const createAccount = async (
   page: Page,
   { subscriber = false } = {},
@@ -20,11 +22,23 @@ export const createAccount = async (
   return (await response.json()) as Account;
 };
 
-export const signIn = async (page: Page, { email, password }: Account) => {
-  await page.goto('/connection');
-  await page.getByLabel('Adresse e-mail').fill(email);
-  await page.getByLabel('Mot de passe').fill(password);
-  await page.getByRole('button', { name: 'Se connecter' }).click();
+/**
+ * Signs in as dc-auth's callback would: the session cookie, then a reload
+ * (the sign-in always comes back to a fresh page).
+ */
+export const signIn = async (page: Page, { token }: Account) => {
+  await page.context().addCookies([
+    {
+      name: 'dc_session',
+      value: token,
+      domain: 'localhost',
+      path: '/api',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'Lax',
+    },
+  ]);
+  await page.goto('/');
   await expect(page.getByRole('button', { name: 'Compte' })).toBeVisible();
 };
 

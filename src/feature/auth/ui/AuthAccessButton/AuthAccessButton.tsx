@@ -1,48 +1,17 @@
 import { useNavigate, useRouterState } from '@tanstack/react-router';
-import {
-  type PropsWithChildren,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import styles from './AuthAccessButton.module.css';
 
 import { useAuthState } from '@/feature/auth/model';
+import { formatPlayer } from '@/utils/player';
 import Routes from '@/utils/routes';
 
-interface AuthMenuItemProps extends PropsWithChildren {
-  onClick: () => void;
-}
+/** dc-auth's page of the account (password), shared by the Dreadcast tools. */
+const DC_AUTH_ACCOUNT_URL = 'https://dc-auth.isilinbn.fr/compte';
 
-/**
- * Menu entry styled like the account menu, for items injected by other
- * features through AuthAccessButton's renderExtraMenuItems.
- */
-export const AuthMenuItem = ({ onClick, children }: AuthMenuItemProps) => (
-  <button
-    type="button"
-    className={styles.menuItem}
-    role="menuitem"
-    onClick={onClick}
-  >
-    {children}
-  </button>
-);
-
-interface AuthAccessButtonProps {
-  /** Extra entries of the account menu; closeMenu closes it. */
-  renderExtraMenuItems?: (closeMenu: () => void) => ReactNode;
-}
-
-export const AuthAccessButton = ({
-  renderExtraMenuItems,
-}: AuthAccessButtonProps = {}) => {
+export const AuthAccessButton = () => {
   const navigate = useNavigate();
-  const isConnexionPage = useRouterState({
-    select: (state) => state.location.pathname === Routes.connection,
-  });
   // Back to this page once signed in (a shared build, the plans…).
   const currentHref = useRouterState({
     select: (state) => state.location.href,
@@ -52,7 +21,7 @@ export const AuthAccessButton = ({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
-  const isAuthenticated = Boolean(session?.user);
+  const user = session?.user;
 
   useEffect(() => {
     if (!isMenuOpen) {
@@ -84,39 +53,35 @@ export const AuthAccessButton = ({
     };
   }, [isMenuOpen]);
 
-  const handleClick = async () => {
-    if (!isAuthenticated) {
-      await (isConnexionPage
-        ? navigate({ to: Routes.home })
-        : navigate({
-            to: Routes.connection,
-            search: { redirect: currentHref },
-          }));
-      return;
-    }
+  const handleSignIn = async () => {
+    setIsSubmitting(true);
+    const { signIn } = await import('../../services/auth.service');
+    signIn(currentHref);
+  };
 
+  const handleSignOut = async () => {
     setIsSubmitting(true);
     const { signOut } = await import('../../services/auth.service');
     await signOut();
-    setIsSubmitting(false);
-    setIsMenuOpen(false);
   };
 
-  const handleOpenSubscription = async () => {
+  const openPage = async (
+    to: typeof Routes.subscription | typeof Routes.admin,
+  ) => {
     setIsMenuOpen(false);
-    await navigate({ to: Routes.subscription });
+    await navigate({ to });
   };
 
-  if (!isAuthenticated) {
+  if (!user) {
     return (
       <div className={styles.menuRoot}>
         <button
           type="button"
           className={styles.button}
-          onClick={() => void handleClick()}
+          onClick={() => void handleSignIn()}
           disabled={isSubmitting}
         >
-          {isConnexionPage ? 'Retour' : 'Connexion'}
+          Connexion
         </button>
       </div>
     );
@@ -136,20 +101,39 @@ export const AuthAccessButton = ({
 
       {isMenuOpen ? (
         <div className={styles.menu} role="menu" aria-label="Menu utilisateur">
-          {renderExtraMenuItems?.(() => setIsMenuOpen(false))}
+          <p className={styles.identity}>{formatPlayer(user)}</p>
           <button
             type="button"
             className={styles.menuItem}
             role="menuitem"
-            onClick={() => void handleOpenSubscription()}
+            onClick={() => void openPage(Routes.subscription)}
           >
             Abonnement
           </button>
+          {user.role === 'admin' ? (
+            <button
+              type="button"
+              className={styles.menuItem}
+              role="menuitem"
+              onClick={() => void openPage(Routes.admin)}
+            >
+              Administration
+            </button>
+          ) : null}
+          <a
+            className={styles.menuItem}
+            role="menuitem"
+            href={DC_AUTH_ACCOUNT_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Mot de passe
+          </a>
           <button
             type="button"
             className={styles.menuItem}
             role="menuitem"
-            onClick={() => void handleClick()}
+            onClick={() => void handleSignOut()}
             disabled={isSubmitting}
           >
             {isSubmitting ? 'Déconnexion...' : 'Déconnexion'}

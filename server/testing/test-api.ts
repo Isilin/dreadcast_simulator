@@ -1,6 +1,8 @@
+import { memorySessionStore } from '@isilin/dc-auth-client';
+import { createHash } from 'node:crypto';
+
 import { createApp } from '../app.js';
 import type { Deps } from '../deps.js';
-import type { AuthService } from '../feature/auth/auth.service.js';
 import type { BuildRepo } from '../feature/build/build.repo.js';
 import type { CatalogRepo } from '../feature/catalog/catalog.repo.js';
 import type {
@@ -8,22 +10,71 @@ import type {
   CommunityRepo,
   ReviewRepo,
 } from '../feature/community/community.repo.js';
-import type { ProfileRepo } from '../feature/profile/profile.repo.js';
-import type { SubscriptionRepo } from '../feature/subscription/subscription.repo.js';
-import { SESSION_COOKIE, type User } from '../platform/auth.js';
+import type {
+  SubscriptionAdminRepo,
+  SubscriptionRepo,
+} from '../feature/subscription/subscription.repo.js';
+import type { User } from '../platform/auth.js';
+import { makeDcAuth } from '../platform/dc-auth.js';
 
-export const TEST_USER_ID = '11111111-1111-4111-8111-111111111111';
-export const TEST_USER_EMAIL = 'test@example.com';
+export const TEST_USER: User = {
+  dreadcastId: '12345',
+  name: 'Testeur',
+  role: 'user',
+};
+export const TEST_ADMIN: User = {
+  dreadcastId: '54321',
+  name: 'Admine',
+  role: 'admin',
+};
+/** Session cookie of TEST_USER. */
 export const VALID_TOKEN = 'valid-token';
+/** Session cookie of TEST_ADMIN. */
+export const ADMIN_TOKEN = 'admin-token';
+const SESSION_COOKIE = 'dc_session';
 
 const notFaked = (name: string) => () =>
   Promise.reject(new Error(`${name} is not faked in this test`));
 
-/** Only VALID_TOKEN is a session; the real auth middlewares run on top. */
-const resolveUser = async (sessionToken: string): Promise<User | null> =>
-  sessionToken === VALID_TOKEN
-    ? { userId: TEST_USER_ID, email: TEST_USER_EMAIL, appMetadata: {} }
-    : null;
+const sha256 = (token: string) =>
+  createHash('sha256').update(token).digest('hex');
+
+/**
+ * dc-auth's real client over an in-memory session store: VALID_TOKEN and
+ * ADMIN_TOKEN are live sessions. dc-auth itself is never reached (only the
+ * sign-in routes would).
+ */
+const makeTestAuth = async () => {
+  const sessions = memorySessionStore();
+  const players = new Map(
+    [TEST_USER, TEST_ADMIN].map((user) => [user.dreadcastId, user]),
+  );
+  for (const [token, user] of [
+    [VALID_TOKEN, TEST_USER],
+    [ADMIN_TOKEN, TEST_ADMIN],
+  ] as const) {
+    await sessions.create(sha256(token), {
+      userId: user.dreadcastId,
+      subject: `sub-${user.dreadcastId}`,
+      idToken: null,
+      expiresAt: new Date(Date.now() + 3_600_000),
+    });
+  }
+  return makeDcAuth({
+    config: {
+      issuer: 'https://dc-auth.test/api/auth',
+      clientId: 'test-client',
+      clientSecret: 'test-client-secret',
+      secret: 'x'.repeat(32),
+      origin: undefined,
+    },
+    sessions,
+    players: {
+      signedIn: () => Promise.reject(new Error('signedIn is not faked')),
+      find: async (dreadcastId) => players.get(dreadcastId) ?? null,
+    },
+  });
+};
 
 const catalogStub: CatalogRepo = {
   items: notFaked('items'),
@@ -49,18 +100,20 @@ const fakeBuildRepo = (fakes: Partial<BuildRepo> = {}): BuildRepo => {
 };
 
 const subscriptionStub: SubscriptionRepo = {
-  activePlans: notFaked('activePlans'),
-  activePlan: notFaked('activePlan'),
   listMine: notFaked('listMine'),
   hasActive: notFaked('hasActive'),
-  create: notFaked('create'),
-  cancelPending: notFaked('cancelPending'),
 };
 
-const profileStub: ProfileRepo = {
-  pseudo: notFaked('pseudo'),
-  pseudosOf: notFaked('pseudosOf'),
-  createPseudo: notFaked('createPseudo'),
+const subscriptionAdminStub: SubscriptionAdminRepo = {
+  players: notFaked('players'),
+  subscriptions: notFaked('subscriptions'),
+  plans: notFaked('plans'),
+  player: notFaked('player'),
+  createPlayer: notFaked('createPlayer'),
+  endsOf: notFaked('endsOf'),
+  grant: notFaked('grant'),
+  revoke: notFaked('revoke'),
+  setPurchaseUrl: notFaked('setPurchaseUrl'),
 };
 
 const communityPublicStub: CommunityPublicRepo = {
@@ -91,25 +144,20 @@ const reviewStub: ReviewRepo = {
   remove: notFaked('remove'),
 };
 
-const authStub: AuthService = {
-  signIn: notFaked('signIn'),
-  resolve: resolveUser,
-  signOut: notFaked('signOut'),
-};
-
 /** Partial fakes: unlisted methods reject when called (500). */
 export interface Fakes {
   catalog?: Partial<CatalogRepo>;
   builds?: Partial<BuildRepo>;
   subscriptions?: Partial<SubscriptionRepo>;
-  profile?: Partial<ProfileRepo>;
+  /** Public plans (GET /subscription-plans). */
+  subscriptionPlans?: Deps['subscriptionPlans']['activePlans'];
+  subscriptionAdmin?: Partial<SubscriptionAdminRepo>;
   community?: Partial<CommunityPublicRepo & CommunityRepo>;
   reviews?: Partial<ReviewRepo>;
-  auth?: Partial<AuthService>;
   checkDatabase?: () => Promise<void>;
 }
 
-const makeDeps = (fakes: Fakes): Deps => {
+const makeDeps = async (fakes: Fakes): Promise<Deps> => {
   const { gameVersions, preview, ...community } = fakes.community ?? {};
   const publicFakes: Partial<CommunityPublicRepo> = {
     ...(gameVersions && { gameVersions }),
@@ -117,19 +165,20 @@ const makeDeps = (fakes: Fakes): Deps => {
   };
 
   return {
-    auth: { ...authStub, ...fakes.auth },
+    auth: await makeTestAuth(),
     catalog: { ...catalogStub, ...fakes.catalog },
     communityPublic: { ...communityPublicStub, ...publicFakes },
     community: () => ({ ...communityStub, ...community }),
     reviews: () => ({ ...reviewStub, ...fakes.reviews }),
     builds: () => fakeBuildRepo(fakes.builds),
     subscriptions: () => ({ ...subscriptionStub, ...fakes.subscriptions }),
-    // The public plans come from the same fake as the user's.
     subscriptionPlans: {
-      activePlans:
-        fakes.subscriptions?.activePlans ?? subscriptionStub.activePlans,
+      activePlans: fakes.subscriptionPlans ?? notFaked('activePlans'),
     },
-    profiles: () => ({ ...profileStub, ...fakes.profile }),
+    subscriptionAdmin: () => ({
+      ...subscriptionAdminStub,
+      ...fakes.subscriptionAdmin,
+    }),
     checkDatabase: fakes.checkDatabase ?? (async () => undefined),
   };
 };
@@ -139,7 +188,7 @@ const makeDeps = (fakes: Fakes): Deps => {
  * resolving to the Response.
  */
 export const makeTestApi = (fakes: Fakes) => {
-  const app = createApp(makeDeps(fakes));
+  const app = makeDeps(fakes).then(createApp);
 
   return (
     path: string,
@@ -159,12 +208,14 @@ export const makeTestApi = (fakes: Fakes) => {
       headers.Cookie = `${SESSION_COOKIE}=${init.token}`;
     }
 
-    return app.request(`http://api.test${path}`, {
-      method: init.method ?? 'GET',
-      headers,
-      body:
-        init.rawBody ??
-        (init.body === undefined ? undefined : JSON.stringify(init.body)),
-    });
+    return app.then((ready) =>
+      ready.request(`http://api.test${path}`, {
+        method: init.method ?? 'GET',
+        headers,
+        body:
+          init.rawBody ??
+          (init.body === undefined ? undefined : JSON.stringify(init.body)),
+      }),
+    );
   };
 };

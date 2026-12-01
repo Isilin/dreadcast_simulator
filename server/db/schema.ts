@@ -28,7 +28,6 @@ import {
 
 import { timestamptz } from './columns.js';
 
-export const auth = pgSchema('auth');
 export const item_type = pgEnum('item_type', [
   'head',
   'chest',
@@ -76,19 +75,45 @@ export const stat_property = pgEnum('stat_property', [
   'criticalHitDamage',
 ]);
 
-export const usersInAuth = auth.table(
-  'users',
+/**
+ * A player of the simulator: a Dreadcast character signed in through dc-auth
+ * (its login is the character id). Created at the first sign-in, or by an
+ * admin granting a subscription. The name follows dc-auth at each sign-in.
+ */
+export const player = pgTable(
+  'player',
   {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    email: text(),
-    encrypted_password: text(),
-    role: text().default('authenticated'),
-    raw_app_meta_data: jsonb().default({}),
-    created_at: timestamptz().default(sql`now()`),
-    updated_at: timestamptz().default(sql`now()`),
-    last_sign_in_at: timestamptz(),
+    dreadcast_id: text().primaryKey().notNull(),
+    name: text().notNull(),
+    role: text().default('user').notNull(),
+    created_at: timestamptz()
+      .default(sql`now()`)
+      .notNull(),
+    last_seen_at: timestamptz(),
   },
-  (table) => [unique('users_email_key').on(table.email)],
+  () => [
+    pgPolicy('Allow authenticated read players', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`true`,
+    }),
+    pgPolicy('Allow admin create players', {
+      as: 'permissive',
+      for: 'insert',
+      to: ['authenticated'],
+      withCheck: sql`(( SELECT private.is_admin() AS is_admin) AND (role = 'user'::text))`,
+    }),
+    check('valid_player_dreadcast_id', sql`dreadcast_id ~ '^[0-9]{5}$'::text`),
+    check(
+      'valid_player_name',
+      sql`(char_length(btrim(name)) >= 1) AND (char_length(name) <= 80)`,
+    ),
+    check(
+      'valid_player_role',
+      sql`role = ANY (ARRAY['admin'::text, 'user'::text])`,
+    ),
+  ],
 );
 
 export const drug = pgTable(
@@ -532,6 +557,8 @@ export const subscription_plan = pgTable(
     is_active: boolean().default(true).notNull(),
     created_at: timestamptz().default(sql`CURRENT_TIMESTAMP`),
     updated_at: timestamptz().default(sql`CURRENT_TIMESTAMP`),
+    /** Shop page where the plan is bought (set by admins). */
+    purchase_url: text().notNull(),
   },
   (table) => [
     index('idx_subscription_plan_sort_order').using(
@@ -541,8 +568,15 @@ export const subscription_plan = pgTable(
     pgPolicy('Allow read subscription_plan to authenticated users', {
       as: 'permissive',
       for: 'select',
-      to: ['public'],
-      using: sql`(( SELECT auth.uid() AS uid) IS NOT NULL)`,
+      to: ['authenticated'],
+      using: sql`true`,
+    }),
+    pgPolicy('Allow admin update subscription_plan', {
+      as: 'permissive',
+      for: 'update',
+      to: ['authenticated'],
+      using: sql`( SELECT private.is_admin() AS is_admin)`,
+      withCheck: sql`( SELECT private.is_admin() AS is_admin)`,
     }),
     // Prices are public: a visitor reads the active plans before signing in.
     pgPolicy('Allow read active subscription_plan to anon', {
@@ -556,6 +590,10 @@ export const subscription_plan = pgTable(
       'valid_subscription_plan_duration',
       sql`(duration_ingame_years IS NULL) OR (duration_ingame_years > 0)`,
     ),
+    check(
+      'valid_subscription_plan_purchase_url',
+      sql`(purchase_url ~ '^https://[^[:space:]]+$'::text) AND (char_length(purchase_url) <= 500)`,
+    ),
   ],
 );
 
@@ -563,7 +601,7 @@ export const build = pgTable(
   'build',
   {
     id: uuid().defaultRandom().primaryKey().notNull(),
-    user_id: uuid().notNull(),
+    user_id: text().notNull(),
     snapshot: jsonb().notNull(),
     saved_at: timestamptz()
       .default(sql`CURRENT_TIMESTAMP`)
@@ -578,44 +616,51 @@ export const build = pgTable(
     ),
     index('idx_build_user_created_at').using(
       'btree',
-      table.user_id.asc().nullsLast().op('timestamptz_ops'),
+      table.user_id.asc().nullsLast().op('text_ops'),
       table.created_at.asc().nullsLast().op('timestamptz_ops'),
     ),
     foreignKey({
       columns: [table.user_id],
-      foreignColumns: [usersInAuth.id],
+      foreignColumns: [player.dreadcast_id],
       name: 'build_user_id_fkey',
     }).onDelete('cascade'),
     pgPolicy('Allow user update own builds', {
       as: 'permissive',
       for: 'update',
-      to: ['public'],
-      using: sql`(( SELECT auth.uid() AS uid) = user_id)`,
-      withCheck: sql`(( SELECT auth.uid() AS uid) = user_id)`,
+      to: ['authenticated'],
+      using: sql`(( SELECT private.user_id() AS user_id) = user_id)`,
+      withCheck: sql`(( SELECT private.user_id() AS user_id) = user_id)`,
     }),
     pgPolicy('Allow user read own builds', {
       as: 'permissive',
       for: 'select',
-      to: ['public'],
+      to: ['authenticated'],
+      using: sql`(( SELECT private.user_id() AS user_id) = user_id)`,
     }),
     pgPolicy('Allow user upsert own builds', {
       as: 'permissive',
       for: 'insert',
-      to: ['public'],
+      to: ['authenticated'],
+      withCheck: sql`(( SELECT private.user_id() AS user_id) = user_id)`,
     }),
     pgPolicy('Allow user delete own builds', {
       as: 'permissive',
       for: 'delete',
-      to: ['public'],
+      to: ['authenticated'],
+      using: sql`(( SELECT private.user_id() AS user_id) = user_id)`,
     }),
   ],
 );
 
+/**
+ * Subscriptions granted by an admin once the plan is paid on the shop. One
+ * may start later than now: a renewal follows the current one.
+ */
 export const subscription = pgTable(
   'subscription',
   {
     id: uuid().defaultRandom().primaryKey().notNull(),
-    user_id: uuid().notNull(),
+    user_id: text().notNull(),
     plan_code: text().notNull(),
     plan_name: text().notNull(),
     price_cents: integer().notNull(),
@@ -623,9 +668,11 @@ export const subscription = pgTable(
     ends_at: timestamptz().notNull(),
     created_at: timestamptz().default(sql`CURRENT_TIMESTAMP`),
     updated_at: timestamptz().default(sql`CURRENT_TIMESTAMP`),
-    status: text().default('pending').notNull(),
-    validated_at: timestamptz(),
-    validated_by: uuid(),
+    granted_at: timestamptz()
+      .default(sql`now()`)
+      .notNull(),
+    /** Admin who granted it; null for the subscriptions of the old flow. */
+    granted_by: text(),
   },
   (table) => [
     index('idx_subscription_ends_at').using(
@@ -638,15 +685,11 @@ export const subscription = pgTable(
     ),
     index('idx_subscription_user_id').using(
       'btree',
-      table.user_id.asc().nullsLast().op('uuid_ops'),
-    ),
-    index('idx_subscription_validated_by').using(
-      'btree',
-      table.validated_by.asc().nullsLast().op('uuid_ops'),
+      table.user_id.asc().nullsLast().op('text_ops'),
     ),
     foreignKey({
       columns: [table.user_id],
-      foreignColumns: [usersInAuth.id],
+      foreignColumns: [player.dreadcast_id],
       name: 'subscription_user_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
@@ -657,89 +700,30 @@ export const subscription = pgTable(
       .onUpdate('cascade')
       .onDelete('restrict'),
     foreignKey({
-      columns: [table.validated_by],
-      foreignColumns: [usersInAuth.id],
-      name: 'subscription_validated_by_fkey',
-    }),
-    pgPolicy('Allow admin validate subscriptions', {
-      as: 'permissive',
-      for: 'update',
-      to: ['public'],
-      using: sql`(((( SELECT auth.jwt() AS jwt) -> 'app_metadata'::text) ->> 'role'::text) = 'admin'::text)`,
-      withCheck: sql`(((( SELECT auth.jwt() AS jwt) -> 'app_metadata'::text) ->> 'role'::text) = 'admin'::text)`,
-    }),
-    pgPolicy('Allow user create own pending subscriptions', {
-      as: 'permissive',
-      for: 'insert',
-      to: ['authenticated'],
-    }),
-    // A request not validated yet can be withdrawn; a validated subscription
-    // stays (its payment was checked).
-    pgPolicy('Allow user cancel own pending subscriptions', {
-      as: 'permissive',
-      for: 'delete',
-      to: ['authenticated'],
-      using: sql`((( SELECT auth.uid() AS uid) = user_id) AND (status = 'pending'::text))`,
-    }),
+      columns: [table.granted_by],
+      foreignColumns: [player.dreadcast_id],
+      name: 'subscription_granted_by_fkey',
+    }).onDelete('set null'),
     pgPolicy('Allow user read own subscriptions', {
       as: 'permissive',
       for: 'select',
-      to: ['public'],
-    }),
-    check('valid_subscription_dates', sql`ends_at > starts_at`),
-    check('valid_subscription_price', sql`price_cents > 0`),
-    check(
-      'valid_subscription_status',
-      sql`status = ANY (ARRAY['pending'::text, 'validated'::text])`,
-    ),
-    check(
-      'valid_subscription_validation_fields',
-      sql`((status = 'pending'::text) AND (validated_at IS NULL) AND (validated_by IS NULL)) OR ((status = 'validated'::text) AND (validated_at IS NOT NULL))`,
-    ),
-  ],
-);
-
-export const user_profile = pgTable(
-  'user_profile',
-  {
-    user_id: uuid()
-      .default(sql`auth.uid()`)
-      .primaryKey()
-      .notNull(),
-    pseudo: text().notNull(),
-    created_at: timestamptz()
-      .default(sql`CURRENT_TIMESTAMP`)
-      .notNull(),
-  },
-  (table) => [
-    uniqueIndex('idx_user_profile_pseudo_lower').using(
-      'btree',
-      sql`lower(pseudo)`,
-    ),
-    foreignKey({
-      columns: [table.user_id],
-      foreignColumns: [usersInAuth.id],
-      name: 'user_profile_user_id_fkey',
-    }).onDelete('cascade'),
-    pgPolicy('Allow authenticated read user profiles', {
-      as: 'permissive',
-      for: 'select',
       to: ['authenticated'],
-      using: sql`true`,
+      using: sql`((( SELECT private.user_id() AS user_id) = user_id) OR ( SELECT private.is_admin() AS is_admin))`,
     }),
-    pgPolicy('Allow user create own profile', {
+    pgPolicy('Allow admin grant subscriptions', {
       as: 'permissive',
       for: 'insert',
       to: ['authenticated'],
+      withCheck: sql`(( SELECT private.is_admin() AS is_admin) AND (granted_by = ( SELECT private.user_id() AS user_id)))`,
     }),
-    check(
-      'valid_user_profile_pseudo',
-      sql`pseudo ~ '^[A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]{3,24}$'::text`,
-    ),
-    check(
-      'reserved_user_profile_pseudo',
-      sql`(lower(pseudo) <> ALL (ARRAY['admin'::text, 'administrateur'::text, 'administrator'::text, 'anonyme'::text, 'dreadcast'::text, 'moderateur'::text, 'modérateur'::text, 'moderator'::text, 'modo'::text, 'root'::text, 'staff'::text, 'support'::text, 'system'::text, 'systeme'::text, 'système'::text])) AND (lower(pseudo) !~ '^(admin|mod[eé]rat)'::text)`,
-    ),
+    pgPolicy('Allow admin revoke subscriptions', {
+      as: 'permissive',
+      for: 'delete',
+      to: ['authenticated'],
+      using: sql`( SELECT private.is_admin() AS is_admin)`,
+    }),
+    check('valid_subscription_dates', sql`ends_at > starts_at`),
+    check('valid_subscription_price', sql`price_cents > 0`),
   ],
 );
 
@@ -748,8 +732,8 @@ export const community_review = pgTable(
   {
     id: uuid().defaultRandom().primaryKey().notNull(),
     publication_id: uuid().notNull(),
-    reviewer_id: uuid()
-      .default(sql`auth.uid()`)
+    reviewer_id: text()
+      .default(sql`private.user_id()`)
       .notNull(),
     stars: smallint().notNull(),
     body: text(),
@@ -768,7 +752,7 @@ export const community_review = pgTable(
     ),
     index('idx_community_review_reviewer').using(
       'btree',
-      table.reviewer_id.asc().nullsLast().op('uuid_ops'),
+      table.reviewer_id.asc().nullsLast().op('text_ops'),
     ),
     index('idx_community_review_updated').using(
       'btree',
@@ -781,7 +765,7 @@ export const community_review = pgTable(
     }).onDelete('cascade'),
     foreignKey({
       columns: [table.reviewer_id],
-      foreignColumns: [usersInAuth.id],
+      foreignColumns: [player.dreadcast_id],
       name: 'community_review_reviewer_id_fkey',
     }).onDelete('cascade'),
     unique('community_review_unique_reviewer').on(
@@ -792,22 +776,26 @@ export const community_review = pgTable(
       as: 'permissive',
       for: 'select',
       to: ['authenticated'],
-      using: sql`(( SELECT private.has_active_subscription() AS has_active_subscription) OR (reviewer_id = ( SELECT auth.uid() AS uid)) OR private.is_publication_author(publication_id))`,
+      using: sql`(( SELECT private.has_active_subscription() AS has_active_subscription) OR (reviewer_id = ( SELECT private.user_id() AS user_id)) OR private.is_publication_author(publication_id))`,
     }),
     pgPolicy('Allow subscriber create community reviews', {
       as: 'permissive',
       for: 'insert',
       to: ['authenticated'],
+      withCheck: sql`((reviewer_id = ( SELECT private.user_id() AS user_id)) AND ( SELECT private.has_active_subscription() AS has_active_subscription) AND (NOT private.is_publication_author(publication_id)))`,
     }),
     pgPolicy('Allow reviewer update community reviews', {
       as: 'permissive',
       for: 'update',
       to: ['authenticated'],
+      using: sql`(reviewer_id = ( SELECT private.user_id() AS user_id))`,
+      withCheck: sql`((reviewer_id = ( SELECT private.user_id() AS user_id)) AND ( SELECT private.has_active_subscription() AS has_active_subscription))`,
     }),
     pgPolicy('Allow reviewer delete community reviews', {
       as: 'permissive',
       for: 'delete',
       to: ['authenticated'],
+      using: sql`(reviewer_id = ( SELECT private.user_id() AS user_id))`,
     }),
     check('valid_community_review_stars', sql`(stars >= 1) AND (stars <= 5)`),
     check(
@@ -821,7 +809,7 @@ export const community_build = pgTable(
   'community_build',
   {
     id: uuid().defaultRandom().primaryKey().notNull(),
-    author_id: uuid().notNull(),
+    author_id: text().notNull(),
     source_build_id: uuid(),
     title: text().notNull(),
     description: text(),
@@ -857,7 +845,7 @@ END`),
   (table) => [
     index('idx_community_build_author').using(
       'btree',
-      table.author_id.asc().nullsLast().op('uuid_ops'),
+      table.author_id.asc().nullsLast().op('text_ops'),
     ),
     index('idx_community_build_title_trgm').using(
       'gin',
@@ -884,7 +872,7 @@ END`),
     ),
     foreignKey({
       columns: [table.author_id],
-      foreignColumns: [usersInAuth.id],
+      foreignColumns: [player.dreadcast_id],
       name: 'community_build_author_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
@@ -908,6 +896,7 @@ END`),
       as: 'permissive',
       for: 'delete',
       to: ['authenticated'],
+      using: sql`(author_id = ( SELECT private.user_id() AS user_id))`,
     }),
     check(
       'valid_community_build_title',
@@ -940,7 +929,7 @@ export const community_build_content = pgTable(
   'community_build_content',
   {
     publication_id: uuid().primaryKey().notNull(),
-    author_id: uuid().notNull(),
+    author_id: text().notNull(),
     snapshot: jsonb().notNull(),
     stats: jsonb().notNull(),
     stat_vec: doublePrecision().array().notNull(),
@@ -961,7 +950,7 @@ export const community_build_content = pgTable(
   (table) => [
     index('idx_community_build_content_author').using(
       'btree',
-      table.author_id.asc().nullsLast().op('uuid_ops'),
+      table.author_id.asc().nullsLast().op('text_ops'),
     ),
     index('idx_community_build_content_drug').using(
       'btree',
@@ -982,14 +971,14 @@ export const community_build_content = pgTable(
     }).onDelete('cascade'),
     foreignKey({
       columns: [table.author_id],
-      foreignColumns: [usersInAuth.id],
+      foreignColumns: [player.dreadcast_id],
       name: 'community_build_content_author_id_fkey',
     }).onDelete('cascade'),
     pgPolicy('Allow subscriber or author read community content', {
       as: 'permissive',
       for: 'select',
       to: ['authenticated'],
-      using: sql`((author_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.has_active_subscription() AS has_active_subscription))`,
+      using: sql`((author_id = ( SELECT private.user_id() AS user_id)) OR ( SELECT private.has_active_subscription() AS has_active_subscription))`,
     }),
     check(
       'valid_community_build_content_stat_vec',
@@ -1159,8 +1148,8 @@ export const kit_prerequisite_implant = pgTable(
 export const community_favorite = pgTable(
   'community_favorite',
   {
-    user_id: uuid()
-      .default(sql`auth.uid()`)
+    user_id: text()
+      .default(sql`private.user_id()`)
       .notNull(),
     publication_id: uuid().notNull(),
     created_at: timestamptz()
@@ -1174,7 +1163,7 @@ export const community_favorite = pgTable(
     ),
     foreignKey({
       columns: [table.user_id],
-      foreignColumns: [usersInAuth.id],
+      foreignColumns: [player.dreadcast_id],
       name: 'community_favorite_user_id_fkey',
     }).onDelete('cascade'),
     foreignKey({
@@ -1190,17 +1179,19 @@ export const community_favorite = pgTable(
       as: 'permissive',
       for: 'select',
       to: ['authenticated'],
-      using: sql`(user_id = ( SELECT auth.uid() AS uid))`,
+      using: sql`(user_id = ( SELECT private.user_id() AS user_id))`,
     }),
     pgPolicy('Allow subscriber create own favorites', {
       as: 'permissive',
       for: 'insert',
       to: ['authenticated'],
+      withCheck: sql`((user_id = ( SELECT private.user_id() AS user_id)) AND ( SELECT private.has_active_subscription() AS has_active_subscription))`,
     }),
     pgPolicy('Allow user delete own favorites', {
       as: 'permissive',
       for: 'delete',
       to: ['authenticated'],
+      using: sql`(user_id = ( SELECT private.user_id() AS user_id))`,
     }),
   ],
 );
@@ -1264,17 +1255,21 @@ export const kit_prerequisite_race = pgTable(
 export const privateSchema = pgSchema('private');
 
 /**
- * Sign-in sessions (cookie). Only the server's own role reads them: no grant
- * to anon or authenticated, and no row level security to bypass.
+ * Sign-in sessions of dc-auth's client (`sessionTableSql` of
+ * @isilin/dc-auth-client): `user_id` is the player, `subject` dc-auth's id
+ * of the account (back-channel logout). Only the server's own role reads
+ * them: no grant to anon or authenticated, and no row level security.
  */
 export const sessionInPrivate = privateSchema.table(
   'session',
   {
     /** sha256 of the cookie token: the token itself is never stored. */
     token_hash: text().primaryKey().notNull(),
-    user_id: uuid()
+    user_id: text()
       .notNull()
-      .references(() => usersInAuth.id, { onDelete: 'cascade' }),
+      .references(() => player.dreadcast_id, { onDelete: 'cascade' }),
+    subject: text().notNull(),
+    id_token: text(),
     created_at: timestamptz()
       .default(sql`now()`)
       .notNull(),
@@ -1284,11 +1279,11 @@ export const sessionInPrivate = privateSchema.table(
       .notNull(),
   },
   (table) => [
-    index('idx_session_user_id').using(
+    index('session_subject_idx').using(
       'btree',
-      table.user_id.asc().nullsLast(),
+      table.subject.asc().nullsLast(),
     ),
-    index('idx_session_expires_at').using(
+    index('session_expires_at_idx').using(
       'btree',
       table.expires_at.asc().nullsLast(),
     ),

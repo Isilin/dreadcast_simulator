@@ -1,20 +1,15 @@
-import { z } from '@hono/zod-openapi';
-import { and, asc, desc, eq, gte } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, lte } from 'drizzle-orm';
 
-import { withAnon, withUser, type Db } from '../../db/client.js';
-import { decodeRows, single } from '../../db/rows.js';
-import { subscription, subscription_plan } from '../../db/schema.js';
+import { withAnon, withUser, type Db, type Tx } from '../../db/client.js';
+import { decodeRows, firstOrNull, single } from '../../db/rows.js';
+import { player, subscription, subscription_plan } from '../../db/schema.js';
 import type { User } from '../../platform/auth.js';
 import type {
+  SubscriptionAdminRepo,
   SubscriptionPlansRepo,
   SubscriptionRepo,
 } from './subscription.repo.js';
-import { Subscription } from './subscription.schema.js';
-
-// The status is plain text in the database: validate the rows against the
-// contract.
-const decodeSubscriptions = decodeRows(z.array(Subscription));
-const decodeSubscription = decodeRows(Subscription);
+import { Player } from './subscription.schema.js';
 
 const SUBSCRIPTION_COLUMNS = {
   id: subscription.id,
@@ -24,10 +19,13 @@ const SUBSCRIPTION_COLUMNS = {
   price_cents: subscription.price_cents,
   starts_at: subscription.starts_at,
   ends_at: subscription.ends_at,
-  status: subscription.status,
-  validated_at: subscription.validated_at,
-  validated_by: subscription.validated_by,
-  created_at: subscription.created_at,
+  granted_at: subscription.granted_at,
+  granted_by: subscription.granted_by,
+};
+
+const ADMIN_SUBSCRIPTION_COLUMNS = {
+  ...SUBSCRIPTION_COLUMNS,
+  player_name: player.name,
 };
 
 const PLAN_COLUMNS = {
@@ -36,7 +34,25 @@ const PLAN_COLUMNS = {
   duration_ingame_years: subscription_plan.duration_ingame_years,
   price_cents: subscription_plan.price_cents,
   sort_order: subscription_plan.sort_order,
+  purchase_url: subscription_plan.purchase_url,
 };
+
+const ADMIN_PLAN_COLUMNS = {
+  ...PLAN_COLUMNS,
+  is_active: subscription_plan.is_active,
+};
+
+const PLAYER_COLUMNS = {
+  dreadcast_id: player.dreadcast_id,
+  name: player.name,
+  role: player.role,
+  created_at: player.created_at,
+  last_seen_at: player.last_seen_at,
+};
+
+// The role is plain text in the database: validate it against the contract.
+const decodePlayers = decodeRows(Player.array());
+const decodePlayer = decodeRows(Player);
 
 /** Active plans, read as a guest (row policy for anon: active plans only). */
 export const makeSubscriptionPlansRepo = (db: Db): SubscriptionPlansRepo => ({
@@ -53,85 +69,141 @@ export const makeSubscriptionPlansRepo = (db: Db): SubscriptionPlansRepo => ({
 export const makeSubscriptionRepo =
   (db: Db) =>
   (user: User): SubscriptionRepo => {
-    const mine = eq(subscription.user_id, user.userId);
-    const active = eq(subscription_plan.is_active, true);
+    const mine = eq(subscription.user_id, user.dreadcastId);
     return {
-      activePlans: () =>
+      listMine: () =>
         withUser(db, user, (tx) =>
           tx
-            .select(PLAN_COLUMNS)
-            .from(subscription_plan)
-            .where(active)
-            .orderBy(asc(subscription_plan.sort_order)),
-        ),
-      activePlan: (code) =>
-        withUser(db, user, async (tx) =>
-          single(
-            await tx
-              .select(PLAN_COLUMNS)
-              .from(subscription_plan)
-              .where(and(eq(subscription_plan.code, code), active)),
-          ),
-        ),
-      listMine: () =>
-        withUser(db, user, async (tx) =>
-          decodeSubscriptions(
-            await tx
-              .select(SUBSCRIPTION_COLUMNS)
-              .from(subscription)
-              .where(mine)
-              .orderBy(desc(subscription.starts_at)),
-          ),
+            .select(SUBSCRIPTION_COLUMNS)
+            .from(subscription)
+            .where(mine)
+            .orderBy(desc(subscription.starts_at)),
         ),
       hasActive: () =>
         withUser(db, user, async (tx) => {
+          const now = new Date().toISOString();
           const rows = await tx
             .select({ id: subscription.id })
             .from(subscription)
             .where(
               and(
                 mine,
-                eq(subscription.status, 'validated'),
-                gte(subscription.ends_at, new Date().toISOString()),
+                lte(subscription.starts_at, now),
+                gte(subscription.ends_at, now),
               ),
             )
             .limit(1);
           return rows.length > 0;
         }),
-      create: (plan, { startsAt, endsAt }) =>
-        withUser(db, user, async (tx) =>
-          decodeSubscription(
-            single(
-              await tx
-                .insert(subscription)
-                .values({
-                  user_id: user.userId,
-                  plan_code: plan.code,
-                  plan_name: plan.label,
-                  price_cents: plan.price_cents,
-                  starts_at: startsAt,
-                  ends_at: endsAt,
-                  status: 'pending',
-                })
-                .returning(SUBSCRIPTION_COLUMNS),
-            ),
-          ),
-        ),
-      cancelPending: (id) =>
-        withUser(db, user, async (tx) => {
-          // The row policy allows the same rows; the filter keeps the answer
-          // exact whatever the policies.
-          const deleted = await tx
-            .delete(subscription)
-            .where(
-              and(
-                mine,
-                eq(subscription.id, id),
-                eq(subscription.status, 'pending'),
-              ),
-            )
-            .returning({ id: subscription.id });
-          return deleted.length > 0;
-        }),
     };
   };
+
+const adminSubscriptions = (tx: Tx) =>
+  tx
+    .select(ADMIN_SUBSCRIPTION_COLUMNS)
+    .from(subscription)
+    .innerJoin(player, eq(player.dreadcast_id, subscription.user_id));
+
+/**
+ * Admin queries, under the admin's identity: the policies let admins read
+ * every subscription, grant and revoke them, create players and edit the
+ * shop links (private.is_admin()).
+ */
+export const makeSubscriptionAdminRepo =
+  (db: Db) =>
+  (admin: User): SubscriptionAdminRepo => ({
+    players: () =>
+      withUser(db, admin, async (tx) =>
+        decodePlayers(
+          await tx
+            .select(PLAYER_COLUMNS)
+            .from(player)
+            .orderBy(asc(player.name)),
+        ),
+      ),
+    subscriptions: () =>
+      withUser(db, admin, (tx) =>
+        adminSubscriptions(tx).orderBy(
+          desc(subscription.starts_at),
+          desc(subscription.granted_at),
+        ),
+      ),
+    plans: () =>
+      withUser(db, admin, (tx) =>
+        tx
+          .select(ADMIN_PLAN_COLUMNS)
+          .from(subscription_plan)
+          .orderBy(asc(subscription_plan.sort_order)),
+      ),
+    player: (dreadcastId) =>
+      withUser(db, admin, async (tx) => {
+        const row = firstOrNull(
+          await tx
+            .select(PLAYER_COLUMNS)
+            .from(player)
+            .where(eq(player.dreadcast_id, dreadcastId)),
+        );
+        return row ? decodePlayer(row) : null;
+      }),
+    createPlayer: (dreadcastId, name) =>
+      withUser(db, admin, async (tx) =>
+        decodePlayer(
+          single(
+            await tx
+              .insert(player)
+              .values({ dreadcast_id: dreadcastId, name })
+              .returning(PLAYER_COLUMNS),
+          ),
+        ),
+      ),
+    endsOf: (dreadcastId) =>
+      withUser(db, admin, async (tx) =>
+        (
+          await tx
+            .select({ ends_at: subscription.ends_at })
+            .from(subscription)
+            .where(eq(subscription.user_id, dreadcastId))
+        ).map((row) => row.ends_at),
+      ),
+    grant: (dreadcastId, plan, { startsAt, endsAt }) =>
+      withUser(db, admin, async (tx) => {
+        const { id } = single(
+          await tx
+            .insert(subscription)
+            .values({
+              user_id: dreadcastId,
+              plan_code: plan.code,
+              plan_name: plan.label,
+              price_cents: plan.price_cents,
+              starts_at: startsAt,
+              ends_at: endsAt,
+              granted_by: admin.dreadcastId,
+            })
+            .returning({ id: subscription.id }),
+        );
+        return single(
+          await adminSubscriptions(tx).where(eq(subscription.id, id)),
+        );
+      }),
+    revoke: (id) =>
+      withUser(db, admin, async (tx) => {
+        const deleted = await tx
+          .delete(subscription)
+          .where(eq(subscription.id, id))
+          .returning({ id: subscription.id });
+        return deleted.length > 0;
+      }),
+    setPurchaseUrl: (code, purchaseUrl) =>
+      withUser(db, admin, async (tx) =>
+        firstOrNull(
+          await tx
+            .update(subscription_plan)
+            .set({
+              purchase_url: purchaseUrl,
+              updated_at: new Date().toISOString(),
+            })
+            .where(eq(subscription_plan.code, code))
+            .returning(ADMIN_PLAN_COLUMNS),
+        ),
+      ),
+  });

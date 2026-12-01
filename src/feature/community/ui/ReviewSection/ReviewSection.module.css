@@ -16,13 +16,6 @@
   composes: error from '../community.controls.module.css';
 }
 
-.pseudoGate {
-  composes: panel from '../community.controls.module.css';
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
-}
-
 .list {
   display: grid;
   gap: var(--space-2);

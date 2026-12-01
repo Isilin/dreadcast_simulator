@@ -23,6 +23,8 @@ server/db/
 fichiers d'origine et leurs scripts d'annulation restent lisibles dans
 l'historique Git, par exemple
 `git show v1.3.2:supabase/schemas/025_table_user_profile.sql`.
+`0007_player` a retire ce shim : les joueurs (`player`) sont identifies par
+l'id de leur personnage Dreadcast, leur login dc-auth.
 
 ## Roles et regles d'acces
 
@@ -33,11 +35,13 @@ fonctions `SECURITY DEFINER` du schema `private` et RPC `community_*`.
   superuser ignore la RLS.
 - Chaque requete passe par `withAnon(db, tx => ...)` ou
   `withUser(db, user, tx => ...)`: une transaction avec
-  `SET LOCAL ROLE anon|authenticated` et les claims de l'appelant dans
-  `request.jwt.claims`, comme le faisait PostgREST.
-- Le shim de `0000_baseline` fournit les roles `anon` / `authenticated`,
-  `auth.users`, `auth.uid()`, `auth.jwt()` et `auth.role()`, qui lisent ces
-  claims: les policies ecrites pour Supabase tournent telles quelles.
+  `SET LOCAL ROLE anon|authenticated` et l'appelant dans `app.user_id` (id
+  Dreadcast) et `app.role`.
+- Les policies lisent l'appelant avec `private.user_id()` et
+  `private.is_admin()`. Les admins accordent et revoquent les abonnements,
+  creent un joueur jamais connecte et modifient les liens d'achat.
+- La connexion (sessions `private.session`, creation des joueurs) passe par
+  le role du serveur, proprietaire des tables : la RLS ne s'y applique pas.
 - Le role de l'app doit pouvoir basculer sur `anon` et `authenticated`
   (option SET de l'appartenance, migration `0002`).
 
@@ -108,8 +112,8 @@ DELETE FROM community_review WHERE id = '<review_id>';
 -- Depublier une publication
 DELETE FROM community_build WHERE id = '<publication_id>';
 
--- Corriger un pseudo (definitif cote utilisateur)
-UPDATE user_profile SET pseudo = '<nouveau>' WHERE user_id = '<user_id>';
+-- Donner ou retirer le role admin (dc-auth ne le transmet pas)
+UPDATE player SET role = 'admin' WHERE dreadcast_id = '<id>';
 
 -- Passer a une nouvelle version du jeu
 UPDATE game_version SET is_current = false WHERE is_current;
@@ -117,5 +121,6 @@ INSERT INTO game_version (code, label, released_at, is_current)
 VALUES ('v4.18', 'Version 4.18', CURRENT_DATE, true);
 ```
 
-Les comptes et les abonnements se gerent avec la CLI de l'image (voir
+Les comptes se gerent dans dc-auth, les abonnements sur la page
+`/admin/abonnements` du simulateur (voir
 [FRONTEND_README.md](../../FRONTEND_README.md)).

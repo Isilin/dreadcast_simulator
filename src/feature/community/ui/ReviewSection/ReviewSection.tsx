@@ -6,8 +6,8 @@ import { ReviewForm } from '../ReviewForm';
 import { StarRatingDisplay } from '../StarRating';
 import styles from './ReviewSection.module.css';
 
-import { PseudoForm, useAccountProfile } from '@/feature/account';
 import { Spinner } from '@/ui';
+import { formatPlayer } from '@/utils/player';
 
 interface ReviewSectionProps {
   publicationId: string;
@@ -27,7 +27,6 @@ export const ReviewSection = ({
   const reviews = useCommunityReviews(publicationId, page, {
     enabled: canReadReviews,
   });
-  const { data: profile, isPending: isProfilePending } = useAccountProfile();
 
   if (!canReadReviews) {
     return null;
@@ -49,16 +48,7 @@ export const ReviewSection = ({
         </p>
       ) : null}
 
-      {!isMine && isSubscriber && !isProfilePending && !profile?.pseudo ? (
-        <div className={styles.pseudoGate}>
-          <p className={styles.muted}>
-            Choisissez un pseudo pour noter et commenter les builds.
-          </p>
-          <PseudoForm submitLabel="Enregistrer et noter" />
-        </div>
-      ) : null}
-
-      {!isMine && isSubscriber && profile?.pseudo ? (
+      {!isMine && isSubscriber ? (
         <ReviewForm
           key={myReview?.id ?? 'new'}
           publicationId={publicationId}
@@ -82,7 +72,7 @@ export const ReviewSection = ({
           {reviews.data.items.map((review) => (
             <li key={review.id} className={styles.review}>
               <div className={styles.reviewHeader}>
-                <strong>{review.reviewerPseudo}</strong>
+                <strong>{formatPlayer(review.reviewer)}</strong>
                 <StarRatingDisplay value={review.stars} />
                 <span className={styles.date}>
                   {formatCommunityDate(review.updatedAt)}

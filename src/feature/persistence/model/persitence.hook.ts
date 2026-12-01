@@ -132,7 +132,7 @@ export function useBuildPersistence({
 
   // Signing in or out, or retrying, starts a new load: until it ends nothing
   // is restored nor saved.
-  const loadKey = `${persistencePolicy.mode}:${session?.user?.id ?? ''}:${loadAttempt}`;
+  const loadKey = `${persistencePolicy.mode}:${session?.user?.dreadcastId ?? ''}:${loadAttempt}`;
   const isLoadingBuilds = loadOutcome?.key !== loadKey;
   const loadError = !isLoadingBuilds && loadOutcome?.failed === true;
 

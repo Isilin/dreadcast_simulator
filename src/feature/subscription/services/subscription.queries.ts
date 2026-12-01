@@ -1,14 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { getActiveSubscription, type SubscriptionRecord } from '../model';
 import {
-  getActiveSubscription,
-  type SubscriptionPlanCode,
-  type SubscriptionRecord,
-} from '../model';
-import {
-  cancelSubscription,
-  createSubscription,
   fetchSubscriptionPlans,
   fetchSubscriptions,
 } from './subscription.repo';
@@ -21,7 +15,7 @@ interface SubscriptionQueryOptions {
   enabled?: boolean;
 }
 
-const subscriptionQueryKeys = {
+export const subscriptionQueryKeys = {
   all: ['subscriptions'] as const,
   plans: ['subscription-plans'] as const,
 };
@@ -71,32 +65,3 @@ export const useSubscriptionPlans = (options?: SubscriptionQueryOptions) =>
     staleTime: SUBSCRIPTION_STALE_TIME_MS,
     enabled: options?.enabled,
   });
-
-export const useCreateSubscription = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (planCode: SubscriptionPlanCode) =>
-      createSubscription(planCode),
-    onSuccess: () => {
-      return queryClient.invalidateQueries({
-        queryKey: subscriptionQueryKeys.all,
-      });
-    },
-  });
-};
-
-export const useCancelSubscription = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (id: string) => cancelSubscription(id),
-    onSettled: () => {
-      // Refetched on failure too: the request may have been validated or
-      // withdrawn elsewhere in the meantime.
-      return queryClient.invalidateQueries({
-        queryKey: subscriptionQueryKeys.all,
-      });
-    },
-  });
-};

@@ -36,7 +36,8 @@ export interface SearchRow {
   rating_avg: number | string | null;
   published_at: string;
   content_updated_at: string;
-  author_pseudo: string;
+  author_id: string;
+  author_name: string;
   stats: Readonly<Record<string, number>> | null;
   is_mine: boolean;
   is_favorite: boolean;
@@ -186,7 +187,8 @@ export const toSummaryDto = (
   rating_avg: toNumberOrNull(row.rating_avg),
   published_at: row.published_at,
   content_updated_at: row.content_updated_at,
-  author_pseudo: row.author_pseudo,
+  author_id: row.author_id,
+  author_name: row.author_name,
   stats: row.stats,
   is_mine: row.is_mine,
   is_favorite: row.is_favorite,
@@ -214,7 +216,7 @@ export const orderBySimilarity = (
 
 export const toReviewDto = (
   row: ReviewRow,
-  pseudo: string,
+  reviewerName: string,
   userId: string,
   contentUpdatedAt: string,
 ): Review => ({
@@ -223,7 +225,8 @@ export const toReviewDto = (
   body: row.body,
   created_at: row.created_at,
   updated_at: row.updated_at,
-  reviewer_pseudo: pseudo,
+  reviewer_id: row.reviewer_id,
+  reviewer_name: reviewerName,
   is_mine: row.reviewer_id === userId,
   outdated: new Date(row.updated_at) < new Date(contentUpdatedAt),
 });

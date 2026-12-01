@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
 import {
-  createUser,
+  createPlayer,
   makeTestDb,
-  userClaims,
+  playerUser,
   type TestDb,
 } from '../../db/testing/test-db.js';
 import { makeBuildRepo } from './build.repo.postgres.js';
@@ -14,15 +14,15 @@ let bob: string;
 
 beforeAll(async () => {
   testDb = await makeTestDb({ seed: false });
-  alice = await createUser(testDb, 'alice@example.com');
-  bob = await createUser(testDb, 'bob@example.com');
+  alice = await createPlayer(testDb, '10001');
+  bob = await createPlayer(testDb, '10002');
 }, 60_000);
 
 afterAll(() => testDb.close());
 
 describe('build repository (Postgres)', () => {
   it('inserts, lists by creation, updates and removes builds', async () => {
-    const builds = makeBuildRepo(testDb.db)(userClaims(alice));
+    const builds = makeBuildRepo(testDb.db)(playerUser(alice));
 
     const first = await builds.insert({ name: 'one' }, '2026-11-01T10:00:00Z');
     const second = await builds.insert({ name: 'two' }, '2026-11-02T10:00:00Z');
@@ -55,7 +55,7 @@ describe('build repository (Postgres)', () => {
   });
 
   it('runs locked work in one transaction under the user session', async () => {
-    const builds = makeBuildRepo(testDb.db)(userClaims(bob));
+    const builds = makeBuildRepo(testDb.db)(playerUser(bob));
 
     const slot = await builds.locked(async (repo) => {
       const before = await repo.listOrdered();
@@ -99,8 +99,8 @@ describe('build repository (Postgres)', () => {
   });
 
   it("does not touch another user's builds", async () => {
-    const aliceBuilds = makeBuildRepo(testDb.db)(userClaims(alice));
-    const bobBuilds = makeBuildRepo(testDb.db)(userClaims(bob));
+    const aliceBuilds = makeBuildRepo(testDb.db)(playerUser(alice));
+    const bobBuilds = makeBuildRepo(testDb.db)(playerUser(bob));
     const build = await aliceBuilds.insert({}, '2026-11-01T10:00:00Z');
 
     expect(await bobBuilds.listOrdered()).toEqual([]);

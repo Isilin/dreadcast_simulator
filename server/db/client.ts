@@ -18,22 +18,25 @@ export type Db = PgDatabase<NodePgQueryResultHKT, DbSchema>;
 /** Transaction of withAnon / withUser: queries run under its role. */
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
-/** Claims of the caller, in the shape of Supabase access tokens (read by the policies). */
-export interface UserClaims {
-  readonly userId: string;
-  /** Read by the policies (`app_metadata.role = 'admin'`). */
-  readonly appMetadata: Readonly<Record<string, unknown>>;
+/** The caller of a transaction, read by the policies. */
+export interface Caller {
+  /** Dreadcast id of the player: private.user_id(). */
+  readonly dreadcastId: string;
+  /** 'admin' unlocks private.is_admin(). */
+  readonly role: 'admin' | 'user';
 }
 
 /**
- * Like PostgREST: the transaction runs as the anon or authenticated role
- * with the request claims, so row level security and auth.uid() apply. The
- * session time zone is UTC: timestamps keep their JSON form (columns.ts).
+ * The transaction runs as the anon or authenticated role with the caller in
+ * `app.user_id` / `app.role` (private.user_id(), private.is_admin()), so row
+ * level security applies. The session time zone is UTC: timestamps keep
+ * their JSON form (columns.ts).
  */
-const actAs = (role: 'anon' | 'authenticated', claims: object) => sql`
+const actAs = (role: 'anon' | 'authenticated', caller: Caller | null) => sql`
   select
     set_config('role', ${role}, true),
-    set_config('request.jwt.claims', ${JSON.stringify(claims)}, true),
+    set_config('app.user_id', ${caller?.dreadcastId ?? ''}, true),
+    set_config('app.role', ${caller?.role ?? ''}, true),
     set_config('TimeZone', 'UTC', true)
 `;
 
@@ -67,12 +70,12 @@ export const toDbError = (error: unknown): DbError => {
 const runAs = async <A>(
   db: Db,
   role: 'anon' | 'authenticated',
-  claims: object,
+  caller: Caller | null,
   work: (tx: Tx) => Promise<A>,
 ): Promise<A> => {
   try {
     return await db.transaction(async (tx) => {
-      await tx.execute(actAs(role, claims));
+      await tx.execute(actAs(role, caller));
       return work(tx);
     });
   } catch (error) {
@@ -82,17 +85,11 @@ const runAs = async <A>(
 
 /** Runs `work` as a visitor (role anon). */
 export const withAnon = <A>(db: Db, work: (tx: Tx) => Promise<A>) =>
-  runAs(db, 'anon', { role: 'anon' }, work);
+  runAs(db, 'anon', null, work);
 
-/** Runs `work` as the signed-in user (role authenticated, auth.uid()). */
+/** Runs `work` as the signed-in player (role authenticated). */
 export const withUser = <A>(
   db: Db,
-  { userId, appMetadata }: UserClaims,
+  caller: Caller,
   work: (tx: Tx) => Promise<A>,
-) =>
-  runAs(
-    db,
-    'authenticated',
-    { sub: userId, role: 'authenticated', app_metadata: appMetadata },
-    work,
-  );
+) => runAs(db, 'authenticated', caller, work);

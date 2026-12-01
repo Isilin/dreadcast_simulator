@@ -1,10 +1,9 @@
+import { pgSessionStore } from '@isilin/dc-auth-client/pg';
 import { sql } from 'drizzle-orm';
 
 import { withAnon } from './db/client.js';
 import { makeNodeDb } from './db/pool.js';
 import type { Deps } from './deps.js';
-import { makeAuthRepo } from './feature/auth/auth.repo.postgres.js';
-import { makeAuthService } from './feature/auth/auth.service.live.js';
 import { makeBuildRepo } from './feature/build/build.repo.postgres.js';
 import { makeCatalogRepo } from './feature/catalog/catalog.repo.postgres.js';
 import {
@@ -12,22 +11,29 @@ import {
   makeCommunityRepo,
   makeReviewRepo,
 } from './feature/community/community.repo.postgres.js';
-import { makeProfileRepo } from './feature/profile/profile.repo.postgres.js';
+import { makePlayerRepo } from './feature/player/player.repo.postgres.js';
 import {
+  makeSubscriptionAdminRepo,
   makeSubscriptionPlansRepo,
   makeSubscriptionRepo,
 } from './feature/subscription/subscription.repo.postgres.js';
-import { readDatabaseConfig } from './platform/config.js';
+import { readDatabaseConfig, readDcAuthConfig } from './platform/config.js';
+import { makeDcAuth } from './platform/dc-auth.js';
 
 /** Production services, configured from the environment. */
 export const makeLiveDeps = (
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Deps => {
   const { url, poolMax } = readDatabaseConfig(env);
-  const { db } = makeNodeDb(url, poolMax);
+  const { db, pool } = makeNodeDb(url, poolMax);
 
   return {
-    auth: makeAuthService(makeAuthRepo(db)),
+    // Sessions are read by the server's own role (private.session).
+    auth: makeDcAuth({
+      config: readDcAuthConfig(env),
+      sessions: pgSessionStore(pool, { table: 'private.session' }),
+      players: makePlayerRepo(db),
+    }),
     catalog: makeCatalogRepo(db),
     communityPublic: makeCommunityPublicRepo(db),
     community: makeCommunityRepo(db),
@@ -35,7 +41,7 @@ export const makeLiveDeps = (
     builds: makeBuildRepo(db),
     subscriptions: makeSubscriptionRepo(db),
     subscriptionPlans: makeSubscriptionPlansRepo(db),
-    profiles: makeProfileRepo(db),
+    subscriptionAdmin: makeSubscriptionAdminRepo(db),
     checkDatabase: async () => {
       await withAnon(db, (tx) =>
         tx.execute(sql`select 1 from public.game_version limit 1`),

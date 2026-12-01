@@ -13,11 +13,8 @@ export const toDomain = (dto: SubscriptionDto): SubscriptionRecord => ({
   priceCents: dto.price_cents,
   startsAt: dto.starts_at,
   endsAt: dto.ends_at,
-  status: dto.status,
-  validatedAt: dto.validated_at,
-  validatedBy: dto.validated_by,
-  // Nullable column, always set by its default: fall back on the start.
-  createdAt: dto.created_at ?? dto.starts_at,
+  grantedAt: dto.granted_at,
+  grantedBy: dto.granted_by,
 });
 
 export const toPlanDomain = (dto: SubscriptionPlanDto): SubscriptionPlan => ({
@@ -26,4 +23,5 @@ export const toPlanDomain = (dto: SubscriptionPlanDto): SubscriptionPlan => ({
   durationIngameYears: dto.duration_ingame_years,
   priceCents: dto.price_cents,
   sortOrder: dto.sort_order,
+  purchaseUrl: dto.purchase_url,
 });

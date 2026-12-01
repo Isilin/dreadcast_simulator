@@ -1,6 +1,6 @@
 import { createRoute, z } from '@hono/zod-openapi';
 
-import type { AuthMiddlewares, User } from '../../platform/auth.js';
+import type { Auth, User } from '../../platform/auth.js';
 import { noStore } from '../../platform/cache.js';
 import {
   badRequest,
@@ -34,7 +34,7 @@ export interface BuildDeps {
 /** Saved builds of the signed-in user, addressed by 1-based slot. */
 export const buildRoutes = (
   { builds, subscriptions }: BuildDeps,
-  { requireUser }: AuthMiddlewares,
+  { requireUser }: Auth,
 ) => {
   const listRoute = createRoute({
     method: 'get',

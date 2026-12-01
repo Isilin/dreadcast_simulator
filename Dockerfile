@@ -22,14 +22,7 @@ RUN --mount=type=cache,target=/pnpm/store \
 
 COPY . .
 
-# Read by Vite at build time (public value: credits address of the
-# subscription page).
-ARG VITE_SUBSCRIPTION_CREDITS_ADDRESS
-
-# Build args reach RUN as environment variables. An empty one would hide the
-# front's own fallback (`value ?? default` keeps ''), so it is unset instead.
-RUN [ -n "$VITE_SUBSCRIPTION_CREDITS_ADDRESS" ] || unset VITE_SUBSCRIPTION_CREDITS_ADDRESS; \
-    pnpm build && pnpm build:server
+RUN pnpm build && pnpm build:server
 
 # --- Runtime -------------------------------------------------------------------
 FROM node:26-alpine

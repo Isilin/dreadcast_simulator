@@ -8,10 +8,6 @@ import { HttpError } from '../../platform/http-errors.js';
 export const COMMUNITY_ERRORS = {
   NOT_AUTHENTICATED: { status: 401, message: 'Utilisateur non authentifie.' },
   SUBSCRIPTION_REQUIRED: { status: 403, message: 'Abonnement valide requis.' },
-  PSEUDO_REQUIRED: {
-    status: 403,
-    message: 'Choisissez un pseudo avant de publier ou de noter.',
-  },
   FROZEN: {
     status: 403,
     message:
@@ -29,11 +25,6 @@ export const COMMUNITY_ERRORS = {
     message: 'Le build source a ete supprime : mise a jour impossible.',
   },
   ALREADY_PUBLISHED: { status: 409, message: 'Ce build est deja publie.' },
-  PSEUDO_TAKEN: { status: 409, message: 'Ce pseudo est deja utilise.' },
-  PSEUDO_ALREADY_SET: {
-    status: 409,
-    message: 'Le pseudo est definitif et deja choisi.',
-  },
   INVALID_TITLE: {
     status: 422,
     message: 'Le titre doit contenir entre 3 et 64 caracteres.',
@@ -47,11 +38,6 @@ export const COMMUNITY_ERRORS = {
   INVALID_SNAPSHOT: {
     status: 422,
     message: 'Le build contient des donnees invalides.',
-  },
-  INVALID_PSEUDO: {
-    status: 422,
-    message:
-      'Pseudo invalide : 3 a 24 caracteres (lettres, chiffres, _ . -), noms reserves interdits.',
   },
   INVALID_REVIEW: {
     status: 422,

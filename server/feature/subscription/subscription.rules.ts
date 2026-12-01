@@ -1,4 +1,4 @@
-const INFINITE_SUBSCRIPTION_END_ISO = '9999-12-31T23:59:59.999Z';
+export const INFINITE_SUBSCRIPTION_END_ISO = '9999-12-31T23:59:59.999Z';
 
 export interface SubscriptionDateRange {
   startsAt: string;
@@ -10,9 +10,9 @@ export interface SubscriptionDateRange {
  */
 export const buildSubscriptionDateRange = (
   durationIngameYears: number | null,
-  now = new Date(),
+  start: Date,
 ): SubscriptionDateRange => {
-  const startsAt = now.toISOString();
+  const startsAt = start.toISOString();
 
   if (durationIngameYears === null) {
     return {
@@ -21,11 +21,26 @@ export const buildSubscriptionDateRange = (
     };
   }
 
-  const endsAtDate = new Date(now);
+  const endsAtDate = new Date(start);
   endsAtDate.setUTCMonth(endsAtDate.getUTCMonth() + durationIngameYears);
 
   return {
     startsAt,
     endsAt: endsAtDate.toISOString(),
   };
+};
+
+/**
+ * Start of a new subscription by default: when the player's last one ends
+ * (a renewal), now when none runs. null when one never ends: nothing to add.
+ */
+export const defaultSubscriptionStart = (
+  endsAt: ReadonlyArray<string>,
+  now: Date,
+): Date | null => {
+  const last = Math.max(now.getTime(), ...endsAt.map((end) => Date.parse(end)));
+  if (last >= Date.parse(INFINITE_SUBSCRIPTION_END_ISO)) {
+    return null;
+  }
+  return new Date(last);
 };

@@ -20,7 +20,7 @@ Les droits dépendent du niveau d'accès :
 - **Visiteurs sans compte** : l'atelier complet, un build conservé dans le navigateur, et un aperçu des builds partagés par lien.
 - **Membres connectés** : jusqu'à 5 builds synchronisés entre appareils, et la liste de la Communauté en aperçu.
 - **Abonnés** : builds illimités et toute la Communauté (fiches, filtres avancés, notes, copie, publication).
-- **Administrateur** : crée les comptes et valide les demandes d'abonnement (CLI de l'image serveur).
+- **Administrateur** : crée les comptes dans dc-auth et accorde les abonnements achetés sur la boutique (`/admin/abonnements`).
 
 ## Product Purpose
 
@@ -43,8 +43,8 @@ C'est un projet communautaire, non officiel, créé par des joueurs.
 
 - **Atelier** (`/`) : un seul écran avec le catalogue, le poste d'équipement autour de la silhouette du personnage, puis le profil (genre, race) et les onglets Statistiques, Implants et Titres. On glisse un objet du catalogue sur son emplacement ; une arme à deux mains occupe les deux bras. Le catalogue se filtre par nom, emplacement, spécialisation, bonus de statistique ou objets portables par le personnage.
 - **Builds** : l'enregistrement est automatique. Un compte retrouve ses builds sur tous ses appareils ; le pied de page de l'atelier permet de passer d'un build (slot) à l'autre.
-- **Communauté** (`/communaute`, `/communaute/$id`) : publication d'une copie figée signée du pseudo, avec une spécialisation détectée d'après les statistiques (modifiable). Recherche par spécialisation, note, race, genre, armes et version du jeu ; pour les abonnés, seuils de statistiques, implants, drogue, équipement précis et favoris. Tri par tendance, note, nouveauté, nombre d'avis ou dernière mise à jour. Notes de 1 à 5 étoiles, avis courts, copie vers l'atelier, favoris, comparaison avec un de ses builds, recommandations « Pour vous » et « Builds proches du mien », lien de partage par publication.
-- **Abonnement** (`/subscription`) : plusieurs durées, en années de jeu ou illimitée, demandées depuis le menu du compte et validées par un administrateur.
+- **Communauté** (`/communaute`, `/communaute/$id`) : publication d'une copie figée signée du nom du personnage, avec une spécialisation détectée d'après les statistiques (modifiable). Recherche par spécialisation, note, race, genre, armes et version du jeu ; pour les abonnés, seuils de statistiques, implants, drogue, équipement précis et favoris. Tri par tendance, note, nouveauté, nombre d'avis ou dernière mise à jour. Notes de 1 à 5 étoiles, avis courts, copie vers l'atelier, favoris, comparaison avec un de ses builds, recommandations « Pour vous » et « Builds proches du mien », lien de partage par publication.
+- **Abonnement** (`/subscription`) : plusieurs durées, en années de jeu ou illimitée, achetées sur la boutique puis accordées par un administrateur ; un renouvellement démarre à la fin de l'abonnement en cours.
 - **Connexion** (`/connection`) : identifiant et mot de passe. Les comptes sont créés par l'administrateur ; l'application n'a pas d'inscription libre.
 - **Lien avec le jeu** : les statistiques suivent les formules connues de Dreadcast. Une mise à jour du jeu peut créer de légers écarts, et la Communauté filtre les builds par version du jeu.
 
@@ -52,7 +52,8 @@ C'est un projet communautaire, non officiel, créé par des joueurs.
 
 - **Limites de builds** : 1 sans compte (navigateur), 5 avec un compte, illimités avec un abonnement. À la fin d'un abonnement, les builds au-delà de 5 sont conservés mais masqués.
 - **Réservé aux abonnés** : publier, ouvrir le détail d'un build publié, filtres avancés, notes et copie. Les membres sans abonnement voient la liste en aperçu ; les visiteurs voient l'aperçu d'un lien partagé.
-- **Pseudo public** : définitif une fois choisi.
+- **Comptes** : connexion commune aux outils Dreadcast (dc-auth), par l'id du personnage ; nom et id affichés partout.
+- **Abonnements** : achetés sur la boutique, accordés par un administrateur depuis le simulateur.
 - **Prérequis** : un objet ou un kit dont les conditions ne sont pas remplies (statistiques, titre, implant, race) est signalé, pas interdit.
 - **Kits** : limités par la technologie de chaque équipement (jauge de tech restante). **Implants** : niveau par implant, dans la limite du nombre installable. **Armes** : bonus de dégâts de +0 à +5.
 - **Thème** clair et sombre.

@@ -78,11 +78,18 @@ export interface CommunityBuildSummary {
   ratingAverage: number | null;
   publishedAt: string;
   contentUpdatedAt: string;
-  authorPseudo: string;
+  /** Dreadcast id and character name of the author. */
+  author: CommunityPlayer;
   /** null when the viewer is not a subscriber. */
   stats: Record<Stat, number> | null;
   isMine: boolean;
   isFavorite: boolean;
+}
+
+/** A player as the community shows them: "Name (id)". */
+export interface CommunityPlayer {
+  dreadcastId: string;
+  name: string;
 }
 
 export interface CommunitySearchResult {
@@ -98,7 +105,7 @@ export interface CommunityReview {
   body: string | null;
   createdAt: string;
   updatedAt: string;
-  reviewerPseudo: string;
+  reviewer: CommunityPlayer;
   isMine: boolean;
   /** Written before the last update of the publication. */
   outdated: boolean;

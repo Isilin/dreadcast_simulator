@@ -2,6 +2,7 @@ const Routes = {
   home: '/',
   connection: '/connection',
   subscription: '/subscription',
+  admin: '/admin/abonnements',
   community: '/communaute',
   communityById: '/communaute/$id',
 } as const;

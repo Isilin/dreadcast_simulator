@@ -265,8 +265,7 @@ server/
   live.ts             # makeLiveDeps(): production services (Postgres)
   api.docs.ts         # /api/docs (Scalar) and /api/openapi.json
   node.ts             # Node server: API + static front (pnpm dev:api, Docker)
-  platform/           # session cookie middlewares, errors, cache, validation, rate limit
-  admin/              # admin CLI of the container (dist-server/admin.js)
+  platform/           # sign-in through dc-auth and session guards, errors, cache, validation
   db/                 # Drizzle: schema.ts, client.ts (withAnon / withUser), migrations/
   feature/<name>/
     <name>.schema.ts          # zod payloads and DTOs (also read by the front, as types)
@@ -291,8 +290,9 @@ server/
 - Cache: `publicCache` for reference data, `noStore` for user data
 - Database access: every query runs in `withAnon(db, tx => ...)` or
   `withUser(db, user, tx => ...)`, a transaction under the `anon` /
-  `authenticated` role with the caller's claims, like PostgREST: row level
-  security and `auth.uid()` apply. Never query outside them
+  `authenticated` role with the caller in `app.user_id` / `app.role`: row
+  level security, `private.user_id()` and `private.is_admin()` apply. Never
+  query outside them (only the sign-in itself does, as the server's role)
 - The schema keeps the JSON of the PostgREST era: `timestamptz()` columns read
   as ISO strings with `+00:00`, numerics as numbers, SQL functions called
   through `jsonRows(...)` (`to_jsonb` of each row)

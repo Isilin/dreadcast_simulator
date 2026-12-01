@@ -1,6 +1,5 @@
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
-import bcrypt from 'bcryptjs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
@@ -23,11 +22,10 @@ const connection = () => ({
   exec: (text: string) => client.exec(text),
 });
 
-const setup = (password?: string) =>
+const setup = () =>
   setupPreviewDatabase(connection(), {
     migrationsDir: MIGRATIONS_DIR,
     seedsDir: SEEDS_DIR,
-    account: password ? { email: 'Preview@Example.com', password } : undefined,
   });
 
 const counts = async () => {
@@ -42,17 +40,9 @@ const counts = async () => {
   return rows[0];
 };
 
-const storedHash = async () => {
-  const { rows } = await client.query<{ encrypted_password: string }>(
-    `SELECT encrypted_password FROM auth.users WHERE email = 'preview@example.com'`,
-  );
-  expect(rows).toHaveLength(1);
-  return rows[0]?.encrypted_password ?? '';
-};
-
 describe('setupPreviewDatabase', () => {
-  it('migrates, seeds the catalogue and creates the preview account', async () => {
-    const report = await setup('first-password');
+  it('migrates and seeds the catalogue', async () => {
+    const report = await setup();
 
     expect(report.applied).toEqual([
       '0000_baseline',
@@ -62,32 +52,18 @@ describe('setupPreviewDatabase', () => {
       '0004_subscription_plans_public',
       '0005_kit_damage_bonus_game_versions',
       '0006_subscription_plan_label',
+      '0007_player',
     ]);
     expect(report.seeds.length).toBeGreaterThan(0);
-    expect(report.account).toBe('preview@example.com');
     expect(await counts()).toMatchObject({ items: 414, kits: 222 });
-    expect(await bcrypt.compare('first-password', await storedHash())).toBe(
-      true,
-    );
   }, 60_000);
 
-  it('replays on the next build without duplicates, updating the password', async () => {
-    await setup('first-password');
+  it('replays on the next build without duplicates', async () => {
+    await setup();
     const before = await counts();
-    const report = await setup('second-password');
+    const report = await setup();
 
     expect(report.applied).toEqual([]);
     expect(await counts()).toEqual(before);
-    expect(await bcrypt.compare('second-password', await storedHash())).toBe(
-      true,
-    );
-  }, 60_000);
-
-  it('creates no account without one configured', async () => {
-    const report = await setup();
-
-    expect(report.account).toBeNull();
-    const { rows } = await client.query('SELECT 1 FROM auth.users');
-    expect(rows).toHaveLength(0);
   }, 60_000);
 });

@@ -14,6 +14,7 @@ import styles from './CommunityBuildCard.module.css';
 
 import { StatValues } from '@/domain';
 import { GENDER_LABELS, formatRace } from '@/feature/profile';
+import { formatPlayer } from '@/utils/player';
 import Routes from '@/utils/routes';
 
 interface CommunityBuildCardProps {
@@ -73,8 +74,8 @@ export const CommunityBuildCard = ({
       </h3>
 
       <p className={styles.meta}>
-        par <strong>{build.authorPseudo}</strong> · {formatRace(build.race)}{' '}
-        {GENDER_LABELS[build.gender].toLowerCase()} ·{' '}
+        par <strong>{formatPlayer(build.author)}</strong> ·{' '}
+        {formatRace(build.race)} {GENDER_LABELS[build.gender].toLowerCase()} ·{' '}
         {describeWeapons(build.weaponTypes, build.hasHealWeapon)}
       </p>
 

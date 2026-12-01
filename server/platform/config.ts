@@ -60,3 +60,37 @@ export const readDatabaseConfig = (env: Env = process.env): DatabaseConfig => {
   const url = parsePostgresUrl('DATABASE_URL', required(env, 'DATABASE_URL'));
   return { url: withLibpqSslModes(url), poolMax };
 };
+
+export interface DcAuthConfig {
+  /** dc-auth's issuer (DC_AUTH_ISSUER, production one by default). */
+  readonly issuer: string;
+  readonly clientId: string;
+  readonly clientSecret: string;
+  /** Encrypts the short-lived sign-in cookie (32 characters at least). */
+  readonly secret: string;
+  /**
+   * Public origin (APP_ORIGIN): set in production; previews take the
+   * origin of each request.
+   */
+  readonly origin: string | undefined;
+}
+
+export const DC_AUTH_ISSUER = 'https://dc-auth.isilinbn.fr/api/auth';
+
+/**
+ * Sign-in through dc-auth: the OIDC client of the app (one for production,
+ * one for the previews and localhost, registered in dc-auth).
+ */
+export const readDcAuthConfig = (env: Env = process.env): DcAuthConfig => {
+  const secret = required(env, 'DC_AUTH_SECRET');
+  if (secret.length < 32) {
+    throw new Error('DC_AUTH_SECRET must hold 32 characters at least');
+  }
+  return {
+    issuer: env.DC_AUTH_ISSUER || DC_AUTH_ISSUER,
+    clientId: required(env, 'DC_AUTH_CLIENT_ID'),
+    clientSecret: required(env, 'DC_AUTH_CLIENT_SECRET'),
+    secret,
+    origin: env.APP_ORIGIN || undefined,
+  };
+};
