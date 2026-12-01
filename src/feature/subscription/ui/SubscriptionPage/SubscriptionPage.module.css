@@ -322,6 +322,12 @@
   overflow-wrap: anywhere;
 }
 
+/* In a sentence the address moves to the next line whole, rather than
+   splitting into "DREADCAST-" and "CREDITS-ADMIN". */
+.inlineAddress {
+  white-space: nowrap;
+}
+
 .inlineAddress {
   padding: 0 4px;
   border: 1px solid var(--border-subtle);
@@ -416,7 +422,7 @@
   }
 
   .title {
-    font-size: 26px;
+    font-size: 30px;
   }
 
   .listItem {

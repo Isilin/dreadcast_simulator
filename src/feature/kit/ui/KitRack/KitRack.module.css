@@ -39,7 +39,7 @@
 }
 
 .budget strong {
-  font-size: 14px;
+  font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
 }
 

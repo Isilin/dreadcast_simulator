@@ -54,6 +54,19 @@ textarea {
   outline-offset: 3px;
 }
 
+/* No word left alone on the last line of a paragraph; headings balance. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 /* The browser's grey placeholder falls under 4.5:1 on our surfaces. */
 ::placeholder {
   color: var(--text-disabled);

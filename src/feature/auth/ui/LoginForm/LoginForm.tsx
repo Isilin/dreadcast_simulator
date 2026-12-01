@@ -21,7 +21,7 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
 
     const emailValue = email.trim();
     if (!emailValue || !password) {
-      setErrorMessage('Veuillez renseigner un identifiant et un mot de passe.');
+      setErrorMessage('Saisissez votre adresse e-mail et votre mot de passe.');
       return;
     }
 
@@ -55,7 +55,8 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
           builds sur tous vos appareils et accéder à la Communauté.
         </p>
 
-        <form className={styles.form} onSubmit={handleSubmit}>
+        {/* Our own messages, in French: the browser's follow its language. */}
+        <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <label className={styles.label} htmlFor="auth-user">
             Adresse e-mail
           </label>

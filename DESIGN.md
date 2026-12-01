@@ -258,7 +258,7 @@ Une palette de nuit bleutée, presque monochrome, traversée par un seul néon c
 
 ### Hierarchy
 
-- **Display** (700, 30px, 1.05) : titre d'une page entière (Communauté ; 28px pour la connexion et la fiche d'un build, 34px pour l'abonnement).
+- **Display** (700, 30px, 1.05) : titre d'une page entière (Communauté ; 28px pour la connexion, la fiche d'un build et les pages d'erreur, 34px pour l'abonnement). Sur téléphone, il descend d'un cran : 22px (30px pour l'abonnement).
 - **Headline** (700, 22px, 1) : titre des grands panneaux de l'atelier (« Catalogue », « Poste d'équipement »).
 - **Title** (700, 18px, 1.2) : titres de section, nom de la marque dans l'en-tête, titres des cartes de build (17px).
 - **Body lead** (400, 13px, 1.5) : sous-titres et paragraphes d'introduction, limités à 72 caractères par ligne ; c'est aussi la taille du texte saisi dans les champs.

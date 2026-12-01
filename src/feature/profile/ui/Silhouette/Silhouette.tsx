@@ -38,7 +38,7 @@ export const Silhouette = () => {
             />
             <feComposite in="outer" in2="inner" operator="out" result="ring" />
             <feGaussianBlur in="ring" stdDeviation="1.8" result="blur" />
-            <feFlood floodColor="oklch(64.9% 0.1677 255.26)" result="col" />
+            <feFlood style={{ floodColor: 'var(--silhouette)' }} result="col" />
             <feComposite in="col" in2="blur" operator="in" result="glow" />
             <feMerge>
               <feMergeNode in="glow" />

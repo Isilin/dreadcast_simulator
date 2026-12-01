@@ -39,6 +39,13 @@ const searchLabels: Partial<Record<CatalogueFilter, string>> = {
   drugs: 'Rechercher une drogue',
 };
 
+/** Shorter than the label: "Rechercher un équipemen" in a narrow catalogue. */
+const searchPlaceholders: Partial<Record<CatalogueFilter, string>> = {
+  equipment: 'Nom de l’équipement',
+  kits: 'Nom du kit',
+  drugs: 'Nom de la drogue',
+};
+
 const catalogueTabs: { tab: CatalogueTab; label: string }[] = [
   { tab: 'equipment', label: 'Équipement' },
   { tab: 'drugs', label: 'Drogues' },
@@ -100,7 +107,7 @@ export const CatalogueFilters = ({
             className={styles.search}
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder={searchLabel}
+            placeholder={searchPlaceholders[catalogueFilter]}
           />
         </>
       ) : null}
