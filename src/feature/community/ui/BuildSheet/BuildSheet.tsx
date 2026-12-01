@@ -11,6 +11,7 @@ import styles from './BuildSheet.module.css';
 import { ItemSpotValue, StatValues, type Stat } from '@/domain';
 import type { BuildSnapshot } from '@/feature/persistence';
 import { GENDER_LABELS, formatRace } from '@/feature/profile';
+import { STAT_GROUPS, getStatSheetLabel } from '@/feature/stats';
 import { useTitleNames } from '@/feature/title';
 import { UiImage } from '@/ui';
 
@@ -58,14 +59,92 @@ export const BuildSheet = ({ snapshot, catalogs, stats }: BuildSheetProps) => {
 
   return (
     <div className={styles.sheet}>
-      <section className={styles.block} aria-labelledby="sheet-profile">
-        <h2 id="sheet-profile" className={styles.heading}>
+      {/* Who the character is, in one row: four short facts did not each
+          need a panel stretched to the height of the equipment list. */}
+      <section className={styles.summary} aria-labelledby="sheet-profile">
+        <h2 id="sheet-profile" className="visuallyHidden">
           Profil
         </h2>
-        <p className={styles.profile}>
-          {formatRace(snapshot.profile.race)} ·{' '}
-          {GENDER_LABELS[snapshot.profile.gender]}
-        </p>
+        <dl className={styles.facts}>
+          <div>
+            <dt>Profil</dt>
+            <dd className={styles.profile}>
+              {formatRace(snapshot.profile.race)} ·{' '}
+              {GENDER_LABELS[snapshot.profile.gender]}
+            </dd>
+          </div>
+          <div>
+            <dt>Drogue</dt>
+            <dd>{restored.drug?.name ?? 'Aucune'}</dd>
+          </div>
+          <div className={styles.factWide}>
+            <dt>Implants</dt>
+            <dd>
+              {installedImplants.length > 0 ? (
+                <ul className={styles.chips}>
+                  {installedImplants.map(([name, level]) => (
+                    <li key={name}>
+                      {name} <strong>{level}</strong>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span className={styles.empty}>Aucun</span>
+              )}
+            </dd>
+          </div>
+          <div className={styles.factWide}>
+            <dt>Titres</dt>
+            <dd>
+              {titles.length > 0 ? (
+                <ul className={styles.chips}>
+                  {titles.map((name) => (
+                    <li key={name}>{name}</li>
+                  ))}
+                </ul>
+              ) : (
+                <span className={styles.empty}>Aucun</span>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      {/* The outcome before the recipe: the stats lead, beside the gear. */}
+      <section className={styles.block} aria-labelledby="sheet-stats">
+        <h2 id="sheet-stats" className={styles.heading}>
+          Statistiques
+        </h2>
+        {STAT_GROUPS.map((group) => {
+          // Combat bonuses are rare: only the ones the build has.
+          const groupStats =
+            group.id === 'combat'
+              ? group.stats.filter((stat) => (stats[stat] ?? 0) !== 0)
+              : group.stats;
+          return (
+            <div key={group.id} className={styles.statGroup}>
+              <h3 className={styles.statGroupName}>{group.label}</h3>
+              {groupStats.length > 0 ? (
+                <dl className={styles.stats}>
+                  {groupStats.map((stat) => (
+                    <div
+                      key={stat}
+                      className={styles.stat}
+                      data-empty={(stats[stat] ?? 0) === 0 || undefined}
+                    >
+                      <dt title={StatValues[stat].label}>
+                        {getStatSheetLabel(stat)}
+                      </dt>
+                      <dd>{formatStatValue(stats[stat] ?? 0)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className={styles.empty}>Aucun bonus</p>
+              )}
+            </div>
+          );
+        })}
       </section>
 
       <section className={styles.block} aria-labelledby="sheet-equipment">
@@ -85,7 +164,8 @@ export const BuildSheet = ({ snapshot, catalogs, stats }: BuildSheetProps) => {
                   <div className={styles.item}>
                     <UiImage
                       src={item.image}
-                      alt={item.name}
+                      alt=""
+                      decorative
                       size={44}
                       fit="contain"
                       radius={4}
@@ -120,62 +200,6 @@ export const BuildSheet = ({ snapshot, catalogs, stats }: BuildSheetProps) => {
             );
           })}
         </ul>
-      </section>
-
-      <section className={styles.block} aria-labelledby="sheet-implants">
-        <h2 id="sheet-implants" className={styles.heading}>
-          Implants et drogue
-        </h2>
-        {installedImplants.length > 0 ? (
-          <ul className={styles.implants}>
-            {installedImplants.map(([name, level]) => (
-              <li key={name}>
-                {name} <strong>niv. {level}</strong>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className={styles.empty}>Aucun implant</p>
-        )}
-        <p className={styles.drug}>
-          Drogue : <strong>{restored.drug?.name ?? 'aucune'}</strong>
-        </p>
-      </section>
-
-      <section className={styles.block} aria-labelledby="sheet-titles">
-        <h2 id="sheet-titles" className={styles.heading}>
-          Titres
-        </h2>
-        {titles.length > 0 ? (
-          <ul className={styles.implants}>
-            {titles.map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
-        ) : (
-          <p className={styles.empty}>Aucun titre</p>
-        )}
-      </section>
-
-      <section className={styles.block} aria-labelledby="sheet-stats">
-        <h2 id="sheet-stats" className={styles.heading}>
-          Statistiques
-        </h2>
-        <dl className={styles.stats}>
-          {(Object.keys(StatValues) as Stat[]).map((stat) => (
-            <div key={stat} className={styles.stat}>
-              <dt>
-                <abbr title={StatValues[stat].label}>
-                  {StatValues[stat].tag}
-                </abbr>
-                <span className={styles.statLabel}>
-                  {StatValues[stat].label}
-                </span>
-              </dt>
-              <dd>{formatStatValue(stats[stat] ?? 0)}</dd>
-            </div>
-          ))}
-        </dl>
       </section>
     </div>
   );

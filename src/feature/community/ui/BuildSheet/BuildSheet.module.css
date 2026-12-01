@@ -1,7 +1,72 @@
+/* Summary across the top, then the stats beside the gear. Columns start
+   at their own height: no panel stretched to match its neighbour. */
 .sheet {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
   gap: var(--space-3);
+}
+
+.summary {
+  composes: panel from '../community.controls.module.css';
+  grid-column: 1 / -1;
+  padding: var(--space-3);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+}
+
+.facts > div {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Implants and titles take the room left once the short facts are in. */
+.facts > .factWide {
+  flex: 1 1 240px;
+}
+
+.facts dt {
+  color: var(--text-secondary);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 0;
+  font: 600 var(--type-ui)/1.4 var(--font-data);
+}
+
+.facts dd.profile {
+  font: 700 16px/1.3 var(--font-display);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 2px var(--space-2);
+  border-radius: var(--rounded-radius);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font: 500 var(--type-caption)/1.4 var(--font-data);
+}
+
+.chips strong {
+  color: var(--action-primary-strong);
 }
 
 .block {
@@ -20,9 +85,55 @@
   text-transform: uppercase;
 }
 
-.profile {
+.statGroup {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.statGroup + .statGroup {
+  margin-top: var(--space-2);
+}
+
+.statGroupName {
   margin: 0;
-  font: 700 16px/1.2 var(--font-display);
+  color: var(--text-primary);
+  font: 700 var(--type-caption)/1.2 var(--font-data);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 2px var(--space-3);
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font: 400 var(--type-caption)/1.3 var(--font-data);
+}
+
+.stat dt {
+  min-width: 0;
+  color: var(--text-secondary);
+}
+
+.stat dd {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat[data-empty] dd {
+  color: var(--text-secondary);
+  font-weight: 400;
 }
 
 .slots {
@@ -95,68 +206,9 @@
   font: 500 var(--type-caption)/1.3 var(--font-data);
 }
 
-.implants {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: 400 var(--type-caption)/1.4 var(--font-data);
-}
-
-.implants strong {
-  color: var(--action-primary-strong);
-}
-
-.drug {
-  margin: 0;
-  font: 400 var(--type-caption)/1.4 var(--font-data);
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--space-1);
-  margin: 0;
-}
-
-.stat {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--small-radius);
-  background: var(--surface-sunken);
-  font: 400 var(--type-caption)/1.3 var(--font-data);
-}
-
-.stat dt {
-  display: flex;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.stat abbr {
-  color: var(--text-primary);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-/* Wraps rather than "Chance de coup c…": the full name is the point. */
-.statLabel {
-  color: var(--text-secondary);
-}
-
-.stat dd {
-  margin: 0;
-  font-weight: 700;
-}
-
 @media (max-width: 900px) {
   .sheet {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .slot {
