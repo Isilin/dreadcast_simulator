@@ -6,10 +6,15 @@ import {
   EMPTY_KIT_FILTERS,
   getBonusStats,
 } from '../../model/catalogue-filters.rules';
-import { CATALOGUE_ELEMENT_ID } from '../../model/stacked-layout';
+import {
+  CATALOGUE_ELEMENT_ID,
+  getSlotElement,
+  revealInStackedLayout,
+} from '../../model/stacked-layout';
 import {
   type CatalogueFilter,
   type CatalogueTab,
+  workbenchSlotLabels,
 } from '../../model/workbench.types';
 import { CatalogueFilters } from './CatalogueFilters';
 import { CatalogueGrid } from './CatalogueGrid';
@@ -170,6 +175,41 @@ export const CataloguePanel = ({
         onSelectCatalogueTab={onSelectCatalogueTab}
         onSelectEquipmentSpot={onSelectEquipmentSpot}
       />
+      {/* Phones: the board is a long scroll away below this list. The bar
+          keeps what the list is for (and the tech left for kits) in view,
+          with the way back. Hidden when both sit side by side. */}
+      <div className={styles.stackedBar}>
+        <span className={styles.stackedContext}>
+          {catalogueFilter === 'kits' && activeItem ? (
+            <>
+              Tech restante{' '}
+              <strong data-over={remainingTech < 0 || undefined}>
+                {remainingTech}
+              </strong>{' '}
+              / {activeItem.tech}
+            </>
+          ) : catalogueFilter === 'drugs' ? (
+            'Emplacement drogue'
+          ) : (
+            workbenchSlotLabels[activeSpot]
+          )}
+        </span>
+        <button
+          type="button"
+          className={styles.stackedBack}
+          onClick={() =>
+            revealInStackedLayout(
+              () =>
+                getSlotElement(
+                  catalogueFilter === 'drugs' ? 'drug' : activeSpot,
+                ),
+              'center',
+            )
+          }
+        >
+          Aller au poste
+        </button>
+      </div>
       {catalogueFilter === 'implants' ? (
         <div className={styles.listPanel}>
           <ImplantsPanel />

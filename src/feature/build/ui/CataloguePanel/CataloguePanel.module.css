@@ -325,15 +325,67 @@
   font: 400 var(--type-caption)/1.5 var(--font-data);
 }
 
+/* Shown only when the catalogue sits above the board, see below. */
+.stackedBar {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .catalogue {
     height: auto;
     overflow: visible;
   }
 
-  .grid,
-  .listPanel {
-    max-height: 60dvh;
+  /* The list flows in the page: a list scrolling inside a scrolling page
+     caught the thumb. */
+  .grid {
+    overflow: visible;
+  }
+
+  .stackedBar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: 0 calc(-1 * var(--space-3)) var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-block: 1px solid var(--border-subtle);
+    background: var(--surface-base);
+  }
+
+  .stackedContext {
+    color: var(--action-primary-strong);
+    font: 600 var(--type-caption)/1.2 var(--font-data);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .stackedContext strong {
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stackedContext strong[data-over] {
+    color: var(--status-danger);
+  }
+
+  .stackedBack {
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--action-primary);
+    border-radius: var(--small-radius);
+    color: var(--action-primary-strong);
+    background: var(--action-primary-muted);
+    font: 600 var(--type-caption)/1 var(--font-data);
+    cursor: pointer;
+  }
+
+  .stackedBack:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 
   .grid:not([data-density='list']) {

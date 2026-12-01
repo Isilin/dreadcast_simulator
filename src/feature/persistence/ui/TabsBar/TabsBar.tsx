@@ -15,6 +15,19 @@ const savedAtFormatter = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'short',
   timeStyle: 'short',
 });
+const savedTimeFormatter = new Intl.DateTimeFormat('fr-FR', {
+  timeStyle: 'short',
+});
+const savedDayFormatter = new Intl.DateTimeFormat('fr-FR', {
+  day: '2-digit',
+  month: '2-digit',
+});
+
+/** The hour for a save made today, the day otherwise: fits a phone row. */
+const formatShortSavedAt = (date: Date) =>
+  date.toDateString() === new Date().toDateString()
+    ? savedTimeFormatter.format(date)
+    : savedDayFormatter.format(date);
 
 export const TabsBar = ({ persistence }: TabsBarProps) => {
   const navigate = useNavigate();
@@ -56,9 +69,24 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
     }
     const savedAt = builds[slot]?.savedAt;
     if (savedAt) {
-      return `Enregistré le ${savedAtFormatter.format(new Date(savedAt))}`;
+      const date = new Date(savedAt);
+      return (
+        <>
+          <span className={styles.long}>
+            Enregistré le {savedAtFormatter.format(date)}
+          </span>
+          <span className={styles.short}>
+            Enregistré {formatShortSavedAt(date)}
+          </span>
+        </>
+      );
     }
-    return <span className={styles.empty}>Pas encore enregistré</span>;
+    return (
+      <span className={styles.empty}>
+        <span className={styles.long}>Pas encore enregistré</span>
+        <span className={styles.short}>Non enregistré</span>
+      </span>
+    );
   };
 
   // The next free slot, while it has no build yet: the + opens it.

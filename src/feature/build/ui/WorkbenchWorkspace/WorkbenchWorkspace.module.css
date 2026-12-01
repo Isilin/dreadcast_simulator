@@ -152,3 +152,18 @@
     overflow: visible;
   }
 }
+
+/* The start hint names the gesture the screen offers. */
+.pointerCoarse {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .pointerFine {
+    display: none;
+  }
+
+  .pointerCoarse {
+    display: inline;
+  }
+}
