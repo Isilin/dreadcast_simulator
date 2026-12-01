@@ -1,8 +1,4 @@
-import type {
-  SubscriptionPlan,
-  SubscriptionPlanCode,
-  SubscriptionRecord,
-} from '../model';
+import type { SubscriptionPlan, SubscriptionRecord } from '../model';
 import {
   SUBSCRIPTION_REPOSITORY_ERROR_CODE,
   SubscriptionRepositoryError,
@@ -66,47 +62,4 @@ export const fetchSubscriptionPlans = async (
   );
 
   return plans.map(toPlanDomain);
-};
-
-export const createSubscription = async (
-  planCode: SubscriptionPlanCode,
-): Promise<SubscriptionRecord> => {
-  await ensureSession();
-  const subscription = await callApi(
-    (client) => client.api.subscriptions.$post({ json: { planCode } }),
-    {
-      ErrorClass: SubscriptionRepositoryError,
-      failed: {
-        code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.CREATE_SUBSCRIPTION_FAILED,
-        message: 'Impossible d’envoyer cette demande d’abonnement.',
-      },
-      invalid: {
-        code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.INVALID_SUBSCRIPTION_PAYLOAD,
-        message: 'La demande d’abonnement reçue est illisible.',
-      },
-      apiMessage: true,
-    },
-  );
-
-  return toDomain(subscription);
-};
-
-/** Withdraws a request an admin has not validated yet. */
-export const cancelSubscription = async (id: string): Promise<void> => {
-  await ensureSession();
-  await callApi(
-    (client) => client.api.subscriptions[':id'].$delete({ param: { id } }),
-    {
-      ErrorClass: SubscriptionRepositoryError,
-      failed: {
-        code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.CANCEL_SUBSCRIPTION_FAILED,
-        message: 'Impossible d’annuler cette demande.',
-      },
-      invalid: {
-        code: SUBSCRIPTION_REPOSITORY_ERROR_CODE.INVALID_CANCEL_PAYLOAD,
-        message: 'La réponse à l’annulation est invalide.',
-      },
-      apiMessage: true,
-    },
-  );
 };

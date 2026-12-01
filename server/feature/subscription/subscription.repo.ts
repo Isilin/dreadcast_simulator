@@ -1,31 +1,49 @@
 import type { SubscriptionDateRange } from './subscription.rules.js';
-import type { Subscription, SubscriptionPlan } from './subscription.schema.js';
+import type {
+  AdminPlan,
+  AdminSubscription,
+  Player,
+  Subscription,
+  SubscriptionPlan,
+} from './subscription.schema.js';
 
 /** Plans anyone can read, signed in or not: the prices are public. */
 export interface SubscriptionPlansRepo {
   readonly activePlans: () => Promise<ReadonlyArray<SubscriptionPlan>>;
 }
 
-/** Subscriptions of one user. */
+/** Subscriptions of one player (granted by admins, read only). */
 export interface SubscriptionRepo {
-  readonly activePlans: () => Promise<ReadonlyArray<SubscriptionPlan>>;
-  /** Fails with NO_ROWS when no active plan has this code. */
-  readonly activePlan: (code: string) => Promise<SubscriptionPlan>;
   /** Most recent first. */
   readonly listMine: () => Promise<ReadonlyArray<Subscription>>;
-  /**
-   * Same rule as private.has_active_subscription(): validated and not
-   * expired.
-   */
+  /** Same rule as private.has_active_subscription(): started, not over. */
   readonly hasActive: () => Promise<boolean>;
-  /** Creates a pending subscription, validated later by an admin. */
-  readonly create: (
-    plan: SubscriptionPlan,
+}
+
+/** What an admin manages: the subscriptions of players and the shop links. */
+export interface SubscriptionAdminRepo {
+  /** By name. */
+  readonly players: () => Promise<ReadonlyArray<Player>>;
+  /** Every subscription, most recent start first. */
+  readonly subscriptions: () => Promise<ReadonlyArray<AdminSubscription>>;
+  /** Every plan, inactive ones included. */
+  readonly plans: () => Promise<ReadonlyArray<AdminPlan>>;
+  /** null when no player has this id. */
+  readonly player: (dreadcastId: string) => Promise<Player | null>;
+  /** A player who never signed in (their name follows dc-auth later). */
+  readonly createPlayer: (dreadcastId: string, name: string) => Promise<Player>;
+  /** End dates of the subscriptions of a player. */
+  readonly endsOf: (dreadcastId: string) => Promise<ReadonlyArray<string>>;
+  readonly grant: (
+    dreadcastId: string,
+    plan: AdminPlan,
     range: SubscriptionDateRange,
-  ) => Promise<Subscription>;
-  /**
-   * Withdraws one of the user's pending requests; false when there is none
-   * with this id (unknown, someone else's, or already validated).
-   */
-  readonly cancelPending: (id: string) => Promise<boolean>;
+  ) => Promise<AdminSubscription>;
+  /** false when no subscription has this id. */
+  readonly revoke: (id: string) => Promise<boolean>;
+  /** null when no plan has this code. */
+  readonly setPurchaseUrl: (
+    code: string,
+    purchaseUrl: string,
+  ) => Promise<AdminPlan | null>;
 }

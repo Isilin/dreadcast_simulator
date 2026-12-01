@@ -9,6 +9,7 @@ import {
   community_favorite,
   community_review,
   game_version,
+  player,
 } from '../../db/schema.js';
 import { arrayLiteral, jsonParam, jsonRows } from '../../db/sql.js';
 import type { User } from '../../platform/auth.js';
@@ -47,7 +48,8 @@ const previewFields = {
   rating_avg: Numeric.nullable(),
   published_at: z.string(),
   content_updated_at: z.string(),
-  author_pseudo: z.string(),
+  author_id: z.string(),
+  author_name: z.string(),
 };
 
 const decodeSearchRows = decodeRows(
@@ -142,7 +144,7 @@ export const makeCommunityRepo =
   (user: User): CommunityRepo => {
     const asUser = <A>(work: (tx: Tx) => Promise<A>) =>
       withUser(db, user, work);
-    const mine = eq(community_build.author_id, user.userId);
+    const mine = eq(community_build.author_id, user.dreadcastId);
 
     return {
       search: (params) =>
@@ -167,7 +169,7 @@ export const makeCommunityRepo =
                 p_implants => ${arrayLiteral(emptyToNull(params.implants))}::text[],
                 p_drug_ids => ${arrayLiteral(emptyToNull(params.drugIds))}::text[],
                 p_item_ids => ${arrayLiteral(emptyToNull(params.itemIds))}::text[],
-                p_author_id => ${null}::uuid,
+                p_author_id => ${null}::text,
                 p_favorites_only => ${params.favoritesOnly ?? false}::boolean,
                 p_ids => ${arrayLiteral(emptyToNull(params.ids))}::uuid[],
                 p_sort => ${params.sort ?? 'trending'}::text,
@@ -278,7 +280,7 @@ export const makeCommunityRepo =
         asUser(async (tx) => {
           await tx
             .insert(community_favorite)
-            .values({ publication_id: id, user_id: user.userId });
+            .values({ publication_id: id, user_id: user.dreadcastId });
         }),
       removeFavorite: (id) =>
         asUser(async (tx) => {
@@ -287,7 +289,7 @@ export const makeCommunityRepo =
             .where(
               and(
                 eq(community_favorite.publication_id, id),
-                eq(community_favorite.user_id, user.userId),
+                eq(community_favorite.user_id, user.dreadcastId),
               ),
             );
         }),
@@ -329,7 +331,7 @@ export const makeReviewRepo =
     const myReviewOn = (publicationId: string) =>
       and(
         onPublication(publicationId),
-        eq(community_review.reviewer_id, user.userId),
+        eq(community_review.reviewer_id, user.dreadcastId),
       );
 
     return {
@@ -345,8 +347,12 @@ export const makeReviewRepo =
       page: (publicationId, from, size) =>
         asUser(async (tx) => {
           const rows = await tx
-            .select(REVIEW_COLUMNS)
+            .select({ ...REVIEW_COLUMNS, reviewer_name: player.name })
             .from(community_review)
+            .innerJoin(
+              player,
+              eq(player.dreadcast_id, community_review.reviewer_id),
+            )
             .where(onPublication(publicationId))
             .orderBy(
               desc(community_review.updated_at),
@@ -377,7 +383,7 @@ export const makeReviewRepo =
               .insert(community_review)
               .values({
                 publication_id: publicationId,
-                reviewer_id: user.userId,
+                reviewer_id: user.dreadcastId,
                 stars,
                 body,
               })

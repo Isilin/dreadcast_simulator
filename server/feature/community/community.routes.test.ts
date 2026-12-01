@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { DbError } from '../../platform/db-error.js';
-import {
-  makeTestApi,
-  TEST_USER_ID,
-  VALID_TOKEN,
-} from '../../testing/test-api.js';
+import { makeTestApi, TEST_USER, VALID_TOKEN } from '../../testing/test-api.js';
 import type { BuildRow } from '../build/build.rules.js';
 import type {
   PreviewRow,
@@ -17,7 +13,8 @@ import { STAT_KEYS } from './community.schema.js';
 
 const PUBLICATION_ID = '22222222-2222-4222-8222-222222222222';
 const OTHER_ID = '33333333-3333-4333-8333-333333333333';
-const AUTHOR_ID = '44444444-4444-4444-8444-444444444444';
+const AUTHOR_ID = '44444';
+const TEST_USER_ID = TEST_USER.dreadcastId;
 
 const previewRow = (overrides: Partial<PreviewRow> = {}): PreviewRow => ({
   id: PUBLICATION_ID,
@@ -35,7 +32,8 @@ const previewRow = (overrides: Partial<PreviewRow> = {}): PreviewRow => ({
   rating_avg: '4.50',
   published_at: '2026-09-01T00:00:00Z',
   content_updated_at: '2026-09-10T00:00:00Z',
-  author_pseudo: 'Zoé',
+  author_id: AUTHOR_ID,
+  author_name: 'Zoé',
   ...overrides,
 });
 
@@ -54,7 +52,6 @@ const zeroStats = () =>
 // --- Mutable fake state, reset before each test ------------------------------
 
 let subscriber = true;
-let pseudo: string | null = 'Moi';
 let searchRows: SearchRow[] = [];
 let lastSearch: SearchParams | undefined;
 let publishedStats: Readonly<Record<string, number>> | undefined;
@@ -68,7 +65,6 @@ let insertedSnapshot: unknown;
 
 beforeEach(() => {
   subscriber = true;
-  pseudo = 'Moi';
   searchRows = [searchRow()];
   lastSearch = undefined;
   publishedStats = undefined;
@@ -93,11 +89,6 @@ const reviewRow = (overrides: Partial<ReviewRow> = {}): ReviewRow => ({
 
 const request = makeTestApi({
   subscriptions: { hasActive: async () => subscriber },
-  profile: {
-    pseudo: async () => pseudo,
-    pseudosOf: async (ids) =>
-      new Map(ids.filter((id) => id === 'r-known').map((id) => [id, 'Connu'])),
-  },
   builds: {
     listOrdered: async () => [...ownBuilds],
     insert: async (snapshot, savedAt) => {
@@ -148,8 +139,14 @@ const request = makeTestApi({
     mine: async () => myReviewRow,
     page: async () => ({
       rows: [
-        reviewRow({ id: 'r1', reviewer_id: 'r-known' }),
-        reviewRow({ id: 'r2', reviewer_id: 'r-gone' }),
+        {
+          ...reviewRow({ id: 'r1', reviewer_id: '55555' }),
+          reviewer_name: 'Connu',
+        },
+        {
+          ...reviewRow({ id: 'r2', reviewer_id: '66666' }),
+          reviewer_name: 'Autre',
+        },
       ],
       total: 2,
     }),
@@ -328,7 +325,12 @@ describe('GET /api/community/builds/:id (detail)', () => {
       locked: false,
       is_subscriber: true,
       content: { snapshot: { name: 'Tank' } },
-      my_review: { reviewer_pseudo: 'Moi', is_mine: true, outdated: true },
+      my_review: {
+        reviewer_id: TEST_USER_ID,
+        reviewer_name: TEST_USER.name,
+        is_mine: true,
+        outdated: true,
+      },
     });
   });
 });
@@ -377,7 +379,7 @@ describe('publication management', () => {
 });
 
 describe('reviews', () => {
-  it('lists the reviews with the reviewer pseudos', async () => {
+  it('lists the reviews with the names of the reviewers', async () => {
     const response = await request(
       `/api/community/builds/${PUBLICATION_ID}/reviews?page=abc`,
       auth,
@@ -388,7 +390,10 @@ describe('reviews', () => {
       total: 2,
       page: 1,
       page_size: 20,
-      items: [{ reviewer_pseudo: 'Connu' }, { reviewer_pseudo: 'Anonyme' }],
+      items: [
+        { reviewer_id: '55555', reviewer_name: 'Connu' },
+        { reviewer_id: '66666', reviewer_name: 'Autre' },
+      ],
     });
   });
 
@@ -434,7 +439,6 @@ describe('reviews', () => {
       () => (header = { author_id: TEST_USER_ID, content_updated_at: '' }),
     ],
     ['SUBSCRIPTION_REQUIRED', () => (subscriber = false)],
-    ['PSEUDO_REQUIRED', () => (pseudo = null)],
   ])('refuses with %s', async (code, arrange) => {
     arrange();
     const response = await saveReview({ stars: 4 });

@@ -3,16 +3,16 @@ import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
 import { readDatabaseConfig } from '../platform/config.js';
-import { setupPreviewDatabase, type PreviewAccount } from './preview.js';
+import { setupPreviewDatabase } from './preview.js';
 
 /**
  * Build step of the Vercel preview deployments (vercel.json buildCommand).
  *
  * The Neon integration gives each Git branch its own database branch
  * ("Create database branch for deployment") and injects its URLs into the
- * deployment. This migrates that branch, seeds the catalogue, and creates the
- * preview account from PREVIEW_ACCOUNT_EMAIL / PREVIEW_ACCOUNT_PASSWORD (set
- * in Vercel, Preview environment).
+ * deployment. This migrates that branch and seeds the catalogue. Players
+ * sign in through dc-auth's development client (DC_AUTH_* variables of the
+ * Preview environment).
  *
  * Skipped outside preview builds and without a Neon database: a production
  * build never touches a database.
@@ -21,18 +21,6 @@ import { setupPreviewDatabase, type PreviewAccount } from './preview.js';
 const log = (message: string) => console.log(`[preview-setup] ${message}`);
 
 const dir = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-
-const previewAccount = (): PreviewAccount | undefined => {
-  const email = process.env.PREVIEW_ACCOUNT_EMAIL;
-  const password = process.env.PREVIEW_ACCOUNT_PASSWORD;
-  if (email && password) {
-    return { email, password };
-  }
-  if (email || password) {
-    log('PREVIEW_ACCOUNT_EMAIL and PREVIEW_ACCOUNT_PASSWORD go together');
-  }
-  return undefined;
-};
 
 const neonUrl = process.env.DATABASE_URL_UNPOOLED;
 
@@ -56,7 +44,6 @@ if (process.env.VERCEL_ENV !== 'preview') {
       {
         migrationsDir: dir('./migrations'),
         seedsDir: dir('./seeds'),
-        account: previewAccount(),
       },
     );
     log(
@@ -65,7 +52,6 @@ if (process.env.VERCEL_ENV !== 'preview') {
         : 'database up to date',
     );
     log(`seeds replayed: ${report.seeds.length}`);
-    log(`preview account: ${report.account ?? 'none'}`);
   } finally {
     await client.end();
   }

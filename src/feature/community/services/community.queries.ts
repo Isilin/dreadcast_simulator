@@ -76,7 +76,7 @@ export const useCommunitySearch = (
 /** Open to guests (shared links): they get the locked preview. */
 export const useCommunityBuild = (id: string) => {
   const { session, isBootstrapping } = useAuthState();
-  const viewer = session?.user.id ?? 'guest';
+  const viewer = session?.user.dreadcastId ?? 'guest';
 
   return useQuery({
     // The viewer is part of the key: signing in or out refetches the access

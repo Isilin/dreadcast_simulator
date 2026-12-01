@@ -1,5 +1,8 @@
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { migrate } from './migrate.js';
@@ -45,4 +48,96 @@ describe('migrations', () => {
       ROLLBACK;
     `);
   }, 60_000);
+
+  describe('0007_player (sign-in through dc-auth)', () => {
+    /** The migrations up to `lastTag`, in a directory of their own. */
+    const migrationsUpTo = async (lastTag: string) => {
+      const dir = await mkdtemp(join(tmpdir(), 'migrations-'));
+      await cp(MIGRATIONS_DIR, dir, { recursive: true });
+      const journalPath = join(dir, 'meta', '_journal.json');
+      const journal = JSON.parse(await readFile(journalPath, 'utf8')) as {
+        entries: Array<{ tag: string }>;
+      };
+      const last = journal.entries.findIndex(({ tag }) => tag === lastTag);
+      journal.entries = journal.entries.slice(0, last + 1);
+      await writeFile(journalPath, JSON.stringify(journal));
+      return dir;
+    };
+
+    const oldAccount = async (email: string) => {
+      const { rows } = await client.query<{ id: string }>(
+        'INSERT INTO auth.users (email) VALUES ($1) RETURNING id',
+        [email],
+      );
+      return rows[0]!.id;
+    };
+
+    let before: string;
+
+    beforeEach(async () => {
+      before = await migrationsUpTo('0006_subscription_plan_label');
+      await migrate(connection(), before);
+      await client.exec(`
+        INSERT INTO public.subscription_plan
+          (code, label, duration_ingame_years, price_cents, sort_order)
+        VALUES ('annual_1', '1 an', 1, 50000, 1);
+      `);
+    }, 60_000);
+
+    afterEach(() => rm(before, { recursive: true, force: true }));
+
+    it('moves the accounts and their data to the Dreadcast ids', async () => {
+      const pelagia = await oldAccount('pelagia.nomura@imperium.dc');
+      const omen = await oldAccount('Omen.Saeji@imperium.dc');
+      const judson = await oldAccount('judson@imperium.dc');
+      const preview = await oldAccount('preview@example.com');
+      for (const user of [pelagia, omen, judson, preview]) {
+        await client.query(
+          `INSERT INTO public.build (user_id, snapshot) VALUES ($1, '{}')`,
+          [user],
+        );
+      }
+      await client.query(
+        `INSERT INTO public.subscription
+           (user_id, plan_code, plan_name, price_cents, starts_at, ends_at, status, validated_at, validated_by)
+         VALUES ($1, 'annual_1', '1 an', 50000, now(), now() + interval '1 month', 'validated', now(), $2),
+                ($1, 'annual_1', '1 an', 50000, now(), now() + interval '1 month', 'pending', NULL, NULL),
+                ($2, 'annual_1', '1 an', 50000, now(), now() + interval '1 month', 'validated', now(), $3)`,
+        [omen, pelagia, preview],
+      );
+
+      await migrate(connection(), MIGRATIONS_DIR);
+
+      const players = await client.query(
+        'SELECT dreadcast_id, name, role FROM public.player ORDER BY dreadcast_id',
+      );
+      expect(players.rows).toEqual([
+        { dreadcast_id: '01609', name: 'Omen', role: 'user' },
+        { dreadcast_id: '76113', name: 'Pelagia', role: 'admin' },
+      ]);
+      const builds = await client.query(
+        'SELECT user_id FROM public.build ORDER BY user_id',
+      );
+      expect(builds.rows).toEqual([{ user_id: '01609' }, { user_id: '76113' }]);
+      const subscriptions = await client.query(
+        'SELECT user_id, granted_by FROM public.subscription ORDER BY user_id',
+      );
+      expect(subscriptions.rows).toEqual([
+        { user_id: '01609', granted_by: '76113' },
+        { user_id: '76113', granted_by: null },
+      ]);
+      const auth = await client.query(
+        "SELECT to_regnamespace('auth') IS NULL AS gone",
+      );
+      expect(auth.rows[0]).toEqual({ gone: true });
+    }, 60_000);
+
+    it('stops when a production account has no Dreadcast id', async () => {
+      await oldAccount('inconnu@imperium.dc');
+
+      await expect(migrate(connection(), MIGRATIONS_DIR)).rejects.toThrow(
+        /inconnu@imperium\.dc/,
+      );
+    }, 60_000);
+  });
 });

@@ -1,18 +1,22 @@
 import type { SubscriptionRecord } from './subscription.types';
 
-type SubscriptionState = Pick<SubscriptionRecord, 'status' | 'endsAt'>;
+type SubscriptionState = Pick<SubscriptionRecord, 'startsAt' | 'endsAt'>;
+
+const timestamp = (value: string) => new Date(value).getTime();
 
 /**
- * Same rule as the API and private.has_active_subscription(): validated and
- * not expired.
+ * Same rule as the API and private.has_active_subscription(): started and
+ * not over.
  */
 export const isSubscriptionActive = (
   subscription: SubscriptionState,
   now = Date.now(),
 ): boolean => {
-  if (subscription.status !== 'validated') return false;
-  const endTimestamp = new Date(subscription.endsAt).getTime();
-  return Number.isFinite(endTimestamp) && endTimestamp >= now;
+  const start = timestamp(subscription.startsAt);
+  const end = timestamp(subscription.endsAt);
+  return (
+    Number.isFinite(start) && Number.isFinite(end) && start <= now && end >= now
+  );
 };
 
 export const getActiveSubscription = <T extends SubscriptionState>(
@@ -21,15 +25,12 @@ export const getActiveSubscription = <T extends SubscriptionState>(
 ): T | undefined =>
   subscriptions.find((subscription) => isSubscriptionActive(subscription, now));
 
-/** Requests still waiting for an admin, oldest first. */
-export const getPendingSubscriptions = <
-  T extends Pick<SubscriptionRecord, 'status' | 'createdAt' | 'startsAt'>,
->(
+/** Subscriptions that start later (a renewal), soonest first. */
+export const getUpcomingSubscriptions = <T extends SubscriptionState>(
   subscriptions: ReadonlyArray<T>,
+  now = Date.now(),
 ): T[] =>
   subscriptions
-    .filter(({ status }) => status === 'pending')
+    .filter(({ startsAt }) => timestamp(startsAt) > now)
     // filter() already made a copy: sorting it leaves the input untouched.
-    .sort((a, b) =>
-      (a.createdAt || a.startsAt).localeCompare(b.createdAt || b.startsAt),
-    );
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));

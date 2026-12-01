@@ -15,9 +15,9 @@ export const SubscriptionHero = () => {
       <p className={styles.overline}>Plans Premium</p>
       <h1 className={styles.title}>Abonnement</h1>
       <p className={styles.subtitle}>
-        Choisissez une durée et envoyez la demande, puis versez les crédits dans
-        le jeu : un administrateur active l’abonnement après vérification. 1 an
-        en jeu correspond à 1 mois réel.
+        Achetez la durée de votre choix sur la boutique : un administrateur
+        active ensuite l’abonnement sur votre personnage. 1 an en jeu correspond
+        à 1 mois réel.
       </p>
       <h2 className={styles.benefitsTitle}>Ce que l’abonnement débloque</h2>
       <ul className={styles.benefits}>

@@ -2,7 +2,7 @@ import { createRoute } from '@hono/zod-openapi';
 import { z } from '@hono/zod-openapi';
 import type { ZodError } from 'zod';
 
-import type { AuthMiddlewares, User } from '../../platform/auth.js';
+import type { Auth, User } from '../../platform/auth.js';
 import { noStore, publicCache } from '../../platform/cache.js';
 import { isDbError, mapDbError } from '../../platform/db-error.js';
 import { ALL_ERRORS, errorResponses } from '../../platform/http-errors.js';
@@ -16,7 +16,6 @@ import {
 } from '../../platform/router.js';
 import type { BuildRepo } from '../build/build.repo.js';
 import { parseSnapshot } from '../build/build.rules.js';
-import type { ProfileRepo } from '../profile/profile.repo.js';
 import type { SubscriptionRepo } from '../subscription/subscription.repo.js';
 import {
   communityError,
@@ -73,7 +72,6 @@ export interface CommunityDeps {
   readonly reviews: (user: User) => ReviewRepo;
   readonly builds: (user: User) => BuildRepo;
   readonly subscriptions: (user: User) => SubscriptionRepo;
-  readonly profiles: (user: User) => ProfileRepo;
 }
 
 /**
@@ -102,7 +100,7 @@ const anyError = errorResponses(...ALL_ERRORS);
  */
 export const communityRoutes = (
   deps: CommunityDeps,
-  { requireUser, optionalUser }: AuthMiddlewares,
+  { requireUser, optionalUser }: Auth,
 ) => {
   /** Signed-in route; `invalid` picks the error of a validation failure. */
   const signedIn = (
@@ -143,7 +141,7 @@ export const communityRoutes = (
     user: User,
     id: string,
   ): Promise<BuildDetail> => {
-    const [search, content, subscriber, myReview, pseudo] = await Promise.all([
+    const [search, content, subscriber, myReview] = await Promise.all([
       mapDbError(
         deps
           .community(user)
@@ -153,7 +151,6 @@ export const communityRoutes = (
       deps.community(user).content(id),
       isSubscriber(user),
       deps.reviews(user).mine(id),
-      deps.profiles(user).pseudo(),
     ]);
 
     const row = search.rows[0];
@@ -171,8 +168,8 @@ export const communityRoutes = (
       my_review: myReview
         ? toReviewDto(
             myReview,
-            pseudo ?? '',
-            user.userId,
+            user.name,
+            user.dreadcastId,
             row.content_updated_at,
           )
         : null,
@@ -495,24 +492,21 @@ export const communityRoutes = (
         requireHeader(user, id),
         isSubscriber(user),
       ]);
-      if (!subscriber && header.author_id !== user.userId) {
+      if (!subscriber && header.author_id !== user.dreadcastId) {
         throw communityError('SUBSCRIPTION_REQUIRED');
       }
 
       const { rows, total } = await deps
         .reviews(user)
         .page(id, (page - 1) * REVIEWS_PAGE_SIZE, REVIEWS_PAGE_SIZE);
-      const pseudos = await deps
-        .profiles(user)
-        .pseudosOf([...new Set(rows.map((row) => row.reviewer_id))]);
 
       return c.json(
         {
           items: rows.map((row) =>
             toReviewDto(
               row,
-              pseudos.get(row.reviewer_id) ?? 'Anonyme',
-              user.userId,
+              row.reviewer_name,
+              user.dreadcastId,
               header.content_updated_at,
             ),
           ),
@@ -527,20 +521,16 @@ export const communityRoutes = (
       const { user } = c.var;
       const { id } = c.req.valid('param');
       const payload = c.req.valid('json');
-      const [header, subscriber, pseudo] = await Promise.all([
+      const [header, subscriber] = await Promise.all([
         requireHeader(user, id),
         isSubscriber(user),
-        deps.profiles(user).pseudo(),
       ]);
 
-      if (header.author_id === user.userId) {
+      if (header.author_id === user.dreadcastId) {
         throw communityError('SELF_REVIEW');
       }
       if (!subscriber) {
         throw communityError('SUBSCRIPTION_REQUIRED');
-      }
-      if (!pseudo) {
-        throw communityError('PSEUDO_REQUIRED');
       }
 
       const { stars } = payload;
@@ -570,7 +560,12 @@ export const communityRoutes = (
         throw communityError('FORBIDDEN');
       }
       return c.json(
-        toReviewDto(saved, pseudo, user.userId, header.content_updated_at),
+        toReviewDto(
+          saved,
+          user.name,
+          user.dreadcastId,
+          header.content_updated_at,
+        ),
         200,
       );
     })

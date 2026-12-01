@@ -84,7 +84,7 @@ export const CommunityFilters = ({
             id={`${idPrefix}-query`}
             type="search"
             className={styles.input}
-            placeholder="Titre ou pseudo"
+            placeholder="Titre, auteur ou id"
             value={query}
             maxLength={64}
             onChange={(event) => setQuery(event.target.value)}

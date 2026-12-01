@@ -129,10 +129,10 @@ export default defineConfig(({ mode }) => ({
       '.claude/**',
     ],
   },
-  // `vp pack`: the Node server and the admin CLI with their dependencies, so
-  // the Docker image needs no node_modules.
+  // `vp pack`: the Node server with its dependencies, so the Docker image
+  // needs no node_modules.
   pack: {
-    entry: { index: 'server/node.ts', admin: 'server/admin/admin.ts' },
+    entry: { index: 'server/node.ts' },
     outDir: 'dist-server',
     platform: 'node',
     format: 'esm',

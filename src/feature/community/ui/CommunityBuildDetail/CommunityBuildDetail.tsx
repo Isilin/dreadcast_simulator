@@ -34,6 +34,7 @@ import { GENDER_LABELS, formatRace } from '@/feature/profile';
 import { useActiveSubscription } from '@/feature/subscription';
 import { Modal, Spinner } from '@/ui';
 import { useDocumentTitle } from '@/utils/document-title';
+import { formatPlayer } from '@/utils/player';
 import Routes from '@/utils/routes';
 
 const LOCKED_DETAIL_TEXT =
@@ -157,7 +158,7 @@ export const CommunityBuildDetail = ({ id }: CommunityBuildDetailProps) => {
         </div>
         <h1 className={styles.title}>{summary.title}</h1>
         <p className={styles.meta}>
-          par <strong>{summary.authorPseudo}</strong> ·{' '}
+          par <strong>{formatPlayer(summary.author)}</strong> ·{' '}
           {formatRace(summary.race)}{' '}
           {GENDER_LABELS[summary.gender].toLowerCase()} ·{' '}
           {describeWeapons(summary.weaponTypes, summary.hasHealWeapon)}

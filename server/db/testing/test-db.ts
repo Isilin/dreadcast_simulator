@@ -63,12 +63,13 @@ export const makeTestDb = async ({
   };
 };
 
-/** Claims of a user without admin metadata. */
-export const userClaims = (userId: string) => ({
-  userId,
-  email: `${userId}@example.com`,
-  appMetadata: {},
-});
+/** A player as the server sees it once signed in (see platform/auth.ts). */
+export const playerUser = (
+  dreadcastId: string,
+  role: 'admin' | 'user' = 'user',
+) => ({ dreadcastId, name: `Joueur ${dreadcastId}`, role });
+
+export const SHOP_URL = 'https://shop.example/plans';
 
 /** An active plan (admins create them). */
 export const createPlan = async (
@@ -77,40 +78,41 @@ export const createPlan = async (
 ): Promise<void> => {
   await admin.query(
     `INSERT INTO public.subscription_plan
-       (code, label, duration_ingame_years, price_cents, sort_order, is_active)
-     VALUES ($1, 'Un mois', 1, 1000, 1, true)`,
-    [code],
+       (code, label, duration_ingame_years, price_cents, sort_order, is_active, purchase_url)
+     VALUES ($1, 'Un mois', 1, 1000, 1, true, $2)`,
+    [code, SHOP_URL],
   );
 };
 
-/** A validated, running subscription (as validated by an admin). */
+/** A running subscription (as granted by an admin). */
 export const subscribe = async (
   { admin }: TestDb,
-  userId: string,
+  dreadcastId: string,
   planCode = 'month',
 ): Promise<void> => {
   await admin.query(
     `INSERT INTO public.subscription
-       (user_id, plan_code, plan_name, price_cents, starts_at, ends_at, status, validated_at)
-     VALUES ($1, $2, 'Un mois', 1000, now() - interval '1 day', now() + interval '30 days', 'validated', now())`,
-    [userId, planCode],
+       (user_id, plan_code, plan_name, price_cents, starts_at, ends_at)
+     VALUES ($1, $2, 'Un mois', 1000, now() - interval '1 day', now() + interval '30 days')`,
+    [dreadcastId, planCode],
   );
 };
 
-/** Creates an account (auth.users) and returns its id. */
-export const createUser = async (
+/** Creates a player and returns its Dreadcast id. */
+export const createPlayer = async (
   { admin }: TestDb,
-  email: string,
-  appMetadata: Readonly<Record<string, unknown>> = {},
-  passwordHash: string | null = null,
+  dreadcastId: string,
+  {
+    name = `Joueur ${dreadcastId}`,
+    role = 'user',
+  }: {
+    name?: string;
+    role?: 'admin' | 'user';
+  } = {},
 ): Promise<string> => {
-  const { rows } = await admin.query<{ id: string }>(
-    'INSERT INTO auth.users (email, raw_app_meta_data, encrypted_password) VALUES ($1, $2, $3) RETURNING id',
-    [email, appMetadata, passwordHash],
+  await admin.query(
+    'INSERT INTO public.player (dreadcast_id, name, role) VALUES ($1, $2, $3)',
+    [dreadcastId, name, role],
   );
-  const [row] = rows;
-  if (!row) {
-    throw new Error('User not created');
-  }
-  return row.id;
+  return dreadcastId;
 };

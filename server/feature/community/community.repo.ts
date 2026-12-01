@@ -76,7 +76,10 @@ export interface ReviewRepo {
     publicationId: string,
     from: number,
     size: number,
-  ) => Promise<{ rows: ReadonlyArray<ReviewRow>; total: number | null }>;
+  ) => Promise<{
+    rows: ReadonlyArray<ReviewRow & { reviewer_name: string }>;
+    total: number | null;
+  }>;
   /** Null when the user has no review on the publication yet. */
   readonly update: (
     publicationId: string,

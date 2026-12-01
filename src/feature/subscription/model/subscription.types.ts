@@ -4,11 +4,13 @@ export interface SubscriptionPlan {
   durationIngameYears: number | null;
   priceCents: number;
   sortOrder: number;
+  /** Shop page where the plan is bought. */
+  purchaseUrl: string;
 }
 
 export type SubscriptionPlanCode = string;
-export type SubscriptionStatus = 'pending' | 'validated';
 
+/** A subscription granted by an admin once the plan is paid. */
 export interface SubscriptionRecord {
   id: string;
   userId: string;
@@ -17,8 +19,6 @@ export interface SubscriptionRecord {
   priceCents: number;
   startsAt: string;
   endsAt: string;
-  status: SubscriptionStatus;
-  validatedAt: string | null;
-  validatedBy: string | null;
-  createdAt: string;
+  grantedAt: string;
+  grantedBy: string | null;
 }

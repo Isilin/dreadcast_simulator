@@ -19,12 +19,11 @@ import {
 import { usePublishBuild, useUpdatePublication } from '../../services';
 import styles from './PublishBuildDialog.module.css';
 
-import { PseudoForm, useAccountProfile } from '@/feature/account';
 import { useItemsState } from '@/feature/item';
 import type { useBuildPersistence } from '@/feature/persistence';
 import { useRaceStats } from '@/feature/profile';
 import { BASE_HEALTH_STAMINA, useSuitSelector } from '@/feature/suit';
-import { Modal, Spinner } from '@/ui';
+import { Modal } from '@/ui';
 import Routes from '@/utils/routes';
 
 type BuildPersistence = ReturnType<typeof useBuildPersistence>;
@@ -83,7 +82,6 @@ const PublishBuildForm = ({
   onDone,
 }: PublishBuildFormProps) => {
   const idPrefix = useId();
-  const { data: profile, isPending: isProfilePending } = useAccountProfile();
   const stats = useSuitSelector();
   const raceStats = useRaceStats();
   const items = useItemsState();
@@ -114,21 +112,6 @@ const PublishBuildForm = ({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [publishedId, setPublishedId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-
-  if (isProfilePending) {
-    return <Spinner />;
-  }
-
-  if (!profile?.pseudo) {
-    return (
-      <div className={styles.body}>
-        <p className={styles.muted}>
-          Avant de publier, choisissez le pseudo qui signera vos builds.
-        </p>
-        <PseudoForm submitLabel="Enregistrer et continuer" />
-      </div>
-    );
-  }
 
   if (publishedId) {
     return (

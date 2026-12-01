@@ -53,7 +53,7 @@ export const toSummaryDomain = (dto: BuildSummary): CommunityBuildSummary => ({
   ratingAverage: dto.rating_avg,
   publishedAt: dto.published_at,
   contentUpdatedAt: dto.content_updated_at,
-  authorPseudo: dto.author_pseudo,
+  author: { dreadcastId: dto.author_id, name: dto.author_name },
   stats: dto.stats ? toStats(dto.stats) : null,
   isMine: dto.is_mine,
   isFavorite: dto.is_favorite,
@@ -65,7 +65,7 @@ export const toReviewDomain = (dto: Review): CommunityReview => ({
   body: dto.body,
   createdAt: dto.created_at,
   updatedAt: dto.updated_at,
-  reviewerPseudo: dto.reviewer_pseudo,
+  reviewer: { dreadcastId: dto.reviewer_id, name: dto.reviewer_name },
   isMine: dto.is_mine,
   outdated: dto.outdated,
 });

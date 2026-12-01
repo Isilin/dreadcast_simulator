@@ -7,9 +7,7 @@ import { authRoutes } from './feature/auth/auth.routes.js';
 import { buildRoutes } from './feature/build/build.routes.js';
 import { catalogRoutes } from './feature/catalog/catalog.routes.js';
 import { communityRoutes } from './feature/community/community.routes.js';
-import { profileRoutes } from './feature/profile/profile.routes.js';
 import { subscriptionRoutes } from './feature/subscription/subscription.routes.js';
-import { makeAuthMiddlewares } from './platform/auth.js';
 import { isDbError } from './platform/db-error.js';
 import { healthRoutes } from './platform/health.js';
 import { isHttpError } from './platform/http-errors.js';
@@ -21,21 +19,18 @@ import { unreadableBodyError } from './platform/request-validation.js';
  * bodies, statuses and `{ error, code? }` errors.
  */
 export const createApp = (deps: Deps) => {
-  const auth = makeAuthMiddlewares(deps.auth.resolve);
+  const { auth } = deps;
 
   const api = new OpenAPIHono()
     .route('/', catalogRoutes(deps.catalog))
-    .route('/', authRoutes(deps.auth, auth))
+    .route('/', authRoutes(auth))
     .route('/', buildRoutes(deps, auth))
-    .route(
-      '/',
-      subscriptionRoutes(deps.subscriptions, deps.subscriptionPlans, auth),
-    )
-    .route('/', profileRoutes(deps.profiles, auth))
+    .route('/', subscriptionRoutes(deps, auth))
     .route('/', communityRoutes(deps, auth))
     .route('/', healthRoutes(deps.checkDatabase));
 
-  const app = new OpenAPIHono().route('/api', api);
+  // dc-auth's routes carry their full path (/api/auth/login...).
+  const app = new OpenAPIHono().route('/', auth.routes).route('/api', api);
   registerDocs(app);
 
   app.onError((error, c) => {

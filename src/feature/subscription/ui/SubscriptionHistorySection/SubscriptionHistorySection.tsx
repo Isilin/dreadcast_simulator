@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { SubscriptionRecord } from '../../model';
+import { isSubscriptionActive, type SubscriptionRecord } from '../../model';
 import styles from '../SubscriptionPage/SubscriptionPage.module.css';
 import {
   formatDate,
@@ -13,10 +13,17 @@ interface SubscriptionHistorySectionProps {
   isLoading: boolean;
   isError: boolean;
   error: unknown;
+  /** When the subscriptions were fetched: the statuses are as of then. */
+  asOf: number;
 }
 
 const getErrorMessage = (error: unknown, fallbackMessage: string) => {
   return error instanceof Error ? error.message : fallbackMessage;
+};
+
+const statusOf = (subscription: SubscriptionRecord, now: number) => {
+  if (isSubscriptionActive(subscription, now)) return 'En cours';
+  return Date.parse(subscription.startsAt) > now ? 'À venir' : 'Terminé';
 };
 
 export const SubscriptionHistorySection = ({
@@ -24,10 +31,11 @@ export const SubscriptionHistorySection = ({
   isLoading,
   isError,
   error,
+  asOf: now,
 }: SubscriptionHistorySectionProps) => {
   const activeSubscription = useMemo(() => {
-    return getActiveSubscription(subscriptions);
-  }, [subscriptions]);
+    return getActiveSubscription(subscriptions, now);
+  }, [now, subscriptions]);
 
   return (
     <section className={styles.history} aria-label="Historique des abonnements">
@@ -66,18 +74,11 @@ export const SubscriptionHistorySection = ({
                   <span>{subscription.planName}</span>
                   <span>{formatPrice(subscription.priceCents)}</span>
                   <span className={styles.statusRow}>
-                    Statut :{' '}
-                    <strong>
-                      {subscription.status === 'pending'
-                        ? 'En attente de validation'
-                        : 'Validé'}
-                    </strong>
+                    Statut : <strong>{statusOf(subscription, now)}</strong>
                   </span>
-                  {/* No period before an admin has checked the payment. */}
                   <span>
-                    {subscription.status === 'pending'
-                      ? `Demandé le ${formatDate(subscription.createdAt)}`
-                      : `${formatDate(subscription.startsAt)} – ${formatDate(subscription.endsAt)}`}
+                    {formatDate(subscription.startsAt)} –{' '}
+                    {formatDate(subscription.endsAt)}
                   </span>
                 </li>
               ))}

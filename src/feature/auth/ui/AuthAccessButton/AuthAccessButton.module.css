@@ -64,8 +64,18 @@
   box-shadow: var(--elevation-2);
 }
 
+.identity {
+  margin: 0;
+  padding: 0.5rem 0.7rem 0.35rem;
+  font: 600 var(--type-caption)/1.2 var(--font-data);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
 .menuItem {
+  display: block;
   border: 0;
+  text-decoration: none;
   border-radius: var(--small-radius);
   padding: 0.6rem 0.7rem;
   text-align: left;

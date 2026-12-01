@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { readDatabaseConfig } from './config.js';
+import {
+  DC_AUTH_ISSUER,
+  readDatabaseConfig,
+  readDcAuthConfig,
+} from './config.js';
 
 describe('readDatabaseConfig', () => {
   it('reads DATABASE_URL only, never the old Supabase integration URL', () => {
@@ -57,5 +61,42 @@ describe('readDatabaseConfig', () => {
         DATABASE_POOL_MAX: '0',
       }),
     ).toThrow('DATABASE_POOL_MAX');
+  });
+});
+
+describe('readDcAuthConfig', () => {
+  const env = {
+    DC_AUTH_CLIENT_ID: 'client',
+    DC_AUTH_CLIENT_SECRET: 'client-secret',
+    DC_AUTH_SECRET: 'x'.repeat(32),
+  };
+
+  it('defaults to the production issuer and the origin of each request', () => {
+    expect(readDcAuthConfig(env)).toEqual({
+      issuer: DC_AUTH_ISSUER,
+      clientId: 'client',
+      clientSecret: 'client-secret',
+      secret: 'x'.repeat(32),
+      origin: undefined,
+    });
+    expect(
+      readDcAuthConfig({
+        ...env,
+        DC_AUTH_ISSUER: 'https://auth.test/api/auth',
+        APP_ORIGIN: 'https://app.test',
+      }),
+    ).toMatchObject({
+      issuer: 'https://auth.test/api/auth',
+      origin: 'https://app.test',
+    });
+  });
+
+  it('requires the client and a long enough secret', () => {
+    expect(() => readDcAuthConfig({ ...env, DC_AUTH_CLIENT_ID: '' })).toThrow(
+      'Missing environment variable DC_AUTH_CLIENT_ID',
+    );
+    expect(() => readDcAuthConfig({ ...env, DC_AUTH_SECRET: 'short' })).toThrow(
+      'DC_AUTH_SECRET must hold 32 characters at least',
+    );
   });
 });

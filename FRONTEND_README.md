@@ -63,9 +63,7 @@ dans libpq (chiffre, certificat non verifie).
   propre branche de base (`preview/<branche>`) et injecte `DATABASE_URL` /
   `DATABASE_URL_UNPOOLED`. Le build (`pnpm db:preview-setup`, avant
   `pnpm build`) la migre, rejoue les seeds du catalogue (`server/db/seeds`,
-  rejouables) et cree le compte de preview `PREVIEW_ACCOUNT_EMAIL` /
-  `PREVIEW_ACCOUNT_PASSWORD` (variables Vercel, environnement Preview). Hors
-  preview, l'etape ne fait rien. L'integration ne supprime jamais ces
+  rejouables). Hors preview, l'etape ne fait rien. L'integration ne supprime jamais ces
   branches : le workflow `neon-cleanup.yml` supprime celle d'une branche Git
   des sa suppression, plus un balayage le lundi (secret `NEON_API_KEY`,
   variable `NEON_PROJECT_ID`). Sinon, le projet Neon finit plein et chaque
@@ -75,17 +73,31 @@ dans libpq (chiffre, certificat non verifie).
   meme facon :
   `VERCEL_ENV=preview pnpm vpx --env-file=.env.local server/db/preview-setup.ts`.
 
-La connexion passe par le serveur : mot de passe verifie (bcrypt) dans
-`auth.users`, session dans un cookie HttpOnly `dc_session` (30 jours,
-prolonges a l'usage). Le front n'a besoin d'aucune variable pour cela. Les
-comptes se gerent avec la CLI de l'image (terminal Coolify) :
+### Connexion (dc-auth)
 
-```bash
-node dist-server/admin.js user:create quelqu-un@example.com   # imprime le mot de passe
-node dist-server/admin.js user:password quelqu-un@example.com # nouveau mot de passe
-node dist-server/admin.js subscription:pending
-node dist-server/admin.js subscription:validate <id>
-```
+La connexion passe par dc-auth (https://dc-auth.isilinbn.fr), le serveur de
+connexion OpenID Connect des outils Dreadcast, via
+`@isilin/dc-auth-client` (`server/platform/dc-auth.ts`). Un joueur se connecte
+avec l'id de son personnage (5 chiffres) : c'est aussi son identifiant dans le
+simulateur (table `player`), creee a sa premiere connexion, son nom suivant
+celui de dc-auth. La session reste celle du simulateur : cookie HttpOnly
+`dc_session` (30 jours, prolonges a l'usage), table `private.session`.
+
+- **Comptes** : crees, reinitialises et desactives dans l'admin de dc-auth.
+- **Role admin** : propre au simulateur (`player.role`), change en SQL pour
+  l'instant (dc-auth ne le transmet pas).
+- **Abonnements** : le joueur achete une formule sur la boutique (lien
+  `purchase_url` de chaque formule), un admin l'accorde depuis
+  `/admin/abonnements`, ou il modifie aussi les liens d'achat.
+
+Variables du serveur : `DC_AUTH_CLIENT_ID` / `DC_AUTH_CLIENT_SECRET` (client
+OIDC enregistre dans dc-auth : `dc-simulator` en prod, `dc-simulator-dev` pour
+les previews et localhost), `DC_AUTH_SECRET` (32 caracteres au moins, chiffre
+le cookie de connexion), `APP_ORIGIN` (prod :
+`https://dc-simulator.isilinbn.fr` ; absent sur les previews, qui prennent
+l'origine de chaque requete) et `DC_AUTH_ISSUER` (facultatif, dc-auth de prod
+par defaut). L'API locale (`pnpm dev:api:local`) ne contacte pas dc-auth : la
+connexion y ouvre directement une session pour un joueur admin local.
 
 Le schema, les migrations, les seeds et les regles d'acces de la base sont
 decrits dans [server/db/README.md](server/db/README.md).
@@ -115,8 +127,8 @@ src/
   domain/          Types stables partages par plusieurs features
   feature/
     build/          Coordination de l'atelier et protocole drag-and-drop
-    auth/           Session, connexion, deconnexion et UI de compte
-    account/        Pseudo public du compte (definitif)
+    auth/           Session, connexion et deconnexion via dc-auth, menu du compte
+    admin/          Administration des abonnements (role admin)
     community/      Communaute: publication, recherche, notes, recommandations
     persistence/    Chargement, snapshots, autosave et builds distants
     profile/        Race, genre et silhouette
@@ -214,7 +226,7 @@ points d'entree (`PublishBuildButton`, `SimilarBuildsButton`) en lazy depuis
   `BuildSnapshot` (`community.snapshot.ts`).
 - Les fiches et comparaisons rendent un build a partir de props: les stores
   de l'atelier ne sont jamais ecrases par un build consulte.
-- Les regles d'acces (abonne, auteur, pseudo) sont appliquees en base par RLS
+- Les regles d'acces (abonne, auteur, admin) sont appliquees en base par RLS
   et RPC (voir `server/db/README.md`); l'UI ne fait que les refleter.
 
 L'abonnement actif se lit uniquement via `useActiveSubscription()`

@@ -13,7 +13,7 @@ const BUILD_COLUMNS = {
 };
 
 const queries = (tx: Tx, user: User): BuildQueries => {
-  const mine = eq(build.user_id, user.userId);
+  const mine = eq(build.user_id, user.dreadcastId);
   return {
     listOrdered: async () =>
       tx
@@ -33,7 +33,7 @@ const queries = (tx: Tx, user: User): BuildQueries => {
       single(
         await tx
           .insert(build)
-          .values({ user_id: user.userId, snapshot, saved_at: savedAt })
+          .values({ user_id: user.dreadcastId, snapshot, saved_at: savedAt })
           .returning(BUILD_COLUMNS),
       ),
     remove: async (id) => {
@@ -49,7 +49,7 @@ const queries = (tx: Tx, user: User): BuildQueries => {
 /** Lock on the builds of one user, released at the end of the transaction. */
 const lockBuildsOf = (tx: Tx, user: User) =>
   tx.execute(
-    sql`select pg_advisory_xact_lock(hashtextextended(${`build:${user.userId}`}, 0))`,
+    sql`select pg_advisory_xact_lock(hashtextextended(${`build:${user.dreadcastId}`}, 0))`,
   );
 
 export const makeBuildRepo =

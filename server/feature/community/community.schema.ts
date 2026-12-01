@@ -238,7 +238,10 @@ const buildSummaryFields = {
   rating_avg: z.number().nullable(),
   published_at: z.string(),
   content_updated_at: z.string(),
-  author_pseudo: z.string(),
+  /** Dreadcast id of the author. */
+  author_id: z.string(),
+  /** Name of the author's character. */
+  author_name: z.string(),
   /** null when the caller cannot read the content (not a subscriber). */
   stats: StatsDto.nullable(),
   is_mine: z.boolean(),
@@ -265,7 +268,8 @@ export const Review = z
     body: z.string().nullable(),
     created_at: z.string(),
     updated_at: z.string(),
-    reviewer_pseudo: z.string(),
+    reviewer_id: z.string(),
+    reviewer_name: z.string(),
     is_mine: z.boolean(),
     /** Written before the last content update of the publication. */
     outdated: z.boolean(),
