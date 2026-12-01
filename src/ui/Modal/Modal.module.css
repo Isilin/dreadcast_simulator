@@ -3,7 +3,8 @@
   inset: 0;
   z-index: var(--z-modal);
   /* Same veil in both themes: the app theme, not the OS one, sets the rest. */
-  background: rgb(4 8 10 / 55%);
+  /* Dark enough for the dialog to stand apart in the dark theme too. */
+  background: rgb(4 8 10 / 72%);
   transition: opacity 150ms cubic-bezier(0.45, 1.005, 0, 1.005);
 
   &[data-starting-style],

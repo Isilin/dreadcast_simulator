@@ -248,6 +248,9 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
       <p className="visuallyHidden" aria-live="polite">
         {announcement}
       </p>
+      {/* The page's title for assistive technologies: the panels below are
+          its sections (Catalogue, Poste d'équipement, Profil, Statistiques). */}
+      <h1 className="visuallyHidden">Atelier de build</h1>
       {/* The catalogue comes first in the tab order: skip over it. */}
       <nav className={styles.skipLinks} aria-label="Accès rapide">
         <a href="#poste-equipement" className={styles.skipLink}>
