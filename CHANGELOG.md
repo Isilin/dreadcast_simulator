@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.5.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.4.0...v1.5.0) (2026-12-01)
+
+
+### Features
+
+* sign in through dc-auth, the shared account server of the Dreadcast tools ([#112](https://github.com/Isilin/dreadcast_simulator/issues/112)) ([c87e200](https://github.com/Isilin/dreadcast_simulator/commit/c87e20030a2c2a4894633c4767350bd554cb72e6))
+
+
+### Bug Fixes
+
+* equip from the catalogue by keyboard and open a new build with + for subscribers ([#106](https://github.com/Isilin/dreadcast_simulator/issues/106)) ([7c075c2](https://github.com/Isilin/dreadcast_simulator/commit/7c075c286e8616096aa549e66d6e678950e9084e))
+* finish the critique's details: tokens, type scale, wrapping and French validation ([#111](https://github.com/Isilin/dreadcast_simulator/issues/111)) ([74c62cb](https://github.com/Isilin/dreadcast_simulator/commit/74c62cbf89ab1c09aecc607fcc2074ea34fb6000))
+* keep the catalogue and the board within reach on phones and at 1024px ([#108](https://github.com/Isilin/dreadcast_simulator/issues/108)) ([38cc220](https://github.com/Isilin/dreadcast_simulator/commit/38cc2201a90d3947bf90b12385c1fb0869221a0b))
+* lead the published build with its stats and say what publishing as is means ([#110](https://github.com/Isilin/dreadcast_simulator/issues/110)) ([58b7b0e](https://github.com/Isilin/dreadcast_simulator/commit/58b7b0e49ec94beae2dc56ce72adef2eacdff271))
+* say what the stats, kits and implants mean, and what a subscription unlocks ([#109](https://github.com/Isilin/dreadcast_simulator/issues/109)) ([3b2a076](https://github.com/Isilin/dreadcast_simulator/commit/3b2a0760964b3d0196ae2c59cc97ff0969155d08))
+* toolbox stats, Discord handle, plan durations and admin access on previews ([#114](https://github.com/Isilin/dreadcast_simulator/issues/114)) ([13dc980](https://github.com/Isilin/dreadcast_simulator/commit/13dc980880a6c9afa5e8a1f016382111d61a2aab))
+
 ## [1.4.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.3.3...v1.4.0) (2026-11-30)
 
 
