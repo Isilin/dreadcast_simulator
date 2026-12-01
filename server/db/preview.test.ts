@@ -56,6 +56,10 @@ describe('setupPreviewDatabase', () => {
     ]);
     expect(report.seeds.length).toBeGreaterThan(0);
     expect(await counts()).toMatchObject({ items: 414, kits: 222 });
+    const { rows } = await client.query(
+      'SELECT dreadcast_id, role FROM public.player',
+    );
+    expect(rows).toEqual([{ dreadcast_id: '76113', role: 'admin' }]);
   }, 60_000);
 
   it('replays on the next build without duplicates', async () => {

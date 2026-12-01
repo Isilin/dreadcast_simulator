@@ -45,7 +45,7 @@ export const GuestGate = ({ title, children }: AccessGateProps) => {
       </Link>
       <p className={styles.hint}>
         Pas encore de compte ? L’administrateur du simulateur les crée :
-        demandez le vôtre sur Discord (isilibn) ou en jeu à Pelagia.
+        demandez le vôtre sur Discord (isilinbn) ou en jeu à Pelagia.
       </p>
     </section>
   );
