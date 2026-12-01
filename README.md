@@ -70,7 +70,7 @@ Ouvrez une [issue sur GitHub](https://github.com/Isilin/dreadcast_simulator/issu
 
 ## Contact
 
-- **Discord** : isilibn
+- **Discord** : isilinbn
 - **GitHub** : [@Isilin](https://github.com/Isilin)
 - **Dreadcast** : Pelagia
 

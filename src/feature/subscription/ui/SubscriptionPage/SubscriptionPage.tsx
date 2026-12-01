@@ -62,7 +62,7 @@ export const SubscriptionPage = () => {
           </Link>
           <p className={styles.requestHint}>
             Pas encore de compte ? L’administrateur des outils Dreadcast les
-            crée : demandez le vôtre sur Discord (isilibn) ou en jeu à Pelagia.
+            crée : demandez le vôtre sur Discord (isilinbn) ou en jeu à Pelagia.
           </p>
         </section>
       ) : null}
