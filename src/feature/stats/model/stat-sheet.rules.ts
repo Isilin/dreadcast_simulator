@@ -55,6 +55,10 @@ const SHEET_LABELS: Partial<Record<Stat, string>> = {
   raceDamage: 'Dégâts autres races',
 };
 
+/** Name of a stat on a sheet row: the shorter one where it exists. */
+export const getStatSheetLabel = (stat: Stat): string =>
+  SHEET_LABELS[stat] ?? StatValues[stat].label;
+
 /**
  * Readable names for the compact readout, where the combat codes (CD, CCC,
  * CHD…) meant nothing to a player; attributes keep their in-game codes.
@@ -119,7 +123,7 @@ export const buildStatSheet = (
     label,
     lines: stats.map((stat) => ({
       stat,
-      label: SHEET_LABELS[stat] ?? StatValues[stat].label,
+      label: getStatSheetLabel(stat),
       fullLabel: StatValues[stat].label,
       shortLabel: SHORT_LABELS[stat] ?? StatValues[stat].tag,
       base: bases[stat],

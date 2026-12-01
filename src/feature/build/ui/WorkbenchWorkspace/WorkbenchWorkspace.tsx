@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 
 import type { WorkbenchDragData } from '../../model/drag-drop.types';
+import { collectUnmetPrerequisites } from '../../model/unmet-prerequisites.rules';
 import {
   getWorkspaceTitle,
   workbenchSlotLabels,
@@ -21,6 +22,7 @@ import {
   BuildNameEditor,
   type BuildPersistenceState,
 } from '@/feature/persistence';
+import { usePrerequisiteContext } from '@/feature/prerequisite';
 import { StatStrip } from '@/feature/stats';
 import { ArrowLeftIcon } from '@/ui/Icon';
 
@@ -78,6 +80,15 @@ export const WorkbenchWorkspace = ({
   onDrugClear,
 }: WorkbenchWorkspaceProps) => {
   const isKitView = catalogueFilter === 'kits';
+  // Named in the publish dialog: a build published with them is a choice.
+  const prerequisiteContext = usePrerequisiteContext();
+  const unmetPrerequisites = useMemo(
+    () =>
+      collectUnmetPrerequisites(items, kitsBySpot, prerequisiteContext).map(
+        ({ kind, name }) => (kind === 'kit' ? `Kit ${name}` : name),
+      ),
+    [items, kitsBySpot, prerequisiteContext],
+  );
   // First visit (or a fresh build): say how to start, until the first item.
   const isBuildEmpty =
     Object.values(items).every((item) => !item) && !selectedDrug;
@@ -112,7 +123,10 @@ export const WorkbenchWorkspace = ({
             <BuildNameEditor persistence={persistence} />
           </div>
           <Suspense fallback={null}>
-            <PublishBuildButton persistence={persistence} />
+            <PublishBuildButton
+              persistence={persistence}
+              unmetPrerequisites={unmetPrerequisites}
+            />
           </Suspense>
         </div>
       </header>

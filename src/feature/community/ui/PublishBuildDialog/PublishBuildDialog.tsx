@@ -33,6 +33,8 @@ interface PublishBuildDialogProps {
   persistence: BuildPersistence;
   /** Existing publication of the active slot: the dialog updates it. */
   publication: MyPublication | undefined;
+  /** Items and kits used without their prerequisites, by name. */
+  unmetPrerequisites: string[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -40,6 +42,7 @@ interface PublishBuildDialogProps {
 export const PublishBuildDialog = ({
   persistence,
   publication,
+  unmetPrerequisites,
   open,
   onOpenChange,
 }: PublishBuildDialogProps) => (
@@ -57,6 +60,7 @@ export const PublishBuildDialog = ({
           <PublishBuildForm
             persistence={persistence}
             publication={publication}
+            unmetPrerequisites={unmetPrerequisites}
             onDone={() => onOpenChange(false)}
           />
         ) : null}
@@ -68,12 +72,14 @@ export const PublishBuildDialog = ({
 interface PublishBuildFormProps {
   persistence: BuildPersistence;
   publication: MyPublication | undefined;
+  unmetPrerequisites: string[];
   onDone: () => void;
 }
 
 const PublishBuildForm = ({
   persistence,
   publication,
+  unmetPrerequisites,
   onDone,
 }: PublishBuildFormProps) => {
   const idPrefix = useId();
@@ -252,6 +258,15 @@ const PublishBuildForm = ({
         onChange={(event) => setDescription(event.target.value)}
       />
 
+      {unmetPrerequisites.length > 0 ? (
+        <p className={styles.warning}>
+          {unmetPrerequisites.length > 1
+            ? `${unmetPrerequisites.length} éléments sont utilisés sans leurs prérequis : `
+            : 'Un élément est utilisé sans ses prérequis : '}
+          {unmetPrerequisites.join(', ')}. Le build sera publié tel quel.
+        </p>
+      ) : null}
+
       {validationError || saveError ? (
         <p className={styles.error} role="alert">
           {validationError ?? saveError}
@@ -259,12 +274,19 @@ const PublishBuildForm = ({
       ) : null}
 
       <div className={styles.actions}>
+        <Dialog.Close className={styles.secondary} disabled={isSaving}>
+          Annuler
+        </Dialog.Close>
         <button type="submit" className={styles.submit} disabled={isSaving}>
           {isSaving
             ? 'Publication…'
-            : publication
-              ? 'Mettre à jour'
-              : 'Publier'}
+            : unmetPrerequisites.length > 0
+              ? publication
+                ? 'Mettre à jour quand même'
+                : 'Publier quand même'
+              : publication
+                ? 'Mettre à jour'
+                : 'Publier'}
         </button>
       </div>
     </form>

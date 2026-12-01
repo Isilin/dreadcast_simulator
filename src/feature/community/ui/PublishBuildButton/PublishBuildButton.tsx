@@ -20,6 +20,8 @@ import Routes from '@/utils/routes';
 
 interface PublishBuildButtonProps {
   persistence: ReturnType<typeof useBuildPersistence>;
+  /** Items and kits used without their prerequisites, by name. */
+  unmetPrerequisites?: string[];
 }
 
 /**
@@ -28,6 +30,7 @@ interface PublishBuildButtonProps {
  */
 export const PublishBuildButton = ({
   persistence,
+  unmetPrerequisites = [],
 }: PublishBuildButtonProps) => {
   // The target publication is captured when the dialog opens: publishing
   // refetches "my publications" and must not switch the dialog to "update".
@@ -111,6 +114,7 @@ export const PublishBuildButton = ({
       <PublishBuildDialog
         persistence={persistence}
         publication={dialog?.publication}
+        unmetPrerequisites={unmetPrerequisites}
         open={dialog !== null}
         onOpenChange={(open) => {
           if (!open) setDialog(null);

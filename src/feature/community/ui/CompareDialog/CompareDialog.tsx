@@ -74,16 +74,18 @@ export const CompareDialog = ({
     const snapshot = slot ? builds.data?.[slot] : null;
     if (!snapshot) return null;
 
+    // Zero on both sides says nothing: mostly combat bonuses neither has.
     return buildStatComparison(
       publishedStats,
       computeSnapshotStats(snapshot, catalogs),
-    );
+    ).filter((row) => row.published !== 0 || row.mine !== 0);
   }, [builds.data, catalogs, publishedStats, slot]);
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
       <Dialog.Trigger className={styles.trigger}>Comparer</Dialog.Trigger>
-      <Modal size="lg">
+      {/* A four-column table: the medium dialog, filled. */}
+      <Modal size="md">
         <Modal.Header>
           <Modal.Title>Comparer avec mon build</Modal.Title>
         </Modal.Header>
@@ -128,7 +130,9 @@ export const CompareDialog = ({
                         Publié
                       </th>
                       <th scope="col">Mon build</th>
-                      <th scope="col">Écart</th>
+                      <th scope="col" title="Publié moins mon build">
+                        Écart
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -154,6 +158,11 @@ export const CompareDialog = ({
                     ))}
                   </tbody>
                 </table>
+                <p className={styles.legend}>
+                  Écart = publié − mon build : en vert, le build publié a plus ;
+                  en rouge, le vôtre. Les statistiques à 0 des deux côtés sont
+                  masquées.
+                </p>
               </div>
             ) : null}
           </div>
