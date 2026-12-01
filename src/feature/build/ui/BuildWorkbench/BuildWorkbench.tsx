@@ -1,5 +1,5 @@
 import { DndContext } from '@dnd-kit/core';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import {
   getCatalogueElement,
@@ -11,6 +11,7 @@ import {
   type CatalogueFilter,
   type CatalogueTab,
   getFilterOnSpotFocus,
+  workbenchSlotLabels,
 } from '../../model/workbench.types';
 import { CataloguePanel } from '../CataloguePanel';
 import { InspectorPanel } from '../InspectorPanel';
@@ -18,12 +19,13 @@ import { WorkbenchDragOverlay } from '../WorkbenchDragOverlay';
 import { WorkbenchWorkspace } from '../WorkbenchWorkspace';
 import styles from './BuildWorkbench.module.css';
 
-import type { ItemSpot } from '@/domain';
+import { ItemSpotValue, type ItemSpot } from '@/domain';
 import { type Drug, useDrugActions, useDrugId, useDrugs } from '@/feature/drug';
 import {
   type DamageBonusType,
   type Item,
   getEquippedSpot,
+  getItemsState,
   useItems,
   useItemsActions,
   useItemsState,
@@ -31,13 +33,14 @@ import {
 import {
   canAffordKit,
   computeRemainingTech,
+  getKitsState,
   type Kit,
   useKits,
   useKitsActions,
   useKitsState,
 } from '@/feature/kit';
 import { TabsBar, useBuildPersistence } from '@/feature/persistence';
-import { AppFooterPortal } from '@/ui';
+import { AppFooterPortal, UndoToast } from '@/ui';
 
 interface BuildWorkbenchProps {
   /** Slot to open first (e.g. a build copied from the Communauté). */
@@ -67,10 +70,12 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const persistence = useBuildPersistence({ allItems, allKits, initialSlot });
 
   const items = useItemsState();
-  const { resetItem, setDamageBonus, setItem } = useItemsActions();
+  const { replaceItems, resetItem, setDamageBonus, setItem } =
+    useItemsActions();
   const kitsBySpot = useKitsState();
   const kits = kitsBySpot[activeSpot];
-  const { addKit, deleteKit, resetKits, setKitNumber } = useKitsActions();
+  const { addKit, deleteKit, replaceKits, resetKits, setKitNumber } =
+    useKitsActions();
   const selectedDrugId = useDrugId();
   const { setDrug } = useDrugActions();
   const selectedDrug = selectedDrugId
@@ -85,6 +90,20 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const remainingTech = activeItem
     ? computeRemainingTech(activeItem.tech, kits)
     : 0;
+  // Said to screen readers: what a click on the catalogue just did.
+  const [announcement, setAnnouncement] = useState('');
+  // The last removal, undoable for a few seconds in the build it was made in.
+  const [undo, setUndo] = useState<{
+    message: string;
+    build: string;
+    restore: () => void;
+  } | null>(null);
+  const dismissUndo = useCallback(() => setUndo(null), []);
+  const offerUndo = (message: string, restore: () => void) => {
+    setUndo({ message, build: persistence.active, restore });
+    setAnnouncement('');
+  };
+
   const selectCatalogueTab = (tab: CatalogueTab) => {
     setCatalogueFilter(tab);
   };
@@ -116,17 +135,61 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     const equippedSpot = getEquippedSpot(activeSpot, item);
     setItem(activeSpot, item);
     setActiveSpot(equippedSpot);
+    setAnnouncement(
+      `Équipé sur ${workbenchSlotLabels[equippedSpot]} : ${item.name}.`,
+    );
     // Back to the slot, to see the item land and the stats move.
     revealInStackedLayout(() => getSlotElement(equippedSpot), 'center');
   };
 
+  /**
+   * Removes an item and its kits at once, with an undo: the slot (both arms
+   * for a two-handed weapon) gets back its item and kits, the rest of the
+   * build keeps whatever changed since.
+   */
   const removeItem = (spot: ItemSpot) => {
+    const removed = items[spot];
+    if (!removed) return;
+    const spots = ItemSpotValue.filter((entry) => items[entry] === removed);
+    const previousItems = items;
+    const previousKits = kitsBySpot;
     resetItem(spot);
     resetKits(spot);
+    offerUndo(`Retiré : ${removed.name}.`, () => {
+      const restoredItems = { ...getItemsState() };
+      const restoredKits = { ...getKitsState() };
+      spots.forEach((entry) => {
+        restoredItems[entry] = previousItems[entry];
+        restoredKits[entry] = previousKits[entry];
+      });
+      replaceItems(restoredItems);
+      replaceKits(restoredKits);
+    });
+  };
+
+  const removeKit = (index: number) => {
+    const removed = kits[index];
+    if (!removed) return;
+    const spot = activeSpot;
+    const previous = kits;
+    deleteKit(spot, index);
+    offerUndo(`Kit retiré : ${removed.kit.name}.`, () =>
+      replaceKits({ ...getKitsState(), [spot]: previous }),
+    );
+  };
+
+  const clearDrug = () => {
+    const previous = selectedDrugId;
+    if (!previous) return;
+    setDrug(null);
+    offerUndo(`Drogue retirée : ${selectedDrug?.name ?? 'inconnue'}.`, () =>
+      setDrug(previous),
+    );
   };
 
   const activateDrug = (drug: Drug) => {
     setDrug(drug.id);
+    setAnnouncement(`Drogue active : ${drug.name}.`);
     revealInStackedLayout(() => getSlotElement('drug'), 'center');
   };
 
@@ -139,6 +202,9 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const addKitToActiveSpot = (kit: Kit) => {
     if (!activeItem || !canAffordKit(kit.tech, remainingTech)) return;
     addKit(activeSpot, kit);
+    setAnnouncement(
+      `Kit ajouté sur ${workbenchSlotLabels[activeSpot]} : ${kit.name}.`,
+    );
   };
 
   const changeKitNumber = (index: number, delta: number) => {
@@ -178,6 +244,9 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     >
       <p className="visuallyHidden" aria-live="polite">
         {dragAnnouncement}
+      </p>
+      <p className="visuallyHidden" aria-live="polite">
+        {announcement}
       </p>
       {/* The catalogue comes first in the tab order: skip over it. */}
       <nav className={styles.skipLinks} aria-label="Accès rapide">
@@ -231,13 +300,23 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           onItemRemove={removeItem}
           onKitIncrease={(index: number) => changeKitNumber(index, 1)}
           onKitDecrease={(index: number) => changeKitNumber(index, -1)}
-          onKitDelete={(index: number) => deleteKit(activeSpot, index)}
+          onKitDelete={removeKit}
           onDrugActivate={openDrugCatalogue}
-          onDrugClear={() => setDrug(null)}
+          onDrugClear={clearDrug}
         />
         <InspectorPanel buildKey={persistence.active} />
       </div>
       <WorkbenchDragOverlay dragData={draggedData} />
+      {undo && undo.build === persistence.active ? (
+        <UndoToast
+          message={undo.message}
+          onUndo={() => {
+            undo.restore();
+            setUndo(null);
+          }}
+          onDismiss={dismissUndo}
+        />
+      ) : null}
       <AppFooterPortal>
         <TabsBar persistence={persistence} />
       </AppFooterPortal>
