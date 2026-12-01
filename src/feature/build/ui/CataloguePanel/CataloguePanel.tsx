@@ -5,6 +5,7 @@ import {
   EMPTY_KIT_FILTERS,
   getBonusStats,
 } from '../../model/catalogue-filters.rules';
+import { CATALOGUE_ELEMENT_ID } from '../../model/stacked-layout';
 import {
   type CatalogueFilter,
   type CatalogueTab,
@@ -109,7 +110,11 @@ export const CataloguePanel = ({
     catalogueFilter === 'implants' || catalogueFilter === 'titles';
 
   return (
-    <aside className={styles.catalogue} aria-label="Catalogue du build">
+    <aside
+      id={CATALOGUE_ELEMENT_ID}
+      className={styles.catalogue}
+      aria-label="Catalogue du build"
+    >
       <div className={styles.panelHeader}>
         <div>
           <p className={styles.eyebrow}>Inventaire disponible</p>

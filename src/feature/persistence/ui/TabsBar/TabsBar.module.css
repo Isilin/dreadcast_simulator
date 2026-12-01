@@ -106,6 +106,26 @@
   white-space: nowrap;
 }
 
+/* Phones: the save date took half the row and pushed the last tabs and the +
+   out of sight. Tabs get the whole row, the date goes under. */
+@media (max-width: 640px) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .tabList {
+    justify-self: center;
+    max-width: 100%;
+  }
+
+  .panel {
+    justify-content: center;
+    min-width: 0;
+    padding-bottom: 0;
+  }
+}
+
 /* Quieter than a save date, still 4.5:1 (no opacity on the text). */
 .empty {
   color: var(--text-disabled);

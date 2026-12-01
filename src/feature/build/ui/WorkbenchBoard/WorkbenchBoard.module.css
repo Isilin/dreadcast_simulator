@@ -77,20 +77,20 @@
     grid-template-rows: none;
   }
 
+  /* The silhouette carries no information: on a phone its height goes to
+     the slots. */
   .centerBoard {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    min-height: 280px;
+    display: none;
   }
 
   .bodySlots {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 1;
   }
 
   .rightBoard {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 1;
   }
 }
 
@@ -99,7 +99,6 @@
     grid-template-columns: 1fr;
   }
 
-  .centerBoard,
   .bodySlots,
   .rightBoard {
     grid-column: 1;
