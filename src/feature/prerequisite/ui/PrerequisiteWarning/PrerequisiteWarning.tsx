@@ -3,15 +3,19 @@ import { useMemo } from 'react';
 import {
   findUnmetPrerequisites,
   formatPrerequisite,
+  formatPrerequisiteShort,
   prerequisiteKey,
 } from '../../model/prerequisite.rules';
-import { usePrerequisiteContext } from '../../model/prerequisite.selectors';
+import {
+  usePrerequisiteContext,
+  useUnmetPrerequisites,
+} from '../../model/prerequisite.selectors';
 import type { Prerequisite } from '../../model/prerequisite.types';
 import styles from './PrerequisiteWarning.module.css';
 
 import { useTitleNames } from '@/feature/title';
 import { WarningIcon } from '@/ui/Icon';
-import { Popin } from '@/ui/Popin';
+import { Popover } from '@/ui/Popover';
 
 interface PrerequisiteWarningProps {
   prerequisites: Prerequisite[] | undefined;
@@ -24,8 +28,9 @@ const formatUnmetCount = (count: number): string =>
   `${count} prérequis manquant${count > 1 ? 's' : ''}`;
 
 /**
- * Red warning when some prerequisites are not met, with the missing ones in a
- * red popin. Renders nothing when every prerequisite is met.
+ * Red warning when some prerequisites are not met. A tap, a click or a hover
+ * opens the missing ones: a tooltip never showed on a touch screen. Renders
+ * nothing when every prerequisite is met.
  */
 export const PrerequisiteWarning = ({
   prerequisites,
@@ -46,26 +51,65 @@ export const PrerequisiteWarning = ({
   const label = formatUnmetCount(unmet.length);
 
   return (
-    <Popin
-      className={className ? `${styles.trigger} ${className}` : styles.trigger}
+    <Popover
+      openOnHover
       popupClassName={styles.popup}
-      content={
-        <>
-          <strong className={styles.title}>Prérequis manquants</strong>
-          <ul className={styles.list}>
-            {unmet.map((prerequisite) => (
-              <li key={prerequisiteKey(prerequisite)}>
-                {formatPrerequisite(prerequisite, context, titleNames)}
-              </li>
-            ))}
-          </ul>
-        </>
+      title={<span className={styles.title}>Prérequis manquants</span>}
+      trigger={
+        <button
+          type="button"
+          className={
+            className ? `${styles.trigger} ${className}` : styles.trigger
+          }
+          aria-label={`${label} : voir le détail`}
+        >
+          <WarningIcon className={styles.icon} />
+          {showCount ? (
+            <span className={styles.count} aria-hidden="true">
+              {label}
+            </span>
+          ) : null}
+        </button>
       }
     >
-      <WarningIcon className={styles.icon} />
-      <span className={showCount ? styles.count : 'visuallyHidden'}>
-        {label}
-      </span>
-    </Popin>
+      <ul className={styles.list}>
+        {unmet.map((prerequisite) => (
+          <li key={prerequisiteKey(prerequisite)}>
+            {formatPrerequisite(prerequisite, context, titleNames)}
+          </li>
+        ))}
+      </ul>
+    </Popover>
+  );
+};
+
+interface PrerequisiteSummaryProps {
+  prerequisites: Prerequisite[] | undefined;
+  className?: string;
+}
+
+/**
+ * What is missing, written out on the card itself: "Requis : AGI 120,
+ * PER 120". Nothing when every prerequisite is met.
+ */
+export const PrerequisiteSummary = ({
+  prerequisites,
+  className,
+}: PrerequisiteSummaryProps) => {
+  const unmet = useUnmetPrerequisites(prerequisites);
+  const titleNames = useTitleNames();
+  if (unmet.length === 0) return null;
+
+  return (
+    <span
+      className={className ? `${styles.summary} ${className}` : styles.summary}
+    >
+      Requis :{' '}
+      {unmet
+        .map((prerequisite) =>
+          formatPrerequisiteShort(prerequisite, titleNames),
+        )
+        .join(', ')}
+    </span>
   );
 };

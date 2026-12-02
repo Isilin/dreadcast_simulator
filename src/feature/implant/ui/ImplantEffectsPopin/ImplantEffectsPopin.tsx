@@ -5,7 +5,7 @@ import type { Implant } from '../../model/implant.types';
 import styles from './ImplantEffectsPopin.module.css';
 
 import { StatValues } from '@/domain';
-import { Popin } from '@/ui/Popin';
+import { Popover } from '@/ui/Popover';
 
 const valueFormatter = new Intl.NumberFormat('fr-FR', {
   maximumFractionDigits: 3,
@@ -39,62 +39,68 @@ export const ImplantEffectsPopin = ({
   const levels = Array.from({ length: implant.levelMax }, (_, i) => i + 1);
 
   return (
-    <Popin
-      className={className}
+    // A tap opens it too: a tooltip never showed on a touch screen.
+    <Popover
+      openOnHover
       popupClassName={styles.popup}
       placement="left"
-      focusable
-      content={
-        <>
-          <strong className={styles.title}>{implant.name}</strong>
-          {hasStatEffects ? (
-            <>
-              <p className={styles.attributes}>
-                {implant.attributes
-                  .map((stat) => StatValues[stat].label)
-                  .join(', ')}
-              </p>
-              <p className={styles.current}>
-                {level > 0
-                  ? `Niveau ${level} : ${formatBonus(currentValue)}`
-                  : 'Non installé'}
-                {implant.attributes.length > 1 && level > 0
-                  ? ' sur chaque stat'
-                  : ''}
-              </p>
-              <table className={styles.levels}>
-                <caption className="visuallyHidden">
-                  Bonus par niveau (non cumulé)
-                </caption>
-                <tbody>
-                  <tr>
-                    <th scope="row">Niv.</th>
-                    {levels.map((value) => (
-                      <td key={value} data-current={value === level}>
-                        {value}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <th scope="row">Bonus</th>
-                    {levels.map((value) => (
-                      <td key={value} data-current={value === level}>
-                        {formatBonus(computeImplantLevelValue(implant, value))}
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </>
-          ) : (
-            <p className={styles.attributes}>
-              Effet hors statistiques : non simulé.
-            </p>
-          )}
-        </>
+      trigger={
+        <button
+          type="button"
+          className={className}
+          aria-label={`Effets de ${implant.name}`}
+        >
+          {children}
+        </button>
       }
     >
-      {children}
-    </Popin>
+      <>
+        <strong className={styles.title}>{implant.name}</strong>
+        {hasStatEffects ? (
+          <>
+            <p className={styles.attributes}>
+              {implant.attributes
+                .map((stat) => StatValues[stat].label)
+                .join(', ')}
+            </p>
+            <p className={styles.current}>
+              {level > 0
+                ? `Niveau ${level} : ${formatBonus(currentValue)}`
+                : 'Non installé'}
+              {implant.attributes.length > 1 && level > 0
+                ? ' sur chaque stat'
+                : ''}
+            </p>
+            <table className={styles.levels}>
+              <caption className="visuallyHidden">
+                Bonus par niveau (non cumulé)
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row">Niv.</th>
+                  {levels.map((value) => (
+                    <td key={value} data-current={value === level}>
+                      {value}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">Bonus</th>
+                  {levels.map((value) => (
+                    <td key={value} data-current={value === level}>
+                      {formatBonus(computeImplantLevelValue(implant, value))}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </>
+        ) : (
+          <p className={styles.attributes}>
+            Effet hors statistiques : non simulé.
+          </p>
+        )}
+      </>
+    </Popover>
   );
 };

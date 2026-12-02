@@ -5,6 +5,7 @@ import {
   computePureStats,
   findUnmetPrerequisites,
   formatPrerequisite,
+  formatPrerequisiteShort,
   isPrerequisiteMet,
 } from './prerequisite.rules';
 import type { Prerequisite, PrerequisiteContext } from './prerequisite.types';
@@ -149,5 +150,16 @@ describe('formatPrerequisite', () => {
     expect(formatPrerequisite(gnollOrKobold, context, {})).toBe(
       'Race : Gnoll ou Kobold',
     );
+  });
+});
+
+describe('formatPrerequisiteShort', () => {
+  it('fits a card: stat code and value, title, implant, races', () => {
+    expect(formatPrerequisiteShort(agility50, {})).toBe('AGI 50');
+    expect(
+      formatPrerequisiteShort(liberateur, { liberateur: 'Libérateur' }),
+    ).toBe('titre Libérateur');
+    expect(formatPrerequisiteShort(enrage, {})).toBe('implant Enragé');
+    expect(formatPrerequisiteShort(gnollOrKobold, {})).toBe('Gnoll ou Kobold');
   });
 });

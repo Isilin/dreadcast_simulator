@@ -1,6 +1,6 @@
 import { type Implant } from './implant.types';
 
-import { type Stat } from '@/domain';
+import { StatValues, type Stat } from '@/domain';
 import { createEmptyStats } from '@/utils/stats';
 
 /**
@@ -57,4 +57,35 @@ export const computeImplantLevelCap = (
   const current = state[implant.name] ?? 0;
   const remaining = MAX_IMPLANTS - computeImplantsCount(state);
   return Math.max(current, Math.min(implant.levelMax, current + remaining));
+};
+
+const effectFormatter = new Intl.NumberFormat('fr-FR', {
+  maximumFractionDigits: 3,
+});
+
+const formatSigned = (value: number) =>
+  value < 0
+    ? `−${effectFormatter.format(-value)}`
+    : `+${effectFormatter.format(value)}`;
+
+/**
+ * One line under the implant's name, readable without a hover: the stats it
+ * boosts and its bonus now ("FOR, RES · +8"), or what level 1 would give
+ * ("FOR, RES · niv. 1 : +4"); "non simulé" for an effect outside the stats.
+ */
+export const describeImplantEffect = (
+  implant: Pick<Implant, 'attributes' | 'valuePerLevel'>,
+  level: number,
+): string => {
+  const hasStatEffects =
+    implant.attributes.length > 0 &&
+    implant.valuePerLevel.some((value) => value !== 0);
+  if (!hasStatEffects) return 'Effet non simulé';
+
+  const tags = implant.attributes
+    .map((stat) => StatValues[stat].tag)
+    .join(', ');
+  return level > 0
+    ? `${tags} · ${formatSigned(computeImplantLevelValue(implant, level))}`
+    : `${tags} · niv. 1 : ${formatSigned(computeImplantLevelValue(implant, 1))}`;
 };
