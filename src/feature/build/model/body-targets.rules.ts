@@ -58,22 +58,6 @@ export const leaderPath = (
   return `M${round(from.x)} ${round(from.y)} H${round(knee)} L${round(end)} ${round(to.y)}`;
 };
 
-/**
- * Along the margin, then level into the target: for a slot whose target can
- * sit far from it (the secondary), rather than a diagonal across the body.
- */
-export const marginPath = (
-  from: { x: number; y: number },
-  to: { x: number; y: number },
-  reticleSize: number,
-  run = 24,
-): string => {
-  const towardsRight = to.x > from.x;
-  const margin = from.x + (towardsRight ? run : -run);
-  const end = to.x + ((to.x > margin ? -1 : 1) * reticleSize) / 2;
-  return `M${round(from.x)} ${round(from.y)} H${round(margin)} V${round(to.y)} H${round(end)}`;
-};
-
 /** Four large corners around a box: the drug, which acts on the whole body. */
 export const framePath = (box: Box): string => {
   const arm = Math.min(box.width, box.height) * 0.18;
@@ -86,6 +70,22 @@ export const framePath = (box: Box): string => {
     corner(right, box.top, -1, 1),
     corner(box.left, bottom, 1, -1),
     corner(right, bottom, -1, -1),
+  ].join(' ');
+};
+
+/**
+ * Two tall brackets on the sides of a box, around its middle: the secondary.
+ * Unlike the drug's corners, so a glance tells drug, secondary or both.
+ */
+export const sideBracketsPath = (box: Box): string => {
+  const span = box.height * 0.6;
+  const top = box.top + (box.height - span) / 2;
+  const bottom = top + span;
+  const tick = Math.min(box.width, box.height) * 0.1;
+  const right = box.left + box.width;
+  return [
+    `M${round(box.left + tick)} ${round(top)} H${round(box.left)} V${round(bottom)} H${round(box.left + tick)}`,
+    `M${round(right - tick)} ${round(top)} H${round(right)} V${round(bottom)} H${round(right - tick)}`,
   ].join(' ');
 };
 

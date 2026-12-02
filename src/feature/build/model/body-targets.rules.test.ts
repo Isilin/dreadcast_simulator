@@ -4,9 +4,9 @@ import {
   containBox,
   framePath,
   leaderPath,
-  marginPath,
   pointInBox,
   reticlePath,
+  sideBracketsPath,
 } from './body-targets.rules';
 
 describe('body targets geometry', () => {
@@ -38,15 +38,15 @@ describe('body targets geometry', () => {
     expect(reticlePath({ x: 0, y: 0 }, 10).split('M')).toHaveLength(5);
   });
 
-  it('runs along the margin, then level into a far target', () => {
-    expect(marginPath({ x: 300, y: 400 }, { x: 110, y: 80 }, 10)).toBe(
-      'M300 400 H276 V80 H115',
-    );
-  });
-
   it('frames a box with four corners', () => {
     expect(
       framePath({ left: 0, top: 0, width: 100, height: 200 }).split('M'),
     ).toHaveLength(5);
+  });
+
+  it('brackets the sides of a box around its middle', () => {
+    const path = sideBracketsPath({ left: 0, top: 0, width: 100, height: 200 });
+    expect(path.split('M')).toHaveLength(3);
+    expect(path).toContain('V160');
   });
 });

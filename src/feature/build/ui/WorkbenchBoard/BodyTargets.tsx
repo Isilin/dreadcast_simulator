@@ -5,33 +5,27 @@ import {
   containBox,
   framePath,
   leaderPath,
-  marginPath,
   pointInBox,
   reticlePath,
+  sideBracketsPath,
   type Box,
 } from '../../model/body-targets.rules';
-import { getSecondaryZone } from '../../model/secondary-zones';
 import styles from './WorkbenchBoard.module.css';
 
 import type { ItemSpot } from '@/domain';
 import { isTwoHandedOffhand, type ItemsState } from '@/feature/item';
-import {
-  getSilhouetteAnchors,
-  useProfileState,
-  type BodyPoint,
-  type SilhouetteAnchors,
-} from '@/feature/profile';
+import { getSilhouetteAnchors, useProfileState } from '@/feature/profile';
 
 /** Side of a reticle: a share of the silhouette's height, within bounds. */
 const RETICLE_SHARE = 0.065;
 const RETICLE_MIN = 10;
 const RETICLE_MAX = 22;
-/** The secondary's reticle, smaller: it may sit on a target already there. */
-const SECONDARY_SCALE = 0.7;
 /** Height of a line's start below the top of its slot card (its title). */
 const SLOT_TITLE_OFFSET = 16;
-/** Room between the body and the drug's frame, in pixels. */
-const FRAME_PADDING = 10;
+/** Room between the body and the drug's corners, then the secondary's
+ * brackets, a little further out: both read when both are there. */
+const DRUG_FRAME_PADDING = 10;
+const SECONDARY_FRAME_PADDING = 20;
 
 interface BodyTargetsProps {
   boardRef: RefObject<HTMLDivElement | null>;
@@ -46,34 +40,15 @@ interface BodyTargetsProps {
   isDrugSelected: boolean;
 }
 
-/** Where a secondary item points: its zone, or off the body ("orbit"). */
-const secondaryPoint = (
-  anchors: SilhouetteAnchors,
-  zone: ReturnType<typeof getSecondaryZone>,
-): BodyPoint => {
-  const [, , right, bottom] = anchors.outline;
-  switch (zone) {
-    case 'hand':
-      // The secondary slot sits in the right column: the right hand.
-      return anchors.rightHand;
-    case 'under':
-      return [anchors.feet[0], Math.min(1, bottom + 0.035)];
-    case 'orbit':
-      return [right + 0.13, anchors.shoulder[1]];
-    default:
-      return anchors[zone];
-  }
-};
-
 /**
  * A line from a slot to a reticle on the part of the body it dresses, placed
  * for the race and gender of the silhouette. A slot is targeted once it is
  * selected, even empty, and stays so while it holds an item. Cyan when
  * equipped, red when the item misses prerequisites, stronger for the
- * selected slot. The drug acts on the whole body: its line leads to a frame
- * around it. The secondary points at its item's zone (eyes, neck, hand,
- * waist, shoulder, under the feet) or off the body. Decorative: the slot
- * cards carry the information.
+ * selected slot. The drug and the secondary act on the whole character:
+ * their lines lead to frames around the body, corners for the drug,
+ * side brackets for the secondary. Decorative: the slot cards carry the
+ * information.
  */
 export const BodyTargets = ({
   boardRef,
@@ -164,46 +139,51 @@ export const BodyTargets = ({
         );
       }
 
-      // The secondary: its item's zone, a smaller reticle, along the margin.
-      const secondary = items.secondary;
-      const secondarySlot = board.querySelector('[data-spot="secondary"]');
-      if ((secondary || activeSpot === 'secondary') && secondarySlot) {
-        const zone = secondary ? getSecondaryZone(secondary) : 'orbit';
-        const target = pointInBox(image, secondaryPoint(anchors, zone));
-        const from = startOf(secondarySlot, target.x);
-        const small = Math.max(RETICLE_MIN, size * SECONDARY_SCALE);
+      // The drug and the secondary: frames around the whole body, from their
+      // first selection on.
+      const [left, top, right, bottom] = anchors.outline;
+      const frameAround = (padding: number): Box => ({
+        left: image.left + left * image.width - padding,
+        top: image.top + top * image.height - padding,
+        width: (right - left) * image.width + padding * 2,
+        height: (bottom - top) * image.height + padding * 2,
+      });
+      const frameTarget = (slot: Element, frame: Box, heightShare: number) => {
+        const from = startOf(slot, frame.left + frame.width / 2);
+        const towardsRight = from.x < frame.left;
+        return {
+          from,
+          to: {
+            x: towardsRight ? frame.left : frame.left + frame.width,
+            y: frame.top + frame.height * heightShare,
+          },
+        };
+      };
+
+      const drugSlot = board.querySelector('[data-spot="drug"]');
+      if ((hasDrug || isDrugSelected) && drugSlot) {
+        const frame = frameAround(DRUG_FRAME_PADDING);
+        // To the near side, a little under the top corner.
+        const { from, to } = frameTarget(drugSlot, frame, 0.06);
         parts.push(
-          `<g class="${stateOf('secondary')}">` +
+          `<g class="${isDrugSelected ? styles.targetActive : styles.targetOn}">` +
             dot(from.x, from.y, 2.5) +
-            `<path class="${styles.targetLine}" d="${marginPath(from, target, small)}"/>` +
-            `<path class="${zone === 'orbit' ? styles.targetReticleOrbit : styles.targetReticle}" d="${reticlePath(target, small)}"/>` +
-            dot(target.x, target.y, 1.5) +
+            `<path class="${styles.targetLine}" d="${leaderPath(from, to, 0)}"/>` +
+            `<path class="${styles.targetReticle}" d="${framePath(frame)}"/>` +
             '</g>',
         );
       }
 
-      // The drug: a frame around the whole body, from its first selection.
-      const drugSlot = board.querySelector('[data-spot="drug"]');
-      if ((hasDrug || isDrugSelected) && drugSlot) {
-        const [left, top, right, bottom] = anchors.outline;
-        const frame: Box = {
-          left: image.left + left * image.width - FRAME_PADDING,
-          top: image.top + top * image.height - FRAME_PADDING,
-          width: (right - left) * image.width + FRAME_PADDING * 2,
-          height: (bottom - top) * image.height + FRAME_PADDING * 2,
-        };
-        const from = startOf(drugSlot, frame.left + frame.width / 2);
-        // To the frame's near side, a little under its top corner.
-        const towardsRight = from.x < frame.left;
-        const target = {
-          x: towardsRight ? frame.left : frame.left + frame.width,
-          y: frame.top + Math.min(frame.width, frame.height) * 0.09,
-        };
+      const secondarySlot = board.querySelector('[data-spot="secondary"]');
+      if ((items.secondary || activeSpot === 'secondary') && secondarySlot) {
+        const frame = frameAround(SECONDARY_FRAME_PADDING);
+        // To the near bracket, at its lower end.
+        const { from, to } = frameTarget(secondarySlot, frame, 0.8);
         parts.push(
-          `<g class="${isDrugSelected ? styles.targetActive : styles.targetOn}">` +
+          `<g class="${stateOf('secondary')}">` +
             dot(from.x, from.y, 2.5) +
-            `<path class="${styles.targetLine}" d="${leaderPath(from, target, 0)}"/>` +
-            `<path class="${styles.targetReticle}" d="${framePath(frame)}"/>` +
+            `<path class="${styles.targetLine}" d="${leaderPath(from, to, 0)}"/>` +
+            `<path class="${styles.targetReticle}" d="${sideBracketsPath(frame)}"/>` +
             '</g>',
         );
       }
