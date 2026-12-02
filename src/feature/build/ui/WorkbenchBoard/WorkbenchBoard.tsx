@@ -131,6 +131,8 @@ export const WorkbenchBoard = ({
         items={items}
         activeSpot={targetsEquipmentSlot(catalogueFilter) ? activeSpot : null}
         unmetSpots={unmetSpots}
+        hasDrug={selectedDrug !== null}
+        isDrugSelected={catalogueFilter === 'drugs'}
       />
     </div>
   );
