@@ -27,24 +27,28 @@ export const StarRatingDisplay = ({ value, count }: StarRatingDisplayProps) => {
             : ''
         }`;
 
+  // Five grey stars and "— (0)" read as a zero rating: no stars at all
+  // until someone rates.
+  if (value === null) {
+    return (
+      <span className={`${styles.display} ${styles.unrated}`}>{label}</span>
+    );
+  }
+
   return (
     <span className={styles.display} aria-label={label} title={label}>
       <span className={styles.stars} aria-hidden="true">
         {STARS.map((star) => (
           <span
             key={star}
-            className={
-              value !== null && value >= star - 0.25
-                ? styles.starOn
-                : styles.starOff
-            }
+            className={value >= star - 0.25 ? styles.starOn : styles.starOff}
           >
             ★
           </span>
         ))}
       </span>
       <span className={styles.value} aria-hidden="true">
-        {value === null ? '—' : averageFormatter.format(value)}
+        {averageFormatter.format(value)}
         {count !== undefined ? ` (${count})` : ''}
       </span>
     </span>

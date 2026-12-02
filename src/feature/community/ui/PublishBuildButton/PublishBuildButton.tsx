@@ -15,7 +15,6 @@ import {
   SnowflakeIcon,
   UploadIcon,
 } from '@/ui/Icon';
-import { IconButton, IconTooltip, iconButtonClassName } from '@/ui/IconButton';
 import Routes from '@/utils/routes';
 
 interface PublishBuildButtonProps {
@@ -49,33 +48,31 @@ export const PublishBuildButton = ({
     (entry) => entry.sourceSlot === persistence.active,
   );
 
+  // Labelled, not icon-only: publishing is how the Communauté fills up,
+  // it should not hide next to the bin as an upload glyph.
   const viewLink = publication ? (
-    <IconTooltip label="Voir la publication">
-      <Link
-        to={Routes.communityById}
-        params={{ id: publication.id }}
-        className={iconButtonClassName}
-        aria-label="Voir la publication"
-      >
-        <EyeIcon />
-      </Link>
-    </IconTooltip>
+    <Link
+      to={Routes.communityById}
+      params={{ id: publication.id }}
+      className={styles.action}
+      aria-label="Voir la publication"
+    >
+      <EyeIcon />
+      <span>Voir</span>
+    </Link>
   ) : null;
 
   if (publication?.frozen) {
     return (
       <div className={styles.container}>
-        <IconTooltip label="Publication figée : abonnement expiré">
-          <span
-            className={iconButtonClassName}
-            data-variant="warning"
-            role="img"
-            tabIndex={0}
-            aria-label="Publication figée : abonnement expiré"
-          >
-            <SnowflakeIcon />
-          </span>
-        </IconTooltip>
+        <span
+          className={styles.action}
+          data-variant="warning"
+          title="Abonnement expiré : la publication reste visible mais ne se met plus à jour"
+        >
+          <SnowflakeIcon />
+          <span>Publication figée</span>
+        </span>
         {viewLink}
       </div>
     );
@@ -84,32 +81,36 @@ export const PublishBuildButton = ({
   if (!isSubscriber && !publication) {
     return (
       <div className={styles.container}>
-        <IconTooltip label="Publier dans la Communauté · réservé aux abonnés">
-          <Link
-            to={Routes.subscription}
-            className={iconButtonClassName}
-            data-variant="muted"
-            aria-label="Publier dans la Communauté · réservé aux abonnés"
-          >
-            <LockIcon />
-          </Link>
-        </IconTooltip>
+        <Link
+          to={Routes.subscription}
+          className={styles.action}
+          data-variant="muted"
+          aria-label="Publier dans la Communauté : réservé aux abonnés"
+          title="Réservé aux abonnés"
+        >
+          <LockIcon />
+          <span>Publier</span>
+        </Link>
       </div>
     );
   }
 
   return (
     <div className={styles.container}>
-      <IconButton
-        label={
+      <button
+        type="button"
+        className={styles.action}
+        data-variant="primary"
+        aria-label={
           publication
             ? 'Mettre à jour la publication'
             : 'Publier dans la Communauté'
         }
-        icon={publication ? <RefreshIcon /> : <UploadIcon />}
-        variant="primary"
         onClick={() => setDialog({ publication })}
-      />
+      >
+        {publication ? <RefreshIcon /> : <UploadIcon />}
+        <span>{publication ? 'Mettre à jour' : 'Publier'}</span>
+      </button>
       {viewLink}
       <PublishBuildDialog
         persistence={persistence}

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 
 import { useSubscriptionPlans, useSubscriptions } from '../../services';
 import { SubscriptionHero } from '../SubscriptionHero';
@@ -10,7 +10,6 @@ import { useAuthState } from '@/feature/auth';
 import Routes from '@/utils/routes';
 
 export const SubscriptionPage = () => {
-  const navigate = useNavigate();
   const { session, isBootstrapping } = useAuthState();
   const isSignedIn = Boolean(session?.user);
   const isAdmin = session?.user.role === 'admin';
@@ -32,22 +31,17 @@ export const SubscriptionPage = () => {
 
   return (
     <div className={styles.page}>
-      <section className={styles.topActions}>
-        {isAdmin ? (
-          <Link to={Routes.admin} className={styles.backButton}>
-            Gérer les abonnements
-          </Link>
-        ) : null}
-        <button
-          type="button"
-          className={styles.backButton}
-          onClick={() => void navigate({ to: Routes.home })}
-        >
-          Retour
-        </button>
-      </section>
-
-      <SubscriptionHero />
+      {/* The header's nav leads back to the workbench: no "Retour" whose
+          target nobody could guess. The admin tool sits by the title. */}
+      <SubscriptionHero
+        adminLink={
+          isAdmin ? (
+            <Link to={Routes.admin} className={styles.backButton}>
+              Gérer les abonnements
+            </Link>
+          ) : null
+        }
+      />
 
       <SubscriptionPlansSection
         plans={subscriptionPlans}
@@ -55,6 +49,30 @@ export const SubscriptionPage = () => {
         isError={isPlansError}
         queryError={plansError}
       />
+
+      <section className={styles.steps} aria-labelledby="subscription-steps">
+        <h2 id="subscription-steps" className={styles.stepsTitle}>
+          Comment ça marche
+        </h2>
+        <ol className={styles.stepList}>
+          <li>
+            <strong>Achetez la durée choisie</strong> sur K-Link, avec vos
+            crédits en jeu.
+          </li>
+          <li>
+            <strong>Un administrateur active l’abonnement</strong> sur votre
+            personnage, dans les délais annoncés par K-Link.
+          </li>
+          <li>
+            <strong>L’abonnement apparaît ici</strong>
+            {isSignedIn ? ', sous « État actuel »' : ' une fois connecté'}, et
+            ce qu’il débloque s’ouvre dans l’atelier et la Communauté.
+          </li>
+        </ol>
+        <p className={styles.stepsContact}>
+          Une question ou un retard ? Écrivez à Pelagia en jeu.
+        </p>
+      </section>
 
       {isGuest ? (
         <section className={styles.guest} aria-label="Suivre son abonnement">

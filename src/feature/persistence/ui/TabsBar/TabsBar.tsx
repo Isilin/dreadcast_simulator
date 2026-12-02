@@ -1,10 +1,10 @@
 import { Tabs } from '@base-ui/react/tabs';
-import { useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 
 import type { BuildPersistenceState } from '../../model/persitence.hook';
-import { getDefaultBuildName } from '../../services/persistence.service';
 import styles from './TabsBar.module.css';
 
+import { PlusIcon, Popover, PopoverClose, popoverClasses } from '@/ui';
 import Routes from '@/utils/routes';
 
 interface TabsBarProps {
@@ -30,13 +30,14 @@ const formatShortSavedAt = (date: Date) =>
     : savedDayFormatter.format(date);
 
 export const TabsBar = ({ persistence }: TabsBarProps) => {
-  const navigate = useNavigate();
   const {
     active,
     setActive,
     builds,
     slots,
     selectableSlots,
+    maxVisibleSlots,
+    hasUnlimitedSlots,
     storageMode,
     getBuildName,
     loadError,
@@ -92,72 +93,110 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
   // The next free slot, while it has no build yet: the + opens it.
   const openSlot =
     nextFreeSlot && !builds[nextFreeSlot] ? nextFreeSlot : undefined;
+  const canOpenSlot = storageMode === 'remote' && openSlot !== undefined;
 
-  // What the + gives depends on the account: say it before the click.
-  const addSlotLabel =
-    storageMode === 'local'
-      ? 'Nouveau build : connectez-vous pour en garder jusqu’à 5'
-      : openSlot
-        ? 'Nouveau build'
-        : 'Plus de 5 builds : réservé aux abonnés';
+  // The builds that exist, and the open one even while still empty: no
+  // greyed-out placeholders, the + is the one way to start a build.
+  const visibleSlots = slots.filter((s) => builds[s] || s === active);
+  const buildCount = slots.filter((s) => builds[s]).length;
+  // A guest keeps one build: the + popover says so better than "0/1".
+  const limit =
+    hasUnlimitedSlots || storageMode === 'local' ? null : maxVisibleSlots;
 
-  const handleAddSlot = async () => {
-    if (storageMode === 'local') {
-      await navigate({
-        to: Routes.connection,
-        search: { redirect: Routes.home },
-      });
-      return;
-    }
-
+  const handleAddSlot = () => {
     // Opening the empty slot is what creates the build: the first edit
     // saves it. Subscribers always have one; members, until their 5th.
-    if (openSlot) {
-      setActive(openSlot);
-      return;
-    }
-
-    await navigate({ to: Routes.subscription });
+    if (openSlot) setActive(openSlot);
   };
+
+  const addButton = (
+    <button
+      type="button"
+      className={styles.addTab}
+      onClick={canOpenSlot ? handleAddSlot : undefined}
+      aria-label="Nouveau build"
+      title={canOpenSlot ? 'Nouveau build' : undefined}
+    >
+      <PlusIcon className={styles.addIcon} />
+    </button>
+  );
 
   return (
     <Tabs.Root value={active} onValueChange={setActive} className={styles.root}>
       <Tabs.List className={styles.tabList}>
-        {slots.map((s) => (
+        {visibleSlots.map((s) => (
           <Tabs.Tab
             key={s}
             value={s}
-            disabled={!selectableSlots.includes(s)}
-            title={
-              selectableSlots.includes(s)
-                ? getBuildName(s)
-                : `Remplissez d’abord le build ${nextFreeSlot}`
-            }
+            title={getBuildName(s)}
             className={
               active === s
                 ? `${styles.tab} ${styles.active}`
                 : `${styles.tab} ${styles.inactive}`
             }
           >
-            <span className={styles.tabNumber}>{s}</span>
-            {/* A name of its own reads better than "Build 2" next to a 2. */}
-            {selectableSlots.includes(s) &&
-            getBuildName(s) !== getDefaultBuildName(s) ? (
-              <span className={styles.tabName}>{getBuildName(s)}</span>
-            ) : null}
+            {/* The name, not a bare number: variants are told apart by
+                what they are ("Archer furtif"), not by their slot. */}
+            <span className={styles.tabName}>{getBuildName(s)}</span>
           </Tabs.Tab>
         ))}
-        <button
-          type="button"
-          className={styles.addTab}
-          onClick={() => void handleAddSlot()}
-          aria-label={addSlotLabel}
-          title={addSlotLabel}
-        >
-          +
-        </button>
+        {canOpenSlot ? (
+          addButton
+        ) : (
+          // What the + gives depends on the account: say it before leaving
+          // the workbench for the sign-in or the plans.
+          <Popover
+            trigger={addButton}
+            placement="top"
+            title={
+              storageMode === 'local'
+                ? 'Garder plusieurs builds'
+                : `${limit} builds au maximum`
+            }
+          >
+            {storageMode === 'local' ? (
+              <p>
+                Connectez-vous pour garder jusqu’à 5 builds, synchronisés entre
+                vos appareils. Celui-ci rejoindra votre compte.
+              </p>
+            ) : (
+              <p>
+                Votre compte garde {limit} builds. Les abonnés en gardent autant
+                qu’ils veulent.
+              </p>
+            )}
+            <div className={popoverClasses.actions}>
+              <PopoverClose />
+              {storageMode === 'local' ? (
+                <Link
+                  to={Routes.connection}
+                  search={{ redirect: Routes.home }}
+                  className={popoverClasses.primary}
+                >
+                  Se connecter
+                </Link>
+              ) : (
+                <Link
+                  to={Routes.subscription}
+                  className={popoverClasses.primary}
+                >
+                  Voir l’abonnement
+                </Link>
+              )}
+            </div>
+          </Popover>
+        )}
       </Tabs.List>
-      {slots.map((s) => (
+      {limit !== null ? (
+        <span
+          className={styles.count}
+          title={`${buildCount} build${buildCount > 1 ? 's' : ''} sur ${limit}`}
+        >
+          {buildCount}/{limit}
+          <span className="visuallyHidden"> builds</span>
+        </span>
+      ) : null}
+      {visibleSlots.map((s) => (
         // A status line, not content to reach: out of the Tab order.
         <Tabs.Panel key={s} value={s} className={styles.panel} tabIndex={-1}>
           {renderStatus(s)}

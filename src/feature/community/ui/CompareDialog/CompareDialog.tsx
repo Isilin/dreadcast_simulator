@@ -3,8 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useMemo, useState } from 'react';
 
 import {
+  buildEquipmentComparison,
   buildStatComparison,
   computeSnapshotStats,
+  restoreSnapshot,
   formatSignedStatValue,
   formatStatValue,
   type BuildCatalogs,
@@ -13,6 +15,7 @@ import styles from './CompareDialog.module.css';
 
 import type { Stat } from '@/domain';
 import {
+  type BuildSnapshot,
   fetchRemoteBuilds,
   getDefaultBuildName,
   readLastActiveSlot,
@@ -21,6 +24,7 @@ import { Modal, Spinner } from '@/ui';
 
 interface CompareDialogProps {
   title: string;
+  publishedSnapshot: BuildSnapshot;
   publishedStats: Record<Stat, number>;
   catalogs: BuildCatalogs;
 }
@@ -30,6 +34,7 @@ interface CompareDialogProps {
  */
 export const CompareDialog = ({
   title,
+  publishedSnapshot,
   publishedStats,
   catalogs,
 }: CompareDialogProps) => {
@@ -70,22 +75,30 @@ export const CompareDialog = ({
     selectedSlot ??
     (lastSlot && slots.includes(lastSlot) ? lastSlot : (slots[0] ?? null));
 
-  const rows = useMemo(() => {
+  const comparison = useMemo(() => {
     const snapshot = slot ? builds.data?.[slot] : null;
     if (!snapshot) return null;
 
-    // Zero on both sides says nothing: mostly combat bonuses neither has.
-    return buildStatComparison(
-      publishedStats,
-      computeSnapshotStats(snapshot, catalogs),
-    ).filter((row) => row.published !== 0 || row.mine !== 0);
-  }, [builds.data, catalogs, publishedStats, slot]);
+    return {
+      equipment: buildEquipmentComparison(
+        restoreSnapshot(publishedSnapshot, catalogs),
+        restoreSnapshot(snapshot, catalogs),
+      ),
+      // Zero on both sides says nothing: mostly combat bonuses neither has.
+      stats: buildStatComparison(
+        publishedStats,
+        computeSnapshotStats(snapshot, catalogs),
+      ).filter((row) => row.published !== 0 || row.mine !== 0),
+    };
+  }, [builds.data, catalogs, publishedSnapshot, publishedStats, slot]);
+  const differentSlots =
+    comparison?.equipment.filter((row) => !row.same).length ?? 0;
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
       <Dialog.Trigger className={styles.trigger}>Comparer</Dialog.Trigger>
-      {/* A four-column table: the medium dialog, filled. */}
-      <Modal size="md">
+      {/* Two tables, slot names and stats: the large dialog. */}
+      <Modal size="lg">
         <Modal.Header>
           <Modal.Title>Comparer avec mon build</Modal.Title>
         </Modal.Header>
@@ -120,50 +133,107 @@ export const CompareDialog = ({
               </label>
             ) : null}
 
-            {rows ? (
-              <div className={styles.tableWrapper}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th scope="col">Statistique</th>
-                      <th scope="col" title={title}>
-                        Publié
-                      </th>
-                      <th scope="col">Mon build</th>
-                      <th scope="col" title="Publié moins mon build">
-                        Écart
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => (
-                      <tr key={row.stat}>
-                        {/* Full names: the dialog has the room, the codes
-                            meant nothing to a newcomer. */}
-                        <th scope="row">{row.label}</th>
-                        <td>{formatStatValue(row.published)}</td>
-                        <td>{formatStatValue(row.mine)}</td>
-                        <td
-                          className={
-                            row.delta > 0
-                              ? styles.higher
-                              : row.delta < 0
-                                ? styles.lower
-                                : styles.equal
-                          }
-                        >
-                          {formatSignedStatValue(row.delta)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className={styles.legend}>
-                  Écart = publié − mon build : en vert, le build publié a plus ;
-                  en rouge, le vôtre. Les statistiques à 0 des deux côtés sont
-                  masquées.
-                </p>
-              </div>
+            {comparison ? (
+              <>
+                <section
+                  className={styles.section}
+                  aria-labelledby={`${selectId}-equipment`}
+                >
+                  <h3 id={`${selectId}-equipment`} className={styles.heading}>
+                    Équipement
+                    <span className={styles.count}>
+                      {differentSlots === 0
+                        ? 'identique'
+                        : `${differentSlots} différence${differentSlots > 1 ? 's' : ''}`}
+                    </span>
+                  </h3>
+                  <div className={styles.tableWrapper}>
+                    <table className={styles.table}>
+                      <thead>
+                        <tr>
+                          <th scope="col">Emplacement</th>
+                          <th scope="col" title={title}>
+                            Publié
+                          </th>
+                          <th scope="col">Mon build</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {comparison.equipment.map((row) => (
+                          <tr
+                            key={row.key}
+                            className={row.same ? styles.same : styles.changed}
+                          >
+                            <th scope="row">{row.label}</th>
+                            <td>{row.published ?? 'Vide'}</td>
+                            <td>
+                              {row.mine ?? 'Vide'}
+                              {row.same ? (
+                                <span className="visuallyHidden">
+                                  {' '}
+                                  (identique)
+                                </span>
+                              ) : null}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <section
+                  className={styles.section}
+                  aria-labelledby={`${selectId}-stats`}
+                >
+                  <h3 id={`${selectId}-stats`} className={styles.heading}>
+                    Statistiques
+                  </h3>
+                  <div className={styles.tableWrapper}>
+                    <table className={`${styles.table} ${styles.numeric}`}>
+                      <thead>
+                        <tr>
+                          <th scope="col">Statistique</th>
+                          <th scope="col" title={title}>
+                            Publié
+                          </th>
+                          <th scope="col">Mon build</th>
+                          <th scope="col">Si vous passiez</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {comparison.stats.map((row) => (
+                          <tr key={row.stat}>
+                            {/* Full names: the dialog has the room, the codes
+                                meant nothing to a newcomer. */}
+                            <th scope="row">{row.label}</th>
+                            <td>{formatStatValue(row.published)}</td>
+                            <td>{formatStatValue(row.mine)}</td>
+                            <td
+                              className={
+                                row.delta > 0
+                                  ? styles.higher
+                                  : row.delta < 0
+                                    ? styles.lower
+                                    : styles.equal
+                              }
+                            >
+                              {formatSignedStatValue(row.delta)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {/* Read from the user's side, like every delta of the
+                      workbench: + is what they would gain. */}
+                  <p className={styles.legend}>
+                    « Si vous passiez » : ce que votre build gagnerait (+) ou
+                    perdrait (−) en prenant celui-ci. Les statistiques à 0 des
+                    deux côtés sont masquées.
+                  </p>
+                </section>
+              </>
             ) : null}
           </div>
         </Modal.Content>

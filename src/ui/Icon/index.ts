@@ -3,6 +3,7 @@ export * from './Check.icon';
 export * from './Close.icon';
 export * from './ChevronUpDown.icon';
 export * from './Eye.icon';
+export * from './External.icon';
 export * from './Github.icon';
 export * from './Grid.icon';
 export * from './Grip.icon';

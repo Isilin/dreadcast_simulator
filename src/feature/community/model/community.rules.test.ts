@@ -12,9 +12,10 @@ import {
   findMissingSnapshotIds,
   getWeaponSummary,
   type BuildCatalogs,
+  type RestoredSnapshot,
 } from './build-stats.rules';
 import { SpecializationValues } from './community.types';
-import { buildStatComparison } from './compare.rules';
+import { buildEquipmentComparison, buildStatComparison } from './compare.rules';
 import {
   buildPublishPayload,
   buildRefreshPayload,
@@ -24,8 +25,10 @@ import {
 } from './publish-payload.rules';
 
 import { ItemSpotValue, StatValues, type Stat } from '@/domain';
+import type { Drug } from '@/feature/drug';
 import { ImplantNameValues } from '@/feature/implant';
 import type { Item, ItemsState } from '@/feature/item';
+import type { Kit, KitsState } from '@/feature/kit';
 import type { BuildSnapshot } from '@/feature/persistence';
 import { RaceTypeValues } from '@/feature/profile';
 
@@ -224,6 +227,62 @@ describe('stat comparison', () => {
       published: 250,
       mine: 200,
       delta: 50,
+    });
+  });
+});
+
+describe('equipment comparison', () => {
+  const restored = (
+    head: string | null,
+    kits: { name: string; number: number }[] = [],
+    drug?: { id: string; name: string },
+  ): RestoredSnapshot => ({
+    items: {
+      ...(Object.fromEntries(
+        ItemSpotValue.map((spot) => [spot, null]),
+      ) as ItemsState),
+      head: head ? ({ id: head, name: head } as Item) : null,
+    },
+    kits: {
+      ...(Object.fromEntries(
+        ItemSpotValue.map((spot) => [spot, []]),
+      ) as unknown as KitsState),
+      head: kits.map(({ name, number }) => ({
+        kit: { id: name, name } as Kit,
+        number,
+      })),
+    },
+    drug: drug as Drug | undefined,
+    race: undefined,
+  });
+
+  it('names each slot with its kits and flags the differences', () => {
+    const rows = buildEquipmentComparison(
+      restored('Bandana Noir', [{ name: 'Combat', number: 2 }], {
+        id: 'd1',
+        name: 'Caducée',
+      }),
+      restored('Bandana Noir'),
+    );
+
+    expect(rows).toHaveLength(ItemSpotValue.length + 1);
+    expect(rows[0]).toMatchObject({
+      key: 'head',
+      label: 'Tête',
+      published: 'Bandana Noir + Combat ×2',
+      mine: 'Bandana Noir',
+      same: false,
+    });
+    expect(rows.find((row) => row.key === 'chest')).toMatchObject({
+      published: null,
+      mine: null,
+      same: true,
+    });
+    expect(rows.at(-1)).toMatchObject({
+      key: 'drug',
+      published: 'Caducée',
+      mine: null,
+      same: false,
     });
   });
 });
