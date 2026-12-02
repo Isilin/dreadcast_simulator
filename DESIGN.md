@@ -11,7 +11,7 @@ colors:
   border-strong: '#2e414b'
   text-primary: '#ecf8fa'
   text-secondary: '#93a8b1'
-  text-disabled: '#63747c'
+  text-disabled: '#7a8b93'
   action-primary: '#20c9e8'
   action-primary-strong: '#53e4fc'
   action-primary-muted: 'rgb(32 201 232 / 16%)'
@@ -20,6 +20,7 @@ colors:
   status-warning: '#ffbf52'
   status-danger: '#ff6b75'
   focus-ring: '#8eeeff'
+  silhouette: 'oklch(64.9% 0.1677 255.26)'
   canvas-light: '#edf4f5'
   surface-base-light: '#f8fcfc'
   surface-raised-light: '#ffffff'
@@ -29,7 +30,7 @@ colors:
   border-strong-light: '#91adb4'
   text-primary-light: '#102126'
   text-secondary-light: '#506970'
-  text-disabled-light: '#778e94'
+  text-disabled-light: '#566b71'
   action-primary-light: '#007f96'
   action-primary-strong-light: '#00687c'
   action-primary-muted-light: 'rgb(0 127 150 / 12%)'
@@ -54,41 +55,41 @@ typography:
     fontSize: '18px'
     fontWeight: 700
     lineHeight: 1.2
-  body-lead:
-    fontFamily: 'IBM Plex Mono, Consolas, monospace'
-    fontSize: '13px'
-    fontWeight: 400
-    lineHeight: 1.5
   body:
     fontFamily: 'IBM Plex Mono, Consolas, monospace'
-    fontSize: '12px'
+    fontSize: '0.875rem'
     fontWeight: 400
     lineHeight: 1.5
+  ui:
+    fontFamily: 'IBM Plex Mono, Consolas, monospace'
+    fontSize: '0.8125rem'
+    fontWeight: 400
+    lineHeight: 1.5
+  ui-strong:
+    fontFamily: 'IBM Plex Mono, Consolas, monospace'
+    fontSize: '0.8125rem'
+    fontWeight: 600
+    lineHeight: 1.2
+    fontFeature: 'tnum'
   button:
     fontFamily: 'IBM Plex Mono, Consolas, monospace'
-    fontSize: '12px'
+    fontSize: '0.75rem'
     fontWeight: 600
     lineHeight: 1
-  label-control:
-    fontFamily: 'IBM Plex Mono, Consolas, monospace'
-    fontSize: '12px'
-    fontWeight: 600
-    lineHeight: 1
-    letterSpacing: '0.08em'
   label:
     fontFamily: 'IBM Plex Mono, Consolas, monospace'
-    fontSize: '12px'
+    fontSize: '0.75rem'
     fontWeight: 600
     lineHeight: 1.2
     letterSpacing: '0.08em'
+  caption:
+    fontFamily: 'IBM Plex Mono, Consolas, monospace'
+    fontSize: '0.75rem'
+    fontWeight: 400
+    lineHeight: 1.5
   data:
     fontFamily: 'IBM Plex Mono, Consolas, monospace'
-    fontSize: '12px'
-    fontWeight: 600
-    lineHeight: 1.2
-  data-micro:
-    fontFamily: 'IBM Plex Mono, Consolas, monospace'
-    fontSize: '12px'
+    fontSize: '0.75rem'
     fontWeight: 600
     lineHeight: 1.1
     fontFeature: 'tnum'
@@ -110,9 +111,15 @@ components:
     textColor: '{colors.canvas}'
     typography: '{typography.button}'
     rounded: '{rounded.sm}'
+    padding: '0 12px'
     height: '40px'
-  button-primary-hover:
-    backgroundColor: '{colors.action-primary-strong}'
+  button-primary-soft:
+    backgroundColor: '{colors.action-primary-muted}'
+    textColor: '{colors.action-primary-strong}'
+    typography: '{typography.button}'
+    rounded: '{rounded.sm}'
+    padding: '0 12px'
+    height: '32px'
   button-secondary:
     backgroundColor: '{colors.surface-base}'
     textColor: '{colors.text-primary}'
@@ -122,6 +129,22 @@ components:
     height: '40px'
   button-secondary-hover:
     backgroundColor: '{colors.surface-interactive}'
+  button-compact:
+    backgroundColor: '{colors.surface-sunken}'
+    textColor: '{colors.text-primary}'
+    typography: '{typography.button}'
+    rounded: '{rounded.sm}'
+    padding: '0 12px'
+    height: '32px'
+  button-compact-hover:
+    backgroundColor: '{colors.surface-interactive}'
+  button-danger:
+    backgroundColor: '{colors.surface-sunken}'
+    textColor: '{colors.status-danger}'
+    typography: '{typography.button}'
+    rounded: '{rounded.sm}'
+    padding: '0 12px'
+    height: '32px'
   button-icon:
     backgroundColor: '{colors.surface-sunken}'
     textColor: '{colors.text-secondary}'
@@ -135,14 +158,21 @@ components:
   input:
     backgroundColor: '{colors.surface-sunken}'
     textColor: '{colors.text-primary}'
-    typography: '{typography.body-lead}'
+    typography: '{typography.ui}'
     rounded: '{rounded.sm}'
     padding: '0 8px'
     height: '40px'
+  input-compact:
+    backgroundColor: '{colors.surface-sunken}'
+    textColor: '{colors.text-primary}'
+    typography: '{typography.caption}'
+    rounded: '{rounded.sm}'
+    padding: '0 8px'
+    height: '32px'
   tab:
     backgroundColor: '{colors.surface-sunken}'
     textColor: '{colors.text-secondary}'
-    typography: '{typography.data}'
+    typography: '{typography.button}'
     rounded: '{rounded.sm}'
     height: '32px'
   tab-active:
@@ -151,18 +181,25 @@ components:
   chip:
     backgroundColor: '{colors.surface-sunken}'
     textColor: '{colors.text-secondary}'
-    typography: '{typography.data}'
+    typography: '{typography.button}'
     rounded: '{rounded.sm}'
     padding: '0 6px'
     height: '24px'
   chip-active:
     backgroundColor: '{colors.action-primary-muted}'
     textColor: '{colors.action-primary-strong}'
+  chip-community:
+    backgroundColor: '{colors.surface-sunken}'
+    textColor: '{colors.text-secondary}'
+    typography: '{typography.button}'
+    rounded: '{rounded.pill}'
+    padding: '4px 8px'
   nav-link:
     textColor: '{colors.text-secondary}'
-    typography: '{typography.label-control}'
+    typography: '{typography.label}'
     rounded: '{rounded.sm}'
-    padding: '6px 12px'
+    padding: '0 12px'
+    height: '32px'
   nav-link-active:
     backgroundColor: '{colors.action-primary-muted}'
     textColor: '{colors.action-primary-strong}'
@@ -174,23 +211,28 @@ components:
     backgroundColor: '{colors.surface-raised}'
     rounded: '{rounded.sm}'
     padding: '12px'
+  modal:
+    backgroundColor: '{colors.surface-raised}'
+    textColor: '{colors.text-primary}'
+    rounded: '{rounded.md}'
+    width: '640px'
   badge:
     textColor: '{colors.text-secondary}'
-    typography: '{typography.data}'
+    typography: '{typography.button}'
     rounded: '{rounded.pill}'
     padding: '3px 8px'
   stat-effect-positive:
     backgroundColor: '{colors.surface-sunken}'
     textColor: '{colors.status-success}'
-    typography: '{typography.data-micro}'
+    typography: '{typography.data}'
     rounded: '{rounded.sm}'
-    padding: '2px 4px'
+    padding: '2px 3px'
   stat-effect-negative:
     backgroundColor: '{colors.surface-sunken}'
     textColor: '{colors.status-danger}'
-    typography: '{typography.data-micro}'
+    typography: '{typography.data}'
     rounded: '{rounded.sm}'
-    padding: '2px 4px'
+    padding: '2px 3px'
 ---
 
 # Design System: Dreadcast Simulator
@@ -203,12 +245,13 @@ L'interface est un banc de test d'ingénieur, posé dans la nuit cyberpunk de Dr
 
 L'ambiance est technique et précise, nocturne et cyberpunk, sobre et retenue. Le néon existe, mais il est rare : le Cyan néon marque ce qui agit ou ce qui est actif, et rien d'autre. Les couleurs de statut portent un sens (gain, perte, alerte, information) et ne servent jamais d'ornement. Le thème clair reprend exactement les mêmes rôles sur un papier bleuté ; il suit la préférence du système et se bascule à la main.
 
-Les commandes sont tactiles : elles répondent nettement au survol et au clic, par une bordure qui passe au cyan, une lueur, parfois un léger soulèvement. Au repos, tout reste calme et plat.
+Les commandes sont tactiles : elles répondent nettement au survol et au clic, par une bordure qui passe au cyan, une lueur, parfois un léger soulèvement. Au repos, tout reste calme et plat. Le mouvement est bref (0,12s pour les états, 150ms pour les fenêtres) ; seules les valeurs de statistique qui changent ont droit à un battement plus long, et toute animation tombe à 1ms quand le système demande moins de mouvement.
 
 **Key Characteristics:**
 
 - Fond quadrillé façon plan, panneaux carrés bordés d'un trait de 1px.
 - Deux voix typographiques : Chakra Petch pour les titres, IBM Plex Mono pour tout le reste, données comprises.
+- Une interface dense mais lisible : rien ne descend sous 12px.
 - Un seul accent, le Cyan néon, réservé à l'action et à l'état actif.
 - La lueur signale un état, jamais une décoration permanente.
 - Libellés courts en capitales espacées pour nommer les zones et les emplacements.
@@ -220,29 +263,33 @@ Une palette de nuit bleutée, presque monochrome, traversée par un seul néon c
 
 ### Primary
 
-- **Cyan néon** (#20c9e8 en sombre, #007f96 en clair) : boutons principaux, bordure et texte des éléments actifs (onglet, filtre, emplacement sélectionné, lien de navigation courant), sur-titres des panneaux, marque « DS ». Sa version renforcée (#53e4fc, #00687c en clair) colore le texte sur fond cyan atténué et le survol du bouton principal ; sa version atténuée (cyan à 16 %, 12 % en clair) remplit le fond des éléments actifs.
+- **Cyan néon** (#20c9e8 en sombre, #007f96 en clair) : bouton principal plein, bordure et texte des éléments actifs (onglet, filtre, emplacement sélectionné, lien de navigation courant), sur-titres des panneaux et des groupes de statistiques, trait gauche des en-têtes de page, marque « DS ». Sa version renforcée (#53e4fc, #00687c en clair) colore le texte sur fond cyan atténué ; sa version atténuée (cyan à 16 %, 12 % en clair) remplit le fond des éléments actifs et des boutons principaux discrets.
 
 ### Secondary
 
 - **Bleu information** (#61a9ff, #1469bd en clair) : messages d'information, badges des spécialisations à distance (tireur, furtif).
-- **Vert gain** (#36d796, #087a52 en clair) : bonus de statistique, succès, badges des spécialisations de soin (médecin, soutien).
-- **Ambre alerte** (#ffbf52, #a75a00 en clair) : avertissements, accès réservé, prérequis à surveiller.
-- **Rouge perte** (#ff6b75, #bf3040 en clair) : malus de statistique, erreurs, suppression, prérequis non remplis, badges des spécialisations de mêlée (combattant au corps à corps, tank).
+- **Vert gain** (#36d796, #087a52 en clair) : bonus de statistique et hausse d'une valeur, succès, abonnement actif, offre la plus avantageuse, badges des spécialisations de soin (médecin, soutien).
+- **Ambre alerte** (#ffbf52, #a75a00 en clair) : avertissements, accès réservé, prérequis à surveiller, version de build dépassée.
+- **Rouge perte** (#ff6b75, #bf3040 en clair) : malus de statistique et baisse d'une valeur, erreurs, suppression, prérequis non remplis, badges des spécialisations de mêlée (combattant au corps à corps, tank).
+
+### Tertiary
+
+- **Bleu silhouette** (oklch 64.9 % 0.1677 255.26, environ #3e8ff2) : remplissage et lueur de la silhouette du personnage dans l'inspecteur, identique dans les deux thèmes. Une illustration, pas un accent : il ne colore aucune commande.
 
 ### Neutral
 
 - **Nuit carbone** (#080b0d, #edf4f5 en clair) : fond de l'application, sous la grille.
 - **Plateau** (#0d1216) : fond des grands panneaux (catalogue, poste d'équipement, inspecteur), mêlé à 92 % au fond pour laisser deviner la grille.
-- **Plateau surélevé** (#12191e) : cartes, en-têtes de panneau, menus, info-bulles.
+- **Plateau surélevé** (#12191e) : cartes, panneaux de la Communauté et de l'administration, en-têtes de page, fenêtres, menus, info-bulles.
 - **Creux** (#080c0f) : intérieur des champs, onglets, filtres, emplacements et pastilles de statistique : tout ce qu'on remplit ou qu'on choisit.
-- **Plateau actif** (#172129) : fond de survol des liens et des éléments de menu.
-- **Trait discret** (#1e2b33) et **Trait marqué** (#2e414b) : bordures des panneaux et séparateurs pour le premier, bordures des champs et des boutons pour le second.
-- **Texte clair** (#ecf8fa), **Texte secondaire** (#93a8b1), **Texte éteint** (#63747c) : contenu, libellés et métadonnées, éléments désactivés.
+- **Plateau actif** (#172129) : fond de survol des boutons, des liens et des éléments de menu.
+- **Trait discret** (#1e2b33) et **Trait marqué** (#2e414b) : bordures des panneaux, des filtres et des champs compacts pour le premier ; bordures des champs, des boutons et des fenêtres pour le second.
+- **Texte clair** (#ecf8fa), **Texte secondaire** (#93a8b1), **Texte éteint** (#7a8b93, #566b71 en clair) : contenu ; libellés et métadonnées ; dates, états vides, textes indicatifs des champs. Même le texte éteint garde un contraste de 4,5:1 sur chaque surface.
 - **Anneau de focus** (#8eeeff, #005f74 en clair) : contour de 2px autour de l'élément focalisé au clavier.
 
 ### Named Rules
 
-**La Règle du néon unique.** Le Cyan néon est le seul accent. Il désigne ce qui agit ou ce qui est actif ; un élément cyan qui ne réagit pas au clic est une erreur.
+**La Règle du néon unique.** Le Cyan néon est le seul accent. Il désigne ce qui agit ou ce qui est actif ; un élément cyan qui ne réagit pas au clic est une erreur. Les sur-titres en cyan sont la seule exception : ils nomment la zone que l'on manipule.
 
 **La Règle du statut qui veut dire quelque chose.** Vert, rouge, ambre et bleu ne servent qu'à porter un sens : gain, perte, alerte, information, ou la famille d'une spécialisation. Jamais pour décorer ni pour distinguer deux éléments neutres.
 
@@ -258,59 +305,63 @@ Une palette de nuit bleutée, presque monochrome, traversée par un seul néon c
 
 ### Hierarchy
 
-- **Display** (700, 30px, 1.05) : titre d'une page entière (Communauté ; 28px pour la connexion, la fiche d'un build et les pages d'erreur, 34px pour l'abonnement). Sur téléphone, il descend d'un cran : 22px (30px pour l'abonnement).
+Trois tailles de texte (`--type-caption`, `--type-ui`, `--type-body`) et quelques tailles de titre en pixels.
+
+- **Display** (700, 30px, 1.05) : titre d'une page entière (Communauté ; 28px pour la fiche d'un build et les pages d'erreur, 34px pour l'abonnement et l'administration). Sur téléphone, il descend d'un cran : 22px (30px pour l'abonnement).
 - **Headline** (700, 22px, 1) : titre des grands panneaux de l'atelier (« Catalogue », « Poste d'équipement »).
-- **Title** (700, 18px, 1.2) : titres de section, nom de la marque dans l'en-tête, titres des cartes de build (17px).
-- **Body lead** (400, 13px, 1.5) : sous-titres et paragraphes d'introduction, limités à 72 caractères par ligne ; c'est aussi la taille du texte saisi dans les champs.
-- **Body** (400, 12px, 1.5) : messages, états vides, erreurs, texte courant des panneaux.
-- **Button** (600, 12px, 1) : libellés des boutons ; 700 sur le bouton principal.
-- **Label control** (600, 12px, 0.08em, capitales) : liens de navigation, statut de l'en-tête.
-- **Label** (600, 12px, 0.08em, capitales) : sur-titres en cyan au-dessus des titres (« INVENTAIRE DISPONIBLE », « BUILD ACTIF »), noms des emplacements (« TÊTE », « MAIN GAUCHE »), légendes de filtres.
-- **Data** (600, 12px, 1.2) : filtres, onglets, compteurs, badges, métadonnées compactes.
-- **Data micro** (600, 12px, chiffres tabulaires) : pastilles d'effets de statistique (« FOR +8 », « RES -5 »).
+- **Title** (700, 18px, 1.2) : titres de section et de fenêtre, nom de la marque dans l'en-tête. Variantes proches : 20px pour l'offre d'abonnement, 17px pour les cartes de build, 16px dans la fiche d'un build.
+- **Body** (400, 14px, 1.5) : texte courant des fenêtres et des pages d'erreur.
+- **UI** (400, 13px, 1.5) : sous-titres et paragraphes d'introduction, limités à 70-72 caractères par ligne ; texte saisi dans les champs pleine taille.
+- **UI strong** (600, 13px, 1.2, chiffres tabulaires) : nom d'un objet dans un emplacement, valeur d'une statistique, titre d'un panneau d'administration.
+- **Button** (600, 12px, 1) : boutons, onglets, filtres, badges ; 700 sur les liens d'évitement.
+- **Label** (600, 12px, 0.08em, capitales) : sur-titres (« INVENTAIRE DISPONIBLE », « BUILD ACTIF »), noms des emplacements (« TÊTE », « MAIN GAUCHE »), groupes de statistiques, légendes de filtres, liens de navigation, statut de l'en-tête. Les badges et compteurs se contentent de 0.04em.
+- **Caption** (400, 12px, 1.5) : métadonnées, messages, états vides, erreurs, indications sous les champs.
+- **Data** (600, 12px, 1.1, chiffres tabulaires) : pastilles d'effets de statistique (« FOR +8 », « RES -5 »), écarts de valeur, info-bulles.
 
 ### Named Rules
 
 **La Règle des deux voix.** Chakra Petch ne sert qu'aux titres et à la marque, toujours en 700. Tout le reste, paragraphes compris, est en IBM Plex Mono.
 
+**La Règle du plancher à 12px.** Aucun texte ne descend sous 12px (`--type-caption`). Quand la place manque, les capitales gardent leur espacement, et c'est la graisse et la couleur qui hiérarchisent, pas une taille plus petite.
+
 **La Règle du chiffre aligné.** Une valeur qui se compare à une autre (statistiques, effets, compteurs) s'écrit en chiffres tabulaires.
 
-**La Règle de l'étiquette.** Une zone ou un emplacement se nomme par un libellé court en capitales espacées, en cyan quand il surmonte un titre, en gris secondaire sinon.
+**La Règle de l'étiquette.** Une zone ou un emplacement se nomme par un libellé court en capitales espacées, en cyan quand il surmonte un titre ou un groupe, en gris secondaire sinon.
 
 ## Layout
 
-L'application tient dans la hauteur de l'écran (`100dvh`) : un en-tête, une zone de contenu qui défile, un pied de page. Le contenu est limité à 1800px de large et centré, avec une marge intérieure fluide (de 12px à 24px selon la largeur). Le fond quadrillé occupe toute la fenêtre.
+L'application tient dans la hauteur de l'écran (`100dvh`) sur ordinateur : un en-tête, une zone de contenu qui défile, un pied de page avec les onglets de builds. Le contenu est limité à 1800px de large et centré, avec une marge intérieure fluide (de 12px à 24px selon la largeur). Le fond quadrillé occupe toute la fenêtre. Sous 900px, c'est la page entière qui défile, en-tête compris ; seul le pied de page reste en bas.
 
-**L'atelier** est une table à trois colonnes séparées de 16px : le catalogue (248 à 300px), le poste d'équipement (le reste), l'inspecteur avec profil et statistiques (280 à 320px). Sous 1280px, l'inspecteur passe sous les deux autres colonnes ; sous 900px, tout s'empile en une colonne et les panneaux reprennent leur hauteur naturelle. Les emplacements d'équipement s'adaptent aussi à la **hauteur** de l'écran : sous 900px, puis 800px et 740px de haut, l'image rétrécit (40, 32, puis 24px), les marges se resserrent et les effets cèdent la place avant le nom de l'objet.
+**L'atelier** est une table à trois colonnes séparées de 16px : le catalogue (260 à 340px, assez large pour ses quatre onglets sur une ligne et deux colonnes de cartes), le poste d'équipement (le reste), l'inspecteur avec profil et statistiques (280 à 320px). Sous 1280px, l'inspecteur passe sous les deux autres colonnes (catalogue de 240 à 300px) ; sous 900px, tout s'empile en une colonne, les panneaux reprennent leur hauteur naturelle et la liste du catalogue coule dans la page, sous une barre collante qui rappelle l'emplacement visé et ramène au poste d'équipement. Le catalogue se lit en cartes ou en liste (une ligne par objet, image de 40px à gauche, environ trois fois plus d'objets à l'écran). Les emplacements d'équipement s'adaptent aussi à la **hauteur** de l'écran : au-delà de 980px de haut, une seconde ligne d'effets ; sous 900px, puis 800px et 740px, l'image rétrécit (40, 32, puis 24px), les marges se resserrent et les détails puis les effets cèdent la place avant le nom de l'objet.
 
-**La Communauté** est limitée à 1400px : une colonne de filtres (240 à 300px) et une grille de cartes de 260px minimum, qui passe en une colonne sur mobile.
+**La Communauté** est limitée à 1400px : une colonne de filtres (240 à 300px) et une grille de cartes de 260px minimum, qui passe en une colonne sur mobile. **L'administration des abonnements** tient en une colonne de 1180px de panneaux empilés, avec des champs en grille de 190px minimum.
 
-**Rythme :** une échelle de 4px (4, 8, 12, 16, 24, 32px). Les écarts internes des commandes et des pastilles descendent à 3 à 6px ; l'espacement entre panneaux reste 16px.
+**Rythme :** une échelle de 4px (4, 8, 12, 16, 24, 32px). Les écarts internes des commandes et des pastilles descendent à 2 à 6px ; l'espacement entre panneaux reste 16px, et 24px entre les blocs d'une page.
 
-**Points de rupture :** 640px (l'en-tête passe sur deux lignes, la navigation au centre), 768px (fenêtres modales en plein écran), 900px (l'atelier s'empile), 1199px et 1280px (tablette).
+**Points de rupture :** 640px (l'en-tête passe sur deux lignes avec la navigation au centre, les fenêtres en plein écran), 768px (téléphone), 900px (l'atelier s'empile, la page défile), 1100px (poste d'équipement et râtelier de kits se resserrent), 1280px (l'inspecteur passe dessous).
 
 ## Elevation & Depth
 
-Le système est plat au repos, avec un relief tonal et une lueur d'état. La profondeur vient d'abord de l'empilement des fonds (Nuit carbone, Plateau, Plateau surélevé, Creux) et des traits de 1px. Deux ombres ambiantes très douces décollent les panneaux et les surfaces flottantes ; la lueur cyan, elle, ne paraît que pour signaler un état.
+Le système est plat au repos, avec un relief tonal et une lueur d'état. La profondeur vient d'abord de l'empilement des fonds (Nuit carbone, Plateau, Plateau surélevé, Creux) et des traits de 1px. Deux ombres ambiantes très douces décollent les panneaux et les surfaces flottantes ; la lueur cyan, elle, ne paraît que pour signaler un état. Le thème clair reprend les mêmes rôles avec des ombres teintées de pétrole, plus courtes et plus légères.
 
 ### Shadow Vocabulary
 
 - **Ambiante basse** (`box-shadow: 0 8px 24px rgb(0 0 0 / 22%)`) : grands panneaux de l'atelier et du catalogue.
-- **Ambiante haute** (`box-shadow: 0 18px 48px rgb(0 0 0 / 38%)`) : surfaces flottantes : menus, info-bulles, panneau de connexion.
-- **Lueur cyan** (`box-shadow: 0 0 0 1px rgb(32 201 232 / 28%), 0 0 24px rgb(32 201 232 / 14%)`) : élément actif ou survolé : onglet de navigation courant, emplacement sélectionné, zone de dépôt survolée, objet en cours de glisser, bouton au survol, carte de build au survol, marque « DS ».
+- **Ambiante haute** (`box-shadow: 0 18px 48px rgb(0 0 0 / 38%)`) : surfaces flottantes : fenêtres, menus, info-bulles, objet en cours de glisser.
+- **Lueur cyan** (`box-shadow: 0 0 0 1px rgb(32 201 232 / 28%), 0 0 24px rgb(32 201 232 / 14%)`) : élément actif ou survolé : onglet de navigation courant, emplacement sélectionné, zone de dépôt survolée, carte du catalogue ou de build au survol, bouton au survol, marque « DS ».
 - **En-tête vitré** (`box-shadow: 0 8px 30px rgb(0 0 0 / 18%)` avec un flou d'arrière-plan de 12px) : l'en-tête, seule surface translucide.
 
 ### Named Rules
 
 **La Règle lueur = état.** La lueur cyan signale un état (actif, survol, dépôt possible), jamais une décoration permanente. La marque « DS » est la seule exception.
 
-**La Règle du repos plat.** Au repos, une surface ne se distingue que par son fond et son trait. Le soulèvement (-2px) est une réponse au survol, réservé aux cartes et aux boutons secondaires.
+**La Règle du repos plat.** Au repos, une surface ne se distingue que par son fond et son trait. Le soulèvement (-2px) est une réponse au survol, réservé au bouton secondaire de l'en-tête.
 
 ## Shapes
 
-Les formes sont des instruments : des rectangles nets, aux coins à peine adoucis. Les grands panneaux sont parfaitement carrés (0px) et bordés d'un trait de 1px ; les commandes, les cartes et les pastilles prennent un coin de 4px ; seules les fenêtres modales et l'écran d'erreur montent à 8px. La pilule (999px) est réservée aux badges de la Communauté (spécialisation, « Mon build », favoris) et à l'interrupteur de thème.
+Les formes sont des instruments : des rectangles nets, aux coins à peine adoucis. Les grands panneaux de l'atelier sont parfaitement carrés (0px) et bordés d'un trait de 1px ; les commandes, les cartes, les panneaux de la Communauté et de l'administration prennent un coin de 4px ; seules les fenêtres et l'écran d'erreur montent à 8px (et redeviennent carrées en plein écran sur téléphone). La pilule (999px) appartient à la Communauté (filtres, badges de spécialisation et de version, favoris, étiquettes des avis), au badge « meilleure offre » de l'abonnement, à l'interrupteur de thème et à la jauge du budget de kits.
 
-Le trait pointillé dit « vide » : emplacement sans équipement, seconde main occupée par une arme à deux mains (en plus grisée et estompée), bouton d'ajout d'un nouveau build. Un trait vertical de 2px sur le bord gauche marque les bandeaux d'en-tête de page (Communauté, fiche d'un build, abonnement) et les messages (cyan pour l'introduction, ambre pour un accès réservé, rouge pour une erreur, vert pour un abonnement actif, gris marqué pour les notes listées).
+Le trait pointillé dit « vide » ou « indisponible » : emplacement sans équipement, seconde main occupée par une arme à deux mains (en plus grisée et estompée), objet du catalogue indisponible pour une raison affichée, bouton d'ajout d'un nouveau build, bouton icône en retrait. Un trait vertical de 2px sur le bord gauche marque les bandeaux d'en-tête de page (Communauté, fiche d'un build, abonnement, administration) et les messages (cyan pour l'introduction, ambre pour un accès réservé, rouge pour une erreur, vert pour un abonnement actif, gris marqué pour les notes listées).
 
 **La Règle du pointillé.** Un trait pointillé signifie un emplacement vide ou indisponible. Il ne sert jamais d'ornement.
 
@@ -320,53 +371,67 @@ Le trait pointillé dit « vide » : emplacement sans équipement, seconde main 
 
 Des commandes tactiles : bord net, réponse franche au survol.
 
-- **Shape:** coins de 4px, hauteur de 40px (32px pour les petits, 48px pour les grands).
-- **Primary:** fond Cyan néon plein, texte Nuit carbone en 700, 12px. Utilisé pour l'action décisive d'un formulaire (se connecter).
-- **Hover / Focus:** le principal passe au cyan renforcé ; le secondaire prend un trait cyan, le fond Plateau actif, se soulève de 2px et s'entoure de la lueur. Le focus clavier dessine l'anneau de 2px, décalé de 2px.
-- **Secondary:** fond Plateau, trait marqué, texte clair (« Connexion », « Compte »), avec un menu déroulant sur Plateau surélevé et ombre ambiante haute.
-- **Icon:** carré de 40px, fond Creux, trait marqué, icône de 18px en gris secondaire, cyan au survol. Variante principale sur fond cyan atténué ; variante « muted » en pointillé ; variante alerte en ambre avec un curseur d'aide. Désactivé : opacité 40 %.
+- **Shape:** coins de 4px, hauteur de 40px dans l'en-tête et l'administration, 32px dans la Communauté et les barres d'outils (48px pour les grands).
+- **Primary:** fond Cyan néon plein, texte Nuit carbone en 600, 12px. Réservé à l'action décisive d'une page : accorder un abonnement, revenir à l'accueil depuis une page d'erreur, liens d'évitement au clavier.
+- **Primary soft:** trait cyan, fond cyan atténué, texte cyan renforcé ; la lueur au survol. L'action principale d'une fenêtre ou d'un panneau de la Communauté (publier, envoyer un avis, appliquer les filtres avancés, s'abonner depuis un accès réservé), ainsi qu'« Annuler » après un retrait et le retour au poste d'équipement sur téléphone.
+- **Hover / Focus:** les boutons prennent un trait cyan et le fond Plateau actif ; le secondaire de l'en-tête se soulève en plus de 2px et s'entoure de la lueur. Le focus clavier dessine l'anneau de 2px, décalé de 2px.
+- **Secondary:** fond Plateau, trait marqué, texte clair (« Connexion », « Compte »), avec un menu déroulant sur Plateau surélevé et ombre ambiante haute. La connexion elle-même se passe sur dc-auth : l'application n'a plus de formulaire de connexion.
+- **Compact:** fond Creux, trait marqué, texte clair, 32px. **Danger :** même forme, texte et trait Rouge perte (trait à 60 %), fond rouge à 12 % au survol.
+- **Icon:** carré de 40px, fond Creux, trait marqué, icône de 18px en gris secondaire, cyan au survol. Variante principale sur fond cyan atténué ; variante en retrait en pointillé ; variante alerte en ambre avec un curseur d'aide. Désactivé : opacité 40 %.
 
 ### Chips
 
-- **Style:** fond Creux, trait discret, texte gris en Data (10px), coins de 4px, 24 à 28px de haut. Servent de filtres (emplacement, spécialisation, statistique, race, arme).
+- **Atelier :** fond Creux, trait discret, texte gris en 12px, coins de 4px, 24px de haut (28px pour les bascules de filtres). Servent de filtres (statistique, race, arme). L'emplacement visé se choisit dans une liste déroulante unique de 32px, toujours en cyan atténué puisqu'elle désigne la cible active.
+- **Bascule d'affichage :** un petit rail en Creux (boutons de 28 × 24px) pour passer le catalogue en cartes ou en liste ; le choix actif prend le fond cyan atténué. Les filtres secondaires de la Communauté se replient derrière un bouton compact de 32px qui passe au trait cyan une fois ouvert.
+- **Communauté :** même couleurs en pilule, 4px × 8px de marge.
 - **State:** survol = trait cyan et texte clair ; sélectionné (`aria-pressed`) = trait cyan, fond cyan atténué, texte cyan renforcé ; désactivé = opacité 45 %.
 
 ### Cards / Containers
 
-- **Corner Style:** 0px pour les panneaux, 4px pour les cartes.
-- **Background:** Plateau pour les panneaux (mêlé à 92 % au fond), Plateau surélevé pour les cartes et les en-têtes de panneau.
-- **Shadow Strategy:** ambiante basse pour les panneaux ; lueur cyan au survol des cartes (voir Elevation & Depth).
-- **Border:** trait discret de 1px, cyan au survol ou au focus.
-- **Internal Padding:** 12px (en-tête de panneau 12px × 16px, panneau de connexion 24px).
+- **Corner Style:** 0px pour les panneaux de l'atelier, 4px pour les cartes et les panneaux de page, 8px pour les fenêtres.
+- **Background:** Plateau pour les panneaux de l'atelier (mêlé à 92 % au fond), Plateau surélevé pour les cartes, les panneaux de page et les fenêtres ; bandeaux d'en-tête de page en Plateau surélevé à 80 %.
+- **Shadow Strategy:** ambiante basse pour les panneaux de l'atelier, ambiante haute pour les fenêtres, posées sur un voile sombre à 72 % identique dans les deux thèmes ; lueur cyan au survol des cartes (voir Elevation & Depth).
+- **Border:** trait discret de 1px, cyan au survol ou au focus ; trait marqué pour le contour des fenêtres.
+- **Internal Padding:** 12px pour les panneaux de l'atelier, 16px pour les panneaux de page, 16px × 24px pour les bandeaux d'en-tête ; fenêtres en 12px × 16px pour l'en-tête et le pied.
 
 ### Inputs / Fields
 
-- **Style:** fond Creux, trait marqué de 1px, coins de 4px, 40px de haut, 8px de marge horizontale, texte de 13px. Libellé au-dessus en capitales de 11px gris.
-- **Focus:** anneau de focus de 2px (cyan clair en sombre, pétrole foncé en clair).
-- **Error / Disabled:** message d'erreur en Rouge perte de 12px sous le champ ; désactivé à 55 % d'opacité.
+- **Style:** fond Creux, trait marqué de 1px, coins de 4px, 40px de haut, 8px de marge horizontale, texte de 13px. Version compacte de la Communauté : 32px, trait discret, texte de 12px. Libellé au-dessus en 12px.
+- **Focus:** anneau de focus de 2px (cyan clair en sombre, pétrole foncé en clair) ; les champs compacts passent aussi leur trait au cyan.
+- **Error / Disabled:** trait Rouge perte sur le champ invalide (`aria-invalid`), message d'erreur en Rouge perte de 12px dessous ; désactivé à 55 % d'opacité.
 
 ### Navigation
 
-Un sélecteur segmenté au centre de l'en-tête : un rail sur fond Creux bordé d'un trait discret, deux liens en Label control (« ATELIER », « COMMUNAUTÉ »). Survol : texte clair sur Plateau actif. Lien courant : texte cyan renforcé, fond cyan atténué, lueur. Sous 640px, la navigation passe sur sa propre ligne, centrée.
+Un sélecteur segmenté au centre de l'en-tête : un rail sur fond Creux bordé d'un trait discret, deux liens de 32px en Label (« ATELIER », « COMMUNAUTÉ »). Survol : texte clair sur Plateau actif. Lien courant : texte cyan renforcé, fond cyan atténué, lueur. Sous 640px, la navigation passe sur sa propre ligne, centrée, et le statut de l'en-tête disparaît.
 
 ### Emplacement d'équipement (signature)
 
-L'unité de base de l'atelier. Un libellé en capitales (« TÊTE ») surmonte une fiche en Creux : image de l'objet (40px), nom en 600 13px, technologie et intégrité en 10px, puis la ligne des kits avec sa jauge et le bouton de retrait, et les pastilles d'effets. États : sélectionné = trait cyan, fond cyan à 7 %, lueur et libellé cyan ; zone de dépôt valide = trait cyan, et fond cyan à 16 % avec lueur au survol ; dépôt impossible pendant un glisser = opacité 38 % en niveaux de gris ; prérequis non remplis = trait Rouge perte ; vide = fiche en pointillé.
+L'unité de base de l'atelier. Un libellé en capitales (« TÊTE ») surmonte une fiche en Creux : image de l'objet (40px), nom en UI strong, technologie et intégrité en Caption, puis la ligne des kits avec sa jauge et le bouton de retrait, et les pastilles d'effets. États : sélectionné = trait cyan, fond cyan à 7 %, lueur et libellé cyan ; zone de dépôt valide = trait cyan, et fond cyan à 16 % avec lueur au survol ; dépôt impossible pendant un glisser = opacité 38 % en niveaux de gris ; prérequis non remplis = trait Rouge perte ; vide = fiche en pointillé.
+
+Chaque emplacement équipé est relié à la partie du corps qu'il habille : un trait fin (1,25px) mène à un réticule sur la silhouette. Cyan pour un emplacement équipé, cyan renforcé et trait de 2px pour celui que vise le catalogue, Rouge perte quand les prérequis manquent. Ces tracés passent au-dessus du poste sans jamais intercepter un clic.
+
+### Annulation (toast)
+
+Après un retrait (objet, kit ou drogue), une bande flotte au-dessus du pied de page, centrée, 480px au plus : Plateau surélevé, trait marqué, coins de 4px, ombre ambiante basse, message en UI (13px) et bouton principal discret « Annuler » de 32px. Elle entre en 200ms en montant de 8px, sans animation quand le système demande moins de mouvement.
 
 ### Pastilles d'effets (signature)
 
-La lecture rapide d'un objet : une rangée de micro-pastilles (« FOR +8 », « AGI +7 », « RES -5 ») en Data micro à chiffres tabulaires, fond Creux, coins de 4px. Un gain prend le texte Vert gain et un trait vert à 40 % ; une perte, le Rouge perte. Les effets en surplus passent dans l'info-bulle plutôt que sur une ligne de plus.
+La lecture rapide d'un objet : une rangée de micro-pastilles (« FOR +8 », « AGI +7 », « RES -5 ») en Data à chiffres tabulaires, fond Creux, coins de 4px, 3px d'écart. Un gain prend le texte Vert gain et un trait vert à 40 % ; une perte, le Rouge perte. Les effets en surplus passent dans l'info-bulle plutôt que sur une ligne de plus.
+
+### Bande de statistiques (signature)
+
+Les statistiques du build restent sous les yeux : des groupes nommés par un libellé cyan, chacun une grille de cellules de 76px minimum (abréviation en Caption grise, valeur en UI strong tabulaire). Quand une valeur change, elle bat une fois (900ms) et son écart flotte à côté, en vert ou en rouge sur un fond teinté à 16 %, pendant 1,8s avant de s'effacer.
 
 ## Do's and Don'ts
 
 ### Do:
 
 - **Do** réserver le Cyan néon (#20c9e8) à ce qui agit ou est actif : bouton, onglet, filtre ou emplacement sélectionné, lien courant.
-- **Do** passer par les rôles de `src/styles/theme.css` (`--surface-raised`, `--status-success`…) pour que le thème clair suive sans retouche.
+- **Do** passer par les rôles de `src/styles/theme.css` (`--surface-raised`, `--status-success`…) et les tailles `--type-caption`, `--type-ui`, `--type-body` pour que le thème clair et l'échelle suivent sans retouche.
 - **Do** écrire les titres en Chakra Petch 700 et tout le reste en IBM Plex Mono, chiffres tabulaires pour les valeurs comparables.
-- **Do** nommer les zones et les emplacements par un libellé court en capitales espacées (10px, 0.1em).
+- **Do** nommer les zones et les emplacements par un libellé court en capitales espacées (12px, 0.08em).
 - **Do** signaler un état par la lueur cyan (`--glow-primary`) et le trait cyan, et le retirer au retour au repos.
-- **Do** garder les grands panneaux carrés et bordés de 1px, les commandes à 4px de coin.
+- **Do** garder les grands panneaux de l'atelier carrés et bordés de 1px, les commandes à 4px de coin.
 - **Do** dessiner en pointillé ce qui est vide ou indisponible.
 - **Do** laisser les effets et les détails céder la place avant le nom de l'objet quand l'écran manque de hauteur.
 
@@ -375,6 +440,7 @@ La lecture rapide d'un objet : une rangée de micro-pastilles (« FOR +8 », « 
 - **Don't** utiliser le cyan ou une couleur de statut comme décoration, fond de section ou couleur de distinction neutre.
 - **Don't** laisser une lueur permanente sur un élément qui n'est ni actif ni survolé (seule la marque « DS » en a une).
 - **Don't** mettre Chakra Petch dans un paragraphe, un libellé ou une donnée.
+- **Don't** descendre un texte sous 12px pour gagner de la place.
 - **Don't** coder une couleur en dur dans un module CSS : elle casserait le thème clair.
-- **Don't** arrondir un grand panneau ou donner une forme de pilule à une commande de l'atelier : la pilule reste aux badges de la Communauté et à l'interrupteur de thème.
+- **Don't** arrondir un grand panneau ou donner une forme de pilule à une commande de l'atelier : la pilule reste à la Communauté, au badge « meilleure offre », à l'interrupteur de thème et à la jauge du budget de kits.
 - **Don't** utiliser le pointillé comme ornement.
