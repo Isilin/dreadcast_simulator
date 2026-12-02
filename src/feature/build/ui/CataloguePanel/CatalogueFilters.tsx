@@ -128,20 +128,25 @@ export const CatalogueFilters = ({
 
       {activeTab === 'equipment' && !isKitView ? (
         <>
-          <div className={styles.slotFilters} aria-label="Filtre d'équipement">
-            {ItemSpotValue.map((itemSpot) => (
-              <button
-                key={itemSpot}
-                type="button"
-                className={styles.slotFilter}
-                data-active={activeSpot === itemSpot}
-                onClick={() => onSelectEquipmentSpot(itemSpot)}
-              >
-                {workbenchSlotLabels[itemSpot]}
-                {items[itemSpot] ? <span aria-hidden="true">•</span> : null}
-              </button>
-            ))}
-          </div>
+          {/* One line instead of three rows of seven chips: the board picks
+              the slot too, this only switches it without going back there. */}
+          <label className={styles.slotPicker}>
+            <span className={styles.slotPickerLabel}>Emplacement</span>
+            <select
+              className={styles.slotSelect}
+              value={activeSpot}
+              onChange={(event) =>
+                onSelectEquipmentSpot(event.target.value as ItemSpot)
+              }
+            >
+              {ItemSpotValue.map((itemSpot) => (
+                <option key={itemSpot} value={itemSpot}>
+                  {workbenchSlotLabels[itemSpot]}
+                  {items[itemSpot] ? ' · équipé' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
           <EquipmentFiltersPanel
             bonusStats={bonusStats}
             filters={equipmentFilters}

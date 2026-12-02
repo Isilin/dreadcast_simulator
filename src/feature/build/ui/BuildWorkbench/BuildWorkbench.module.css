@@ -29,7 +29,9 @@
 
 .workbench {
   display: grid;
-  grid-template-columns: minmax(248px, 300px) minmax(0, 1fr) minmax(
+  /* The catalogue is the tool used most: wide enough for its four tabs on
+     one row and two readable card columns. */
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr) minmax(
       280px,
       320px
     );
@@ -40,7 +42,7 @@
 
 @media (max-width: 1279px) {
   .workbench {
-    grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+    grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
     height: auto;
   }

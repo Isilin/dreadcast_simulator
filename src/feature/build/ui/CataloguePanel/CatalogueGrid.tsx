@@ -1,3 +1,4 @@
+import type { CatalogueDensity } from '../../model/catalogue-density';
 import {
   type CatalogueFilter,
   workbenchSlotLabels,
@@ -16,6 +17,7 @@ interface CatalogueGridProps {
   activeSpot: ItemSpot;
   catalogueCount: number;
   catalogueFilter: CatalogueFilter;
+  density: CatalogueDensity;
   isCatalogueLoading: boolean;
   isCatalogueUnavailable: boolean;
   /** A card is being dragged: the arrow keys belong to the drag. */
@@ -37,6 +39,7 @@ export const CatalogueGrid = ({
   activeSpot,
   catalogueCount,
   catalogueFilter,
+  density,
   isCatalogueLoading,
   isCatalogueUnavailable,
   isDragging,
@@ -72,6 +75,7 @@ export const CatalogueGrid = ({
     <div
       ref={gridRef}
       className={styles.grid}
+      data-density={density}
       onFocus={onFocus}
       onKeyDown={onKeyDown}
     >
