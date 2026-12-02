@@ -54,7 +54,6 @@ export interface ReviewRow {
   id: string;
   reviewer_id: string;
   stars: number;
-  body: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -222,7 +221,6 @@ export const toReviewDto = (
 ): Review => ({
   id: row.id,
   stars: row.stars,
-  body: row.body,
   created_at: row.created_at,
   updated_at: row.updated_at,
   reviewer_id: row.reviewer_id,

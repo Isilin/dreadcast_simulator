@@ -192,7 +192,7 @@ const PublishBuildForm = ({
     >
       <p className={styles.muted}>
         {publication
-          ? "Remplace la copie publiée par l'état actuel du build. Les notes et avis sont conservés."
+          ? "Remplace la copie publiée par l'état actuel du build. Les notes sont conservées."
           : "Une copie figée du build actuel est publiée. Vos modifications suivantes n'apparaîtront qu'après « Mettre à jour la publication »."}
       </p>
 

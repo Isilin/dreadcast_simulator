@@ -37,8 +37,8 @@ Chaque modification est enregistrée automatiquement.
 ![Les builds publiés par la communauté](screenshots/communaute.png)
 
 - **Publier** : les abonnés publient une copie figée de leur build, signée du nom de leur personnage, avec une spécialisation détectée d'après les statistiques (modifiable).
-- **Chercher** : filtres par spécialisation, note, race, genre, armes et version du jeu ; pour les abonnés, seuils de statistiques, implants, drogue, équipement précis et favoris. Tri par tendance, note, nouveauté, nombre d'avis ou dernière mise à jour.
-- **Consulter** : fiche complète du build (équipement, kits, implants, statistiques), avec note de 1 à 5 étoiles et avis courts.
+- **Chercher** : filtres par spécialisation, note, race, genre, armes et version du jeu ; pour les abonnés, seuils de statistiques, implants, drogue, équipement précis et favoris. Tri par tendance, note, nouveauté, nombre de notes ou dernière mise à jour.
+- **Consulter** : fiche complète du build (équipement, kits, implants, statistiques), avec note de 1 à 5 étoiles.
 - **Réutiliser** : copier un build dans votre atelier, le mettre en favori, le comparer à l'un de vos builds.
 - **Découvrir** : recommandations « Pour vous » et « Builds proches du mien ».
 - **Partager** : chaque publication a son lien ; les visiteurs sans compte en voient un aperçu.

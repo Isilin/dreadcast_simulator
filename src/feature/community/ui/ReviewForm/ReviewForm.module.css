@@ -10,21 +10,6 @@
   font: 700 14px/1.2 var(--font-display);
 }
 
-.label {
-  composes: label from '../community.controls.module.css';
-}
-
-.textarea {
-  composes: textarea from '../community.controls.module.css';
-}
-
-.counter {
-  margin: 0;
-  justify-self: end;
-  color: var(--text-disabled);
-  font: 400 var(--type-caption)/1 var(--font-data);
-}
-
 .error {
   composes: error from '../community.controls.module.css';
 }

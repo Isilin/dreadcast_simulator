@@ -736,7 +736,6 @@ export const community_review = pgTable(
       .default(sql`private.user_id()`)
       .notNull(),
     stars: smallint().notNull(),
-    body: text(),
     created_at: timestamptz()
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
@@ -798,10 +797,6 @@ export const community_review = pgTable(
       using: sql`(reviewer_id = ( SELECT private.user_id() AS user_id))`,
     }),
     check('valid_community_review_stars', sql`(stars >= 1) AND (stars <= 5)`),
-    check(
-      'valid_community_review_body',
-      sql`(body IS NULL) OR ((char_length(body) >= 1) AND (char_length(body) <= 280))`,
-    ),
   ],
 );
 

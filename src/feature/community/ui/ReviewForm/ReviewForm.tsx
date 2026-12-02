@@ -1,6 +1,6 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
-import { REVIEW_BODY_MAX_LENGTH, type CommunityReview } from '../../model';
+import type { CommunityReview } from '../../model';
 import { useDeleteReview, useSaveReview } from '../../services';
 import { StarRatingInput } from '../StarRating';
 import styles from './ReviewForm.module.css';
@@ -11,9 +11,7 @@ interface ReviewFormProps {
 }
 
 export const ReviewForm = ({ publicationId, myReview }: ReviewFormProps) => {
-  const bodyId = useId();
   const [stars, setStars] = useState(myReview?.stars ?? 0);
-  const [body, setBody] = useState(myReview?.body ?? '');
   const [validationError, setValidationError] = useState<string | null>(null);
   const saveReview = useSaveReview(publicationId);
   const deleteReview = useDeleteReview(publicationId);
@@ -28,14 +26,13 @@ export const ReviewForm = ({ publicationId, myReview }: ReviewFormProps) => {
     }
 
     setValidationError(null);
-    saveReview.mutate({ stars, body: body.trim() || null });
+    saveReview.mutate({ stars });
   };
 
   const handleDelete = () => {
     deleteReview.mutate(undefined, {
       onSuccess: () => {
         setStars(0);
-        setBody('');
       },
     });
   };
@@ -48,7 +45,7 @@ export const ReviewForm = ({ publicationId, myReview }: ReviewFormProps) => {
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <p className={styles.title}>
-        {myReview ? 'Votre avis' : 'Noter ce build'}
+        {myReview ? 'Votre note' : 'Noter ce build'}
       </p>
       <StarRatingInput
         value={stars}
@@ -58,20 +55,6 @@ export const ReviewForm = ({ publicationId, myReview }: ReviewFormProps) => {
         }}
         disabled={isBusy}
       />
-      <label htmlFor={bodyId} className={styles.label}>
-        Avis (facultatif)
-      </label>
-      <textarea
-        id={bodyId}
-        className={styles.textarea}
-        value={body}
-        maxLength={REVIEW_BODY_MAX_LENGTH}
-        placeholder="Points forts, usage conseillé…"
-        onChange={(event) => setBody(event.target.value)}
-      />
-      <p className={styles.counter}>
-        {body.length} / {REVIEW_BODY_MAX_LENGTH}
-      </p>
       {error ? (
         <p className={styles.error} role="alert">
           {error}
@@ -79,7 +62,7 @@ export const ReviewForm = ({ publicationId, myReview }: ReviewFormProps) => {
       ) : null}
       {saveReview.isSuccess && !isBusy ? (
         <p className={styles.success} role="status">
-          Avis enregistré.
+          Note enregistrée.
         </p>
       ) : null}
       <div className={styles.actions}>
@@ -87,8 +70,8 @@ export const ReviewForm = ({ publicationId, myReview }: ReviewFormProps) => {
           {saveReview.isPending
             ? 'Enregistrement…'
             : myReview
-              ? 'Modifier mon avis'
-              : 'Publier mon avis'}
+              ? 'Modifier ma note'
+              : 'Publier ma note'}
         </button>
         {myReview ? (
           <button

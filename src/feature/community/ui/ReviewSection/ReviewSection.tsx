@@ -39,7 +39,7 @@ export const ReviewSection = ({
   return (
     <section className={styles.section} aria-labelledby="reviews-title">
       <h2 id="reviews-title" className={styles.title}>
-        Avis{reviews.data ? ` (${reviews.data.total})` : ''}
+        Notes{reviews.data ? ` (${reviews.data.total})` : ''}
       </h2>
 
       {isMine ? (
@@ -64,7 +64,7 @@ export const ReviewSection = ({
       ) : null}
 
       {reviews.data && reviews.data.items.length === 0 ? (
-        <p className={styles.muted}>Aucun avis pour le moment.</p>
+        <p className={styles.muted}>Aucune note pour le moment.</p>
       ) : null}
 
       {reviews.data && reviews.data.items.length > 0 ? (
@@ -78,27 +78,24 @@ export const ReviewSection = ({
                   {formatCommunityDate(review.updatedAt)}
                 </span>
                 {review.isMine ? (
-                  <span className={styles.tag}>Votre avis</span>
+                  <span className={styles.tag}>Votre note</span>
                 ) : null}
                 {review.outdated ? (
                   <span
                     className={styles.outdated}
-                    title="Avis donné avant la dernière mise à jour du build"
+                    title="Note donnée avant la dernière mise à jour du build"
                   >
                     Version précédente
                   </span>
                 ) : null}
               </div>
-              {review.body ? (
-                <p className={styles.body}>{review.body}</p>
-              ) : null}
             </li>
           ))}
         </ul>
       ) : null}
 
       {pageCount > 1 ? (
-        <nav className={styles.pagination} aria-label="Pages des avis">
+        <nav className={styles.pagination} aria-label="Pages des notes">
           <button
             type="button"
             className={styles.pageButton}

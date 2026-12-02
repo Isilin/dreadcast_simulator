@@ -38,7 +38,7 @@ import { formatPlayer } from '@/utils/player';
 import Routes from '@/utils/routes';
 
 const LOCKED_DETAIL_TEXT =
-  'Équipement, kits, implants, statistiques complètes, avis, copie dans votre atelier et comparaison sont accessibles avec un abonnement.';
+  'Équipement, kits, implants, statistiques complètes, notes, copie dans votre atelier et comparaison sont accessibles avec un abonnement.';
 
 interface CommunityBuildDetailProps {
   id: string;
@@ -309,8 +309,8 @@ export const CommunityBuildDetail = ({ id }: CommunityBuildDetailProps) => {
           <Modal.Content>
             <div className={styles.dialogBody}>
               <p>
-                La publication, ses notes et ses avis seront définitivement
-                supprimés. Votre build reste dans votre atelier.
+                La publication et ses notes seront définitivement supprimées.
+                Votre build reste dans votre atelier.
               </p>
               {unpublish.isError ? (
                 <p className={styles.error} role="alert">

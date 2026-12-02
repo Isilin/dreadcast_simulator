@@ -84,13 +84,8 @@ export interface ReviewRepo {
   readonly update: (
     publicationId: string,
     stars: number,
-    body: string | null,
   ) => Promise<ReviewRow | null>;
   /** Fails with 23505 when a review already exists. */
-  readonly insert: (
-    publicationId: string,
-    stars: number,
-    body: string | null,
-  ) => Promise<ReviewRow>;
+  readonly insert: (publicationId: string, stars: number) => Promise<ReviewRow>;
   readonly remove: (publicationId: string) => Promise<void>;
 }

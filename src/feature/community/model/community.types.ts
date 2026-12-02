@@ -29,7 +29,7 @@ export const COMMUNITY_SORT_LABELS: Record<CommunitySort, string> = {
   trending: 'Tendance',
   top: 'Mieux notés',
   recent: 'Plus récents',
-  most_reviewed: "Plus d'avis",
+  most_reviewed: 'Plus notés',
   updated: 'Mis à jour',
 };
 
@@ -102,7 +102,6 @@ export interface CommunitySearchResult {
 export interface CommunityReview {
   id: string;
   stars: number;
-  body: string | null;
   createdAt: string;
   updatedAt: string;
   reviewer: CommunityPlayer;
@@ -186,5 +185,4 @@ export interface UpdatePublicationPayload {
 
 export interface ReviewPayload {
   stars: number;
-  body: string | null;
 }

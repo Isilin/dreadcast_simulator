@@ -225,7 +225,7 @@ export const fetchCommunityReviews = async (
       }),
     {
       signal,
-      fallbackMessage: 'Impossible de récupérer les avis.',
+      fallbackMessage: 'Impossible de récupérer les notes.',
     },
   );
 
@@ -249,7 +249,7 @@ export const saveCommunityReview = async (
           json: review,
         }),
       {
-        fallbackMessage: "Impossible d'enregistrer votre avis.",
+        fallbackMessage: "Impossible d'enregistrer votre note.",
       },
     ),
   );
@@ -259,7 +259,7 @@ export const deleteCommunityReview = async (id: string): Promise<void> => {
     (client: ApiClient) =>
       client.api.community.builds[':id'].review.$delete(byId(id)),
     {
-      fallbackMessage: 'Impossible de supprimer votre avis.',
+      fallbackMessage: 'Impossible de supprimer votre note.',
     },
   );
 };
