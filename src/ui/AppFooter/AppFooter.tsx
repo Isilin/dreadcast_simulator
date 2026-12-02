@@ -37,56 +37,76 @@ interface AppFooterProps {
   slotRef?: Ref<HTMLDivElement>;
 }
 
-export const AppFooter = ({ slotRef }: AppFooterProps) => (
-  <footer className={styles.footer}>
-    <nav className={styles.group} aria-label="Partenaires">
-      {PARTNERS.map(({ label, href, logo, width }) => (
-        <a
-          key={label}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={label}
-          className={styles.link}
-        >
-          <UiImage
-            src={logo}
-            alt=""
-            decorative
-            width={width}
-            height={LOGO_HEIGHT}
-            fit="contain"
-          />
-        </a>
-      ))}
-    </nav>
-    <div ref={slotRef} className={styles.slot} />
-    <nav className={`${styles.group} ${styles.end}`} aria-label="Projet">
+const PartnerLinks = ({ className }: { className: string }) => (
+  <nav className={className} aria-label="Partenaires">
+    {PARTNERS.map(({ label, href, logo, width }) => (
       <a
-        href="https://github.com/Isilin/dreadcast_simulator"
+        key={label}
+        href={href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Code source sur GitHub"
-        className={styles.link}
-      >
-        <GithubIcon width={28} height={28} />
-      </a>
-      <a
-        href="https://ko-fi.com/isilin"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Soutenir sur Ko-fi"
+        aria-label={label}
         className={styles.link}
       >
         <UiImage
-          src={kofiLogo}
+          src={logo}
           alt=""
           decorative
-          width={40}
+          width={width}
           height={LOGO_HEIGHT}
           fit="contain"
         />
       </a>
-    </nav>
+    ))}
+  </nav>
+);
+
+const ProjectLinks = ({ className }: { className: string }) => (
+  <nav className={className} aria-label="Projet">
+    <a
+      href="https://github.com/Isilin/dreadcast_simulator"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Code source sur GitHub"
+      className={styles.link}
+    >
+      <GithubIcon width={28} height={28} />
+    </a>
+    <a
+      href="https://ko-fi.com/isilin"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Soutenir sur Ko-fi"
+      className={styles.link}
+    >
+      <UiImage
+        src={kofiLogo}
+        alt=""
+        decorative
+        width={40}
+        height={LOGO_HEIGHT}
+        fit="contain"
+      />
+    </a>
+  </nav>
+);
+
+export const AppFooter = ({ slotRef }: AppFooterProps) => (
+  <footer className={styles.footer}>
+    <PartnerLinks className={styles.group} />
+    <div ref={slotRef} className={styles.slot} />
+    <ProjectLinks className={`${styles.group} ${styles.end}`} />
   </footer>
+);
+
+/**
+ * Phones: the footer stays on screen for the build tabs, so the partner and
+ * project links move to the end of the page, still there, out of the way.
+ * Hidden on wider screens, where the footer shows them.
+ */
+export const AppCredits = () => (
+  <div className={styles.credits}>
+    <PartnerLinks className={styles.group} />
+    <ProjectLinks className={styles.group} />
+  </div>
 );

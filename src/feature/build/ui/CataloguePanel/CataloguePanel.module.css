@@ -372,7 +372,56 @@
     color: var(--status-danger);
   }
 
+  /* What the last item changed: its name, then the biggest moves. */
+  .impact {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .impactLabel {
+    overflow: hidden;
+    color: var(--text-primary);
+    font: 600 var(--type-ui)/1.2 var(--font-data);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .impactDeltas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .impactDelta,
+  .impactMore {
+    font: 600 var(--type-caption)/1.2 var(--font-data);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .impactDelta {
+    white-space: nowrap;
+  }
+
+  .impactDelta abbr {
+    text-decoration: none;
+  }
+
+  .impactDelta[data-sign='positive'] {
+    color: var(--status-success);
+  }
+
+  .impactDelta[data-sign='negative'] {
+    color: var(--status-danger);
+  }
+
+  .impactMore {
+    color: var(--text-secondary);
+  }
+
   .stackedBack {
+    flex: none;
     min-height: 32px;
     padding: 0 var(--space-3);
     border: 1px solid var(--action-primary);

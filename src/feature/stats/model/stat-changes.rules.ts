@@ -103,3 +103,31 @@ export const describeChanges = (
   }
   return spoken.join(' ; ');
 };
+
+export interface StatImpactEntry {
+  stat: Stat;
+  shortLabel: string;
+  fullLabel: string;
+  delta: number;
+}
+
+/**
+ * The biggest moves of one edit, for a one-line readout: largest first,
+ * attributes before combat bonuses on a tie, at most `max`.
+ */
+export const summarizeImpact = (
+  diff: StatTotals,
+  groups: StatSheetGroup[],
+  max = 4,
+): StatImpactEntry[] =>
+  groups
+    .flatMap(({ lines }) => lines)
+    .filter(({ stat }) => (diff[stat] ?? 0) !== 0)
+    .map(({ stat, shortLabel, fullLabel }) => ({
+      stat,
+      shortLabel,
+      fullLabel,
+      delta: diff[stat] ?? 0,
+    }))
+    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
+    .slice(0, max);

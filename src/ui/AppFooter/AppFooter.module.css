@@ -69,14 +69,39 @@
   }
 }
 
-/* Phones: the footer stays on screen, so its logos take less of it. */
+.credits {
+  display: none;
+}
+
+/* Phones: the sticky footer keeps the build tabs only; the logos wait at
+   the end of the page (AppCredits). */
 @media (max-width: 640px) {
   .footer {
-    row-gap: var(--space-1);
+    min-height: 0;
     padding-block: var(--space-1);
   }
 
-  .group {
+  .footer > .group {
+    display: none;
+  }
+
+  /* Pages without build tabs: nothing left to keep on screen. */
+  .footer:has(> .slot:empty) {
+    display: none;
+  }
+
+  .credits {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .credits .group {
     zoom: 0.75;
   }
 }

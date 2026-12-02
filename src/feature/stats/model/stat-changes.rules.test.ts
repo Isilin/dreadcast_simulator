@@ -6,6 +6,7 @@ import {
   diffTotals,
   mergeChanges,
   pruneChanges,
+  summarizeImpact,
   totalsOf,
 } from './stat-changes.rules';
 import { buildStatSheet } from './stat-sheet.rules';
@@ -111,5 +112,28 @@ describe('describeChanges', () => {
         groups,
       ),
     ).toMatch(/ ; et 1 autre statistique$/);
+  });
+});
+
+describe('summarizeImpact', () => {
+  const groups = buildStatSheet(statsOf({}), statsOf({}));
+
+  it('keeps the biggest moves first, at most four', () => {
+    const entries = summarizeImpact(
+      { strength: 8, agility: 7, robustness: -12, perception: 6, stealth: 1 },
+      groups,
+    );
+
+    expect(entries.map(({ stat, delta }) => [stat, delta])).toEqual([
+      ['robustness', -12],
+      ['strength', 8],
+      ['agility', 7],
+      ['perception', 6],
+    ]);
+    expect(entries[0].shortLabel).toBe(StatValues.robustness.tag);
+  });
+
+  it('says nothing for an edit that moved no stat', () => {
+    expect(summarizeImpact({}, groups)).toEqual([]);
   });
 });
