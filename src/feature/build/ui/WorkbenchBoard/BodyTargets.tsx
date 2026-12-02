@@ -30,10 +30,11 @@ interface BodyTargetsProps {
 }
 
 /**
- * A line from each equipped slot to a reticle on the part of the body it
- * dresses, placed for the race and gender of the silhouette. Cyan when
- * equipped, red when the item misses prerequisites, stronger for the slot
- * the catalogue equips. Decorative: the slot cards carry the information.
+ * A line from a slot to a reticle on the part of the body it dresses, placed
+ * for the race and gender of the silhouette. A slot is targeted once it is
+ * selected, even empty, and stays so while it holds an item. Cyan when
+ * equipped, red when the item misses prerequisites, stronger for the
+ * selected slot. Decorative: the slot cards carry the information.
  */
 export const BodyTargets = ({
   boardRef,
@@ -82,7 +83,8 @@ export const BodyTargets = ({
         ItemSpot,
         NonNullable<(typeof SLOT_BODY_PART)[ItemSpot]>,
       ][]) {
-        if (!items[spot]) continue;
+        // Shown from the selection on, kept while an item is there.
+        if (!items[spot] && activeSpot !== spot) continue;
         const slot = board.querySelector(`[data-spot="${spot}"]`);
         if (!slot) continue;
         // The second hand of a two-handed weapon follows the first.
