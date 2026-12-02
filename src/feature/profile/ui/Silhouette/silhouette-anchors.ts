@@ -14,14 +14,17 @@ export type BodyPart =
 export interface SilhouetteAnchors extends Record<BodyPart, BodyPoint> {
   /** Width over height of the image, to place its contained box. */
   ratio: number;
+  /** The body's bounds in its image box: left, top, right, bottom. */
+  outline: readonly [number, number, number, number];
 }
 
 /**
- * Where each slot points on each silhouette. Computed once from the alpha
- * mask of every image (head and chest bands, the lowest point of each arm
- * standing out of the torso, the knee band and the left foot), then checked
- * on a contact sheet of the 22 silhouettes. The hands read as a mirror: the
- * left hand is on the left of the screen.
+ * Where each slot points on each silhouette, and the bounds of the body (the
+ * frames of the drug and the secondary). Computed once from the alpha mask
+ * of every image, then checked on a contact sheet of the 22 silhouettes:
+ * head and chest bands, the lowest point of each arm standing out of the
+ * torso, the knee band, the left foot, the bounds of the opaque pixels. The
+ * hands read as a mirror: the left hand is on the left of the screen.
  */
 export const SILHOUETTE_ANCHORS: Record<
   RaceType,
@@ -36,6 +39,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.39, 0.763],
       leftHand: [0.383, 0.531],
       rightHand: [0.717, 0.425],
+      outline: [0.256, 0.038, 0.789, 0.844],
     },
     female: {
       ratio: 0.5625,
@@ -45,6 +49,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.378, 0.782],
       leftHand: [0.311, 0.538],
       rightHand: [0.678, 0.419],
+      outline: [0.244, 0.019, 0.744, 0.869],
     },
   },
   Elfe: {
@@ -56,6 +61,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.37, 0.761],
       leftHand: [0.333, 0.394],
       rightHand: [0.733, 0.419],
+      outline: [0.244, 0.013, 0.756, 0.844],
     },
     female: {
       ratio: 0.5625,
@@ -65,6 +71,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.35, 0.775],
       leftHand: [0.333, 0.406],
       rightHand: [0.628, 0.331],
+      outline: [0.278, 0.05, 0.678, 0.85],
     },
   },
   Gnoll: {
@@ -76,6 +83,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.789, 0.805],
       leftHand: [0.377, 0.581],
       rightHand: [0.832, 0.563],
+      outline: [0.082, 0.113, 0.909, 0.875],
     },
     female: {
       ratio: 0.6875,
@@ -85,6 +93,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.789, 0.805],
       leftHand: [0.377, 0.581],
       rightHand: [0.832, 0.563],
+      outline: [0.082, 0.113, 0.909, 0.875],
     },
   },
   Gobelin: {
@@ -96,6 +105,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.3, 0.784],
       leftHand: [0.256, 0.606],
       rightHand: [0.806, 0.569],
+      outline: [0.156, 0.231, 0.856, 0.844],
     },
     female: {
       ratio: 0.5625,
@@ -105,6 +115,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.304, 0.784],
       leftHand: [0.239, 0.569],
       rightHand: [0.639, 0.575],
+      outline: [0.211, 0.138, 0.778, 0.856],
     },
   },
   Humain: {
@@ -116,6 +127,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.474, 0.757],
       leftHand: [0.333, 0.425],
       rightHand: [0.606, 0.519],
+      outline: [0.278, 0.025, 0.733, 0.831],
     },
     female: {
       ratio: 0.5625,
@@ -125,6 +137,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.391, 0.773],
       leftHand: [0.389, 0.319],
       rightHand: [0.667, 0.325],
+      outline: [0.3, 0.063, 0.689, 0.856],
     },
   },
   Kobold: {
@@ -136,6 +149,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.141, 0.794],
       leftHand: [0.211, 0.563],
       rightHand: [0.589, 0.613],
+      outline: [0.067, 0.25, 0.8, 0.844],
     },
     female: {
       ratio: 0.5625,
@@ -145,6 +159,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.321, 0.809],
       leftHand: [0.422, 0.625],
       rightHand: [0.672, 0.638],
+      outline: [0.156, 0.281, 0.778, 0.863],
     },
   },
   Nain: {
@@ -156,6 +171,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.433, 0.778],
       leftHand: [0.289, 0.588],
       rightHand: [0.794, 0.588],
+      outline: [0.233, 0.188, 0.811, 0.844],
     },
     female: {
       ratio: 0.5625,
@@ -165,6 +181,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.472, 0.807],
       leftHand: [0.272, 0.538],
       rightHand: [0.661, 0.631],
+      outline: [0.244, 0.275, 0.8, 0.863],
     },
   },
   Orc: {
@@ -176,6 +193,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.305, 0.769],
       leftHand: [0.344, 0.538],
       rightHand: [0.672, 0.431],
+      outline: [0.133, 0.05, 0.856, 0.844],
     },
     female: {
       ratio: 0.5625,
@@ -185,6 +203,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.233, 0.795],
       leftHand: [0.133, 0.5],
       rightHand: [0.583, 0.569],
+      outline: [0.078, 0.1, 0.844, 0.869],
     },
   },
   Outrilien: {
@@ -196,6 +215,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.258, 0.767],
       leftHand: [0.322, 0.538],
       rightHand: [0.722, 0.538],
+      outline: [0.144, 0.063, 0.833, 0.838],
     },
     female: {
       ratio: 0.5625,
@@ -205,6 +225,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.29, 0.793],
       leftHand: [0.311, 0.563],
       rightHand: [0.656, 0.563],
+      outline: [0.156, 0.088, 0.722, 0.863],
     },
   },
   Troll: {
@@ -216,6 +237,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.268, 0.77],
       leftHand: [0.189, 0.488],
       rightHand: [0.828, 0.538],
+      outline: [0.067, 0.056, 0.889, 0.844],
     },
     female: {
       ratio: 0.5625,
@@ -225,6 +247,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.226, 0.789],
       leftHand: [0.122, 0.544],
       rightHand: [0.839, 0.55],
+      outline: [0.089, 0.063, 0.867, 0.863],
     },
   },
   Vautour: {
@@ -236,6 +259,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.133, 0.781],
       leftHand: [0.294, 0.55],
       rightHand: [0.817, 0.588],
+      outline: [0.078, 0.181, 0.978, 0.844],
     },
     female: {
       ratio: 0.5625,
@@ -245,6 +269,7 @@ export const SILHOUETTE_ANCHORS: Record<
       feet: [0.347, 0.803],
       leftHand: [0.167, 0.481],
       rightHand: [0.683, 0.588],
+      outline: [0.144, 0.15, 0.9, 0.869],
     },
   },
 };

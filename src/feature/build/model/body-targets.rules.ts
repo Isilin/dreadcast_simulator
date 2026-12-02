@@ -58,6 +58,37 @@ export const leaderPath = (
   return `M${round(from.x)} ${round(from.y)} H${round(knee)} L${round(end)} ${round(to.y)}`;
 };
 
+/** Four large corners around a box: the drug, which acts on the whole body. */
+export const framePath = (box: Box): string => {
+  const arm = Math.min(box.width, box.height) * 0.18;
+  const right = box.left + box.width;
+  const bottom = box.top + box.height;
+  const corner = (x: number, y: number, sx: number, sy: number) =>
+    `M${round(x)} ${round(y + sy * arm)} V${round(y)} H${round(x + sx * arm)}`;
+  return [
+    corner(box.left, box.top, 1, 1),
+    corner(right, box.top, -1, 1),
+    corner(box.left, bottom, 1, -1),
+    corner(right, bottom, -1, -1),
+  ].join(' ');
+};
+
+/**
+ * Two tall brackets on the sides of a box, around its middle: the secondary.
+ * Unlike the drug's corners, so a glance tells drug, secondary or both.
+ */
+export const sideBracketsPath = (box: Box): string => {
+  const span = box.height * 0.6;
+  const top = box.top + (box.height - span) / 2;
+  const bottom = top + span;
+  const tick = Math.min(box.width, box.height) * 0.1;
+  const right = box.left + box.width;
+  return [
+    `M${round(box.left + tick)} ${round(top)} H${round(box.left)} V${round(bottom)} H${round(box.left + tick)}`,
+    `M${round(right - tick)} ${round(top)} H${round(right)} V${round(bottom)} H${round(right - tick)}`,
+  ].join(' ');
+};
+
 /** Four corner brackets around a point. */
 export const reticlePath = (
   { x, y }: { x: number; y: number },

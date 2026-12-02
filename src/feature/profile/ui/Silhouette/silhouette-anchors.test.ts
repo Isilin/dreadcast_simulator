@@ -39,4 +39,16 @@ describe('SILHOUETTE_ANCHORS', () => {
       }
     }
   });
+
+  it('keeps the body inside its outline', () => {
+    for (const race of RaceTypeValues) {
+      for (const gender of ['male', 'female'] as const) {
+        const { outline, head, feet } = SILHOUETTE_ANCHORS[race][gender];
+        const [left, top, right, bottom] = outline;
+        expect(left).toBeLessThan(right);
+        expect(top).toBeLessThanOrEqual(head[1]);
+        expect(feet[1]).toBeLessThanOrEqual(bottom);
+      }
+    }
+  });
 });
