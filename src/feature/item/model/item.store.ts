@@ -71,6 +71,9 @@ export const useItemStore = create<ItemStore>((set) => ({
 
 export const useItemsState = (): ItemsState => useItemStore((s) => s.items);
 
+/** The items now, outside render (an undo applied after other edits). */
+export const getItemsState = (): ItemsState => useItemStore.getState().items;
+
 export const useItemsActions = (): ItemsActions =>
   useItemStore(
     useShallow((s) => ({

@@ -65,6 +65,9 @@ export const useKitStore = create<KitStore>((set) => ({
 
 export const useKitsState = (): KitsState => useKitStore((s) => s.kits);
 
+/** The kits now, outside render (an undo applied after other edits). */
+export const getKitsState = (): KitsState => useKitStore.getState().kits;
+
 export const useKitsActions = (): KitsActions =>
   useKitStore(
     useShallow((s) => ({

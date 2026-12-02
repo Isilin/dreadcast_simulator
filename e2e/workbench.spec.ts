@@ -40,3 +40,21 @@ test('equips an item from the catalogue by keyboard', async ({ page }) => {
 
   await expect(slot(page, 'Tête')).not.toContainText('Aucun équipement');
 });
+
+test('takes back a removed item with its undo', async ({ page }) => {
+  await openWorkbench(page);
+  await selectSlot(page, 'Torse');
+  await page
+    .getByTitle(/^Équiper .+ sur Torse$/)
+    .first()
+    .click();
+  const torse = slot(page, 'Torse');
+  await expect(torse).not.toContainText('Aucun équipement');
+  const equipped = (await torse.textContent()) ?? '';
+
+  await torse.getByRole('button', { name: /^Retirer / }).click();
+  await expect(torse).toContainText('Aucun équipement');
+
+  await page.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await expect(torse).toHaveText(equipped);
+});
