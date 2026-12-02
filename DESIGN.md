@@ -71,24 +71,24 @@ typography:
     lineHeight: 1
   label-control:
     fontFamily: 'IBM Plex Mono, Consolas, monospace'
-    fontSize: '11px'
+    fontSize: '12px'
     fontWeight: 600
     lineHeight: 1
     letterSpacing: '0.08em'
   label:
     fontFamily: 'IBM Plex Mono, Consolas, monospace'
-    fontSize: '10px'
+    fontSize: '12px'
     fontWeight: 600
     lineHeight: 1.2
-    letterSpacing: '0.1em'
+    letterSpacing: '0.08em'
   data:
     fontFamily: 'IBM Plex Mono, Consolas, monospace'
-    fontSize: '10px'
+    fontSize: '12px'
     fontWeight: 600
     lineHeight: 1.2
   data-micro:
     fontFamily: 'IBM Plex Mono, Consolas, monospace'
-    fontSize: '9px'
+    fontSize: '12px'
     fontWeight: 600
     lineHeight: 1.1
     fontFeature: 'tnum'
@@ -264,10 +264,10 @@ Une palette de nuit bleutée, presque monochrome, traversée par un seul néon c
 - **Body lead** (400, 13px, 1.5) : sous-titres et paragraphes d'introduction, limités à 72 caractères par ligne ; c'est aussi la taille du texte saisi dans les champs.
 - **Body** (400, 12px, 1.5) : messages, états vides, erreurs, texte courant des panneaux.
 - **Button** (600, 12px, 1) : libellés des boutons ; 700 sur le bouton principal.
-- **Label control** (600, 11px, 0.08em, capitales) : liens de navigation, statut de l'en-tête.
-- **Label** (600, 10px, 0.1em, capitales) : sur-titres en cyan au-dessus des titres (« INVENTAIRE DISPONIBLE », « BUILD ACTIF »), noms des emplacements (« TÊTE », « MAIN GAUCHE »), légendes de filtres.
-- **Data** (600, 10px, 1.2) : filtres, onglets, compteurs, badges, métadonnées compactes.
-- **Data micro** (600, 9px, chiffres tabulaires) : pastilles d'effets de statistique (« FOR +8 », « RES -5 »).
+- **Label control** (600, 12px, 0.08em, capitales) : liens de navigation, statut de l'en-tête.
+- **Label** (600, 12px, 0.08em, capitales) : sur-titres en cyan au-dessus des titres (« INVENTAIRE DISPONIBLE », « BUILD ACTIF »), noms des emplacements (« TÊTE », « MAIN GAUCHE »), légendes de filtres.
+- **Data** (600, 12px, 1.2) : filtres, onglets, compteurs, badges, métadonnées compactes.
+- **Data micro** (600, 12px, chiffres tabulaires) : pastilles d'effets de statistique (« FOR +8 », « RES -5 »).
 
 ### Named Rules
 

@@ -126,7 +126,7 @@ export const CataloguePanel = ({
       <div className={styles.panelHeader}>
         <div>
           <p className={styles.eyebrow}>Inventaire disponible</p>
-          <h1>Catalogue</h1>
+          <h2>Catalogue</h2>
         </div>
         {isListPanel ? null : (
           <div className={styles.headerTools}>

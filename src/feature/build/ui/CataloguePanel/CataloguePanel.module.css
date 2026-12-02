@@ -37,7 +37,7 @@
   text-transform: uppercase;
 }
 
-.panelHeader h1 {
+.panelHeader h2 {
   margin: 0;
   color: var(--text-primary);
   font: 700 22px/1 var(--font-display);
