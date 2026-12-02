@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Éditeur d'ancrages des silhouettes</title>
+  </head>
+  <body>
+    <!-- Dev only: served by the dev server, never part of the build (the
+         build's only entry is the root index.html). -->
+    <div class="app">
+      <aside class="panel">
+        <h1>Silhouettes</h1>
+        <div class="list" id="list"></div>
+      </aside>
+      <main class="main" id="main">
+        <p class="hint">
+          Glissez un point ou un coin du contour. Flèches : déplacer le point
+          sélectionné (Maj : ×5). Tab : point suivant. Les changements restent
+          dans ce navigateur jusqu'à l'export.
+        </p>
+        <div class="stage" id="stage">
+          <div class="figure" id="figure"></div>
+          <svg id="svg" aria-hidden="true"></svg>
+        </div>
+      </main>
+      <div class="panel side">
+        <h2>Points</h2>
+        <div class="coords" id="coords"></div>
+        <h2>Aperçu</h2>
+        <label class="row"
+          ><input type="checkbox" id="showFrames" checked /> Cadres drogue et
+          secondaire</label
+        >
+        <label class="row"
+          ><input type="checkbox" id="showLabels" checked /> Noms des
+          points</label
+        >
+        <h2>Silhouette</h2>
+        <button class="action quiet" id="reset" type="button">
+          Revenir aux valeurs du code
+        </button>
+        <button class="action quiet" id="resetAll" type="button">
+          Tout revenir aux valeurs du code
+        </button>
+        <h2>Export</h2>
+        <button class="action" id="copyTs" type="button">
+          Copier la table TypeScript
+        </button>
+        <button class="action quiet" id="copyJson" type="button">
+          Copier en JSON
+        </button>
+        <p class="status" id="status"></p>
+        <textarea id="out" readonly aria-label="Export"></textarea>
+      </div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
