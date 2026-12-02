@@ -1,232 +1,127 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T05:16:21.035Z",
+  "generatedAt": "2026-12-02T19:05:24.822Z",
   "title": "Design System: Dreadcast Simulator",
   "extensions": {
     "colorMeta": {
       "canvas": {
         "role": "neutral",
         "displayName": "Nuit carbone",
-        "canonical": "oklch(14.7% 0.007 236)",
+        "canonical": "oklch(14.7% 0.007 236.0)",
         "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
-        ]
-      },
-      "canvas-light": {
-        "role": "neutral",
-        "displayName": "Nuit carbone (thème clair)",
-        "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
+          "#0a0b0c",
+          "#212426",
+          "#3c4043",
+          "#5a5e61",
+          "#7d8184",
+          "#9ea2a5",
+          "#c5c8c9",
+          "#eeeeef"
         ]
       },
       "surface-base": {
         "role": "neutral",
         "displayName": "Plateau",
+        "canonical": "oklch(17.9% 0.011 242.5)",
         "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
-        ]
-      },
-      "surface-base-light": {
-        "role": "neutral",
-        "displayName": "Plateau (thème clair)",
-        "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
+          "#090b0d",
+          "#202528",
+          "#3b4145",
+          "#585f64",
+          "#7b8187",
+          "#9ca2a8",
+          "#c4c8cb",
+          "#edeff0"
         ]
       },
       "surface-raised": {
         "role": "neutral",
         "displayName": "Plateau surélevé",
+        "canonical": "oklch(20.9% 0.014 239.5)",
         "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
-        ]
-      },
-      "surface-raised-light": {
-        "role": "neutral",
-        "displayName": "Plateau surélevé (thème clair)",
-        "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
+          "#080c0e",
+          "#1f2529",
+          "#394147",
+          "#565f65",
+          "#798288",
+          "#9aa3a9",
+          "#c3c8cc",
+          "#edeff0"
         ]
       },
       "surface-sunken": {
         "role": "neutral",
         "displayName": "Creux",
+        "canonical": "oklch(15.1% 0.009 239.8)",
         "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
-        ]
-      },
-      "surface-sunken-light": {
-        "role": "neutral",
-        "displayName": "Creux (thème clair)",
-        "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
+          "#090b0d",
+          "#212527",
+          "#3b4044",
+          "#595e62",
+          "#7b8185",
+          "#9da2a6",
+          "#c4c8ca",
+          "#edefef"
         ]
       },
       "surface-interactive": {
         "role": "neutral",
         "displayName": "Plateau actif",
+        "canonical": "oklch(24.2% 0.021 242.8)",
         "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
-        ]
-      },
-      "surface-interactive-light": {
-        "role": "neutral",
-        "displayName": "Plateau actif (thème clair)",
-        "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
+          "#070c0f",
+          "#1d252c",
+          "#36414a",
+          "#545f69",
+          "#76828c",
+          "#98a3ad",
+          "#c1c8cf",
+          "#eceff1"
         ]
       },
       "border-subtle": {
         "role": "neutral",
         "displayName": "Trait discret",
+        "canonical": "oklch(28.1% 0.023 235.7)",
         "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
-        ]
-      },
-      "border-subtle-light": {
-        "role": "neutral",
-        "displayName": "Trait discret (thème clair)",
-        "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
+          "#070c10",
+          "#1b262c",
+          "#34424a",
+          "#526069",
+          "#74838c",
+          "#96a4ad",
+          "#bfc9cf",
+          "#eceff1"
         ]
       },
       "border-strong": {
         "role": "neutral",
         "displayName": "Trait marqué",
+        "canonical": "oklch(36.3% 0.030 231.5)",
         "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
-        ]
-      },
-      "border-strong-light": {
-        "role": "neutral",
-        "displayName": "Trait marqué (thème clair)",
-        "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
+          "#050c11",
+          "#17262e",
+          "#30434d",
+          "#4d616c",
+          "#6f848f",
+          "#91a5b0",
+          "#bdcad1",
+          "#ebeff1"
         ]
       },
       "text-primary": {
         "role": "neutral",
         "displayName": "Texte clair",
+        "canonical": "oklch(97.1% 0.013 208.8)",
         "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
-        ]
-      },
-      "text-primary-light": {
-        "role": "neutral",
-        "displayName": "Texte clair (thème clair)",
-        "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
+          "#080c0d",
+          "#1e2627",
+          "#384243",
+          "#566061",
+          "#788284",
+          "#9aa4a5",
+          "#c2c9ca",
+          "#edefef"
         ]
       },
       "text-secondary": {
@@ -234,56 +129,29 @@
         "displayName": "Texte secondaire",
         "canonical": "oklch(71.8% 0.027 225.5)",
         "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
-        ]
-      },
-      "text-secondary-light": {
-        "role": "neutral",
-        "displayName": "Texte secondaire (thème clair)",
-        "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
+          "#050c10",
+          "#18262c",
+          "#30434b",
+          "#4e6169",
+          "#70848d",
+          "#92a5ad",
+          "#bdcacf",
+          "#ebeff1"
         ]
       },
       "text-disabled": {
         "role": "neutral",
         "displayName": "Texte éteint",
+        "canonical": "oklch(54.8% 0.024 227.9)",
         "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
-        ]
-      },
-      "text-disabled-light": {
-        "role": "neutral",
-        "displayName": "Texte éteint (thème clair)",
-        "tonalRamp": [
-          "#080b0d",
-          "#0d1216",
-          "#1e2b33",
-          "#2e414b",
-          "#56656e",
-          "#80929b",
-          "#abc0c7",
-          "#d7e6e9"
+          "#060c0f",
+          "#1a262c",
+          "#33424a",
+          "#506168",
+          "#72838c",
+          "#94a5ac",
+          "#bec9ce",
+          "#eceff1"
         ]
       },
       "action-primary": {
@@ -291,142 +159,74 @@
         "displayName": "Cyan néon",
         "canonical": "oklch(77.1% 0.131 214.7)",
         "tonalRamp": [
-          "#000e12",
+          "#010e12",
           "#022931",
-          "#024855",
-          "#00697b",
+          "#054854",
+          "#05697b",
           "#0390a7",
-          "#58b3c8",
-          "#a4d4e0",
-          "#d7f5fc"
-        ]
-      },
-      "action-primary-light": {
-        "role": "primary",
-        "displayName": "Cyan néon (thème clair)",
-        "tonalRamp": [
-          "#000e12",
-          "#022931",
-          "#024855",
-          "#00697b",
-          "#0390a7",
-          "#58b3c8",
-          "#a4d4e0",
-          "#d7f5fc"
+          "#22b4cf",
+          "#8bd5e6",
+          "#def3f8"
         ]
       },
       "action-primary-strong": {
         "role": "primary",
         "displayName": "Cyan néon renforcé",
+        "canonical": "oklch(85.1% 0.125 210.6)",
         "tonalRamp": [
-          "#000e12",
-          "#022931",
-          "#024855",
-          "#00697b",
-          "#0390a7",
-          "#58b3c8",
-          "#a4d4e0",
-          "#d7f5fc"
-        ]
-      },
-      "action-primary-strong-light": {
-        "role": "primary",
-        "displayName": "Cyan néon renforcé (thème clair)",
-        "tonalRamp": [
-          "#000e12",
-          "#022931",
-          "#024855",
-          "#00697b",
-          "#0390a7",
-          "#58b3c8",
-          "#a4d4e0",
-          "#d7f5fc"
+          "#000e11",
+          "#022930",
+          "#024852",
+          "#076a77",
+          "#0490a3",
+          "#2cb4c9",
+          "#8ed5e2",
+          "#def3f7"
         ]
       },
       "action-primary-muted": {
         "role": "primary",
         "displayName": "Cyan néon atténué",
+        "canonical": "oklch(77.1% 0.131 214.7 / 16%)",
         "tonalRamp": [
-          "#000e12",
+          "#010e12",
           "#022931",
-          "#024855",
-          "#00697b",
+          "#054854",
+          "#05697b",
           "#0390a7",
-          "#58b3c8",
-          "#a4d4e0",
-          "#d7f5fc"
-        ]
-      },
-      "action-primary-muted-light": {
-        "role": "primary",
-        "displayName": "Cyan néon atténué (thème clair)",
-        "tonalRamp": [
-          "#000e12",
-          "#022931",
-          "#024855",
-          "#00697b",
-          "#0390a7",
-          "#58b3c8",
-          "#a4d4e0",
-          "#d7f5fc"
+          "#22b4cf",
+          "#8bd5e6",
+          "#def3f8"
         ]
       },
       "status-info": {
         "role": "secondary",
         "displayName": "Bleu information",
-        "canonical": "oklch(72.5% 0.145 254)",
+        "canonical": "oklch(72.5% 0.145 254.0)",
         "tonalRamp": [
-          "#020b1a",
-          "#0e253f",
-          "#134072",
-          "#165da9",
+          "#000b1f",
+          "#00234a",
+          "#003f7b",
+          "#0d5dad",
           "#3a82d4",
-          "#77a8e3",
-          "#b1cdf0",
-          "#e5f0fe"
-        ]
-      },
-      "status-info-light": {
-        "role": "secondary",
-        "displayName": "Bleu information (thème clair)",
-        "tonalRamp": [
-          "#020b1a",
-          "#0e253f",
-          "#134072",
-          "#165da9",
-          "#3a82d4",
-          "#77a8e3",
-          "#b1cdf0",
-          "#e5f0fe"
+          "#64a4f2",
+          "#a1cbfe",
+          "#e4f0ff"
         ]
       },
       "status-success": {
         "role": "secondary",
         "displayName": "Vert gain",
-        "canonical": "oklch(78.3% 0.16 160.9)",
+        "canonical": "oklch(78.3% 0.160 160.9)",
         "tonalRamp": [
-          "#000f07",
-          "#002c1a",
+          "#010f07",
+          "#012c1b",
           "#004d31",
           "#026f49",
           "#079866",
-          "#5cba8d",
-          "#a6d8bd",
-          "#d8f7e6"
-        ]
-      },
-      "status-success-light": {
-        "role": "secondary",
-        "displayName": "Vert gain (thème clair)",
-        "tonalRamp": [
-          "#000f07",
-          "#002c1a",
-          "#004d31",
-          "#026f49",
-          "#079866",
-          "#5cba8d",
-          "#a6d8bd",
-          "#d8f7e6"
+          "#2ebd83",
+          "#8fdbb4",
+          "#dff5e8"
         ]
       },
       "status-warning": {
@@ -435,84 +235,313 @@
         "canonical": "oklch(84.4% 0.143 77.8)",
         "tonalRamp": [
           "#120900",
-          "#322001",
-          "#563a01",
-          "#7c5500",
+          "#322000",
+          "#563a00",
+          "#7c5502",
           "#a97500",
-          "#c79d58",
-          "#e0c7a1",
-          "#fcecd4"
-        ]
-      },
-      "status-warning-light": {
-        "role": "secondary",
-        "displayName": "Ambre alerte (thème clair)",
-        "tonalRamp": [
-          "#120900",
-          "#322001",
-          "#563a01",
-          "#7c5500",
-          "#a97500",
-          "#c79d58",
-          "#e0c7a1",
-          "#fcecd4"
+          "#ce9632",
+          "#e6c189",
+          "#f8eddc"
         ]
       },
       "status-danger": {
         "role": "secondary",
         "displayName": "Rouge perte",
-        "canonical": "oklch(71.4% 0.18 18.8)",
+        "canonical": "oklch(71.4% 0.180 18.8)",
         "tonalRamp": [
-          "#1a0305",
-          "#401216",
-          "#721a25",
-          "#a91f35",
+          "#1e0003",
+          "#4a010f",
+          "#7b021f",
+          "#ac1632",
           "#d64554",
-          "#e98285",
-          "#f6b8b8",
-          "#fee9e8"
-        ]
-      },
-      "status-danger-light": {
-        "role": "secondary",
-        "displayName": "Rouge perte (thème clair)",
-        "tonalRamp": [
-          "#1a0305",
-          "#401216",
-          "#721a25",
-          "#a91f35",
-          "#d64554",
-          "#e98285",
-          "#f6b8b8",
-          "#fee9e8"
+          "#f77178",
+          "#ffafaf",
+          "#ffe8e8"
         ]
       },
       "focus-ring": {
         "role": "neutral",
         "displayName": "Anneau de focus",
+        "canonical": "oklch(89.6% 0.094 210.1)",
+        "tonalRamp": [
+          "#000e11",
+          "#002a30",
+          "#014952",
+          "#056a77",
+          "#268f9f",
+          "#5bb0bf",
+          "#9ed2db",
+          "#e2f2f5"
+        ]
+      },
+      "canvas-light": {
+        "role": "neutral",
+        "displayName": "Nuit carbone (thème clair)",
+        "canonical": "oklch(96.2% 0.008 207.1)",
+        "tonalRamp": [
+          "#090c0c",
+          "#212526",
+          "#3b4142",
+          "#595f60",
+          "#7b8282",
+          "#9da3a4",
+          "#c4c8c9",
+          "#edefef"
+        ]
+      },
+      "surface-base-light": {
+        "role": "neutral",
+        "displayName": "Plateau (thème clair)",
+        "canonical": "oklch(98.8% 0.004 197.1)",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#222525",
+          "#3d4040",
+          "#5b5e5e",
+          "#7d8181",
+          "#9fa2a2",
+          "#c5c8c8",
+          "#eeeeee"
+        ]
+      },
+      "surface-raised-light": {
+        "role": "neutral",
+        "displayName": "Plateau surélevé (thème clair)",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a1a1a1",
+          "#c7c7c7",
+          "#eeeeee"
+        ]
+      },
+      "surface-sunken-light": {
+        "role": "neutral",
+        "displayName": "Creux (thème clair)",
+        "canonical": "oklch(93.9% 0.011 211.0)",
+        "tonalRamp": [
+          "#090c0d",
+          "#1f2527",
+          "#394143",
+          "#575f61",
+          "#798284",
+          "#9ba3a5",
+          "#c3c8ca",
+          "#edefef"
+        ]
+      },
+      "surface-interactive-light": {
+        "role": "neutral",
+        "displayName": "Plateau actif (thème clair)",
+        "canonical": "oklch(93.5% 0.023 210.4)",
+        "tonalRamp": [
+          "#060d0e",
+          "#192729",
+          "#324346",
+          "#4f6165",
+          "#718488",
+          "#93a5a9",
+          "#becacc",
+          "#ebeff0"
+        ]
+      },
+      "border-subtle-light": {
+        "role": "neutral",
+        "displayName": "Trait discret (thème clair)",
+        "canonical": "oklch(86.5% 0.018 214.4)",
+        "tonalRamp": [
+          "#070c0e",
+          "#1c2629",
+          "#354246",
+          "#526064",
+          "#758387",
+          "#96a4a8",
+          "#c0c9cb",
+          "#eceff0"
+        ]
+      },
+      "border-strong-light": {
+        "role": "neutral",
+        "displayName": "Trait marqué (thème clair)",
+        "canonical": "oklch(72.9% 0.032 214.5)",
+        "tonalRamp": [
+          "#040d10",
+          "#14272c",
+          "#2b444a",
+          "#496369",
+          "#6b868c",
+          "#8da7ad",
+          "#bacbcf",
+          "#eaeff1"
+        ]
+      },
+      "text-primary-light": {
+        "role": "neutral",
+        "displayName": "Texte clair (thème clair)",
+        "canonical": "oklch(23.5% 0.025 218.7)",
+        "tonalRamp": [
+          "#060c0f",
+          "#19272b",
+          "#314349",
+          "#4e6167",
+          "#70848a",
+          "#93a5ab",
+          "#becace",
+          "#ebeff0"
+        ]
+      },
+      "text-secondary-light": {
+        "role": "neutral",
+        "displayName": "Texte secondaire (thème clair)",
+        "canonical": "oklch(50.3% 0.032 216.8)",
+        "tonalRamp": [
+          "#040d10",
+          "#14272c",
+          "#2c444b",
+          "#4a6269",
+          "#6b858d",
+          "#8ea6ad",
+          "#bbcbcf",
+          "#eaeff1"
+        ]
+      },
+      "text-disabled-light": {
+        "role": "neutral",
+        "displayName": "Texte éteint (thème clair)",
+        "canonical": "oklch(63.1% 0.028 215.3)",
+        "tonalRamp": [
+          "#050d0f",
+          "#17272b",
+          "#2f4449",
+          "#4c6268",
+          "#6e858b",
+          "#91a6ab",
+          "#bccace",
+          "#ebeff0"
+        ]
+      },
+      "action-primary-light": {
+        "role": "primary",
+        "displayName": "Cyan néon (thème clair)",
+        "canonical": "oklch(55.0% 0.098 216.3)",
+        "tonalRamp": [
+          "#010e12",
+          "#002932",
+          "#004856",
+          "#06697c",
+          "#238ea6",
+          "#59afc5",
+          "#9dd1df",
+          "#e2f2f6"
+        ]
+      },
+      "action-primary-strong-light": {
+        "role": "primary",
+        "displayName": "Cyan néon renforcé (thème clair)",
+        "canonical": "oklch(47.7% 0.085 217.1)",
         "tonalRamp": [
           "#000e12",
-          "#022931",
-          "#024855",
-          "#00697b",
-          "#0390a7",
-          "#58b3c8",
-          "#a4d4e0",
-          "#d7f5fc"
+          "#012932",
+          "#024856",
+          "#02697d",
+          "#398da1",
+          "#66aec1",
+          "#a3d0dd",
+          "#e4f1f5"
+        ]
+      },
+      "action-primary-muted-light": {
+        "role": "primary",
+        "displayName": "Cyan néon atténué (thème clair)",
+        "canonical": "oklch(55.0% 0.098 216.3 / 12%)",
+        "tonalRamp": [
+          "#010e12",
+          "#002932",
+          "#004856",
+          "#06697c",
+          "#238ea6",
+          "#59afc5",
+          "#9dd1df",
+          "#e2f2f6"
+        ]
+      },
+      "status-info-light": {
+        "role": "secondary",
+        "displayName": "Bleu information (thème clair)",
+        "canonical": "oklch(52.0% 0.152 253.4)",
+        "tonalRamp": [
+          "#000b1d",
+          "#012449",
+          "#023f79",
+          "#045dae",
+          "#3382d8",
+          "#5fa5f5",
+          "#a1cbfe",
+          "#e4f0fe"
+        ]
+      },
+      "status-success-light": {
+        "role": "secondary",
+        "displayName": "Vert gain (thème clair)",
+        "canonical": "oklch(51.3% 0.111 161.4)",
+        "tonalRamp": [
+          "#000f07",
+          "#002c1b",
+          "#014d32",
+          "#036f4a",
+          "#33946b",
+          "#62b58d",
+          "#a2d5ba",
+          "#e3f3ea"
+        ]
+      },
+      "status-warning-light": {
+        "role": "secondary",
+        "displayName": "Ambre alerte (thème clair)",
+        "canonical": "oklch(54.7% 0.130 58.5)",
+        "tonalRamp": [
+          "#150700",
+          "#391b00",
+          "#603202",
+          "#8b4b04",
+          "#b86a1f",
+          "#d88e51",
+          "#eebc96",
+          "#fbebdf"
+        ]
+      },
+      "status-danger-light": {
+        "role": "secondary",
+        "displayName": "Rouge perte (thème clair)",
+        "canonical": "oklch(53.6% 0.179 19.9)",
+        "tonalRamp": [
+          "#1e0003",
+          "#4a000d",
+          "#7b031d",
+          "#ab1831",
+          "#d64752",
+          "#f67277",
+          "#feafaf",
+          "#ffe9e8"
         ]
       },
       "focus-ring-light": {
         "role": "neutral",
         "displayName": "Anneau de focus (thème clair)",
+        "canonical": "oklch(44.9% 0.082 219.8)",
         "tonalRamp": [
-          "#000e12",
-          "#022931",
-          "#024855",
-          "#00697b",
-          "#0390a7",
-          "#58b3c8",
-          "#a4d4e0",
-          "#d7f5fc"
+          "#000e13",
+          "#012933",
+          "#044757",
+          "#13687d",
+          "#408ca2",
+          "#6aadc1",
+          "#a6cfdd",
+          "#e4f1f5"
         ]
       }
     },
@@ -523,15 +552,15 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Titre des grands panneaux de l'atelier."
+        "purpose": "Titre des grands panneaux de l'atelier (« Catalogue », « Poste d'équipement »)."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Titres de section, marque, titres des cartes de build."
+        "purpose": "Titres de section, nom de la marque, titres des cartes de build."
       },
       "body-lead": {
         "displayName": "Body lead",
-        "purpose": "Sous-titres et paragraphes d'introduction ; texte saisi dans les champs."
+        "purpose": "Sous-titres et paragraphes d'introduction (72 caractères par ligne au plus) ; texte saisi dans les champs."
       },
       "body": {
         "displayName": "Body",
@@ -539,15 +568,15 @@
       },
       "button": {
         "displayName": "Button",
-        "purpose": "Libellés des boutons (700 sur le bouton principal)."
+        "purpose": "Libellés des boutons ; 700 sur le bouton principal."
       },
       "label-control": {
         "displayName": "Label control",
-        "purpose": "Liens de navigation et statut de l'en-tête, en capitales."
+        "purpose": "Liens de navigation et statut de l'en-tête, en capitales espacées."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Sur-titres cyan, noms des emplacements, légendes de filtres, en capitales."
+        "purpose": "Sur-titres cyan, noms des emplacements, légendes de filtres, en capitales espacées."
       },
       "data": {
         "displayName": "Data",
@@ -555,56 +584,61 @@
       },
       "data-micro": {
         "displayName": "Data micro",
-        "purpose": "Pastilles d'effets de statistique, chiffres tabulaires."
+        "purpose": "Pastilles d'effets de statistique, en chiffres tabulaires."
       }
     },
     "shadows": [
       {
         "name": "elevation-1",
         "value": "0 8px 24px rgb(0 0 0 / 22%)",
-        "purpose": "Grands panneaux de l'atelier et du catalogue (clair : 0 6px 18px rgb(19 50 58 / 12%))."
+        "purpose": "Ambiante basse : grands panneaux de l'atelier et du catalogue (clair : 0 6px 18px rgb(19 50 58 / 12%))."
       },
       {
         "name": "elevation-2",
         "value": "0 18px 48px rgb(0 0 0 / 38%)",
-        "purpose": "Menus, info-bulles, panneau de connexion (clair : 0 16px 42px rgb(19 50 58 / 18%))."
+        "purpose": "Ambiante haute : menus, info-bulles, panneau de connexion (clair : 0 16px 42px rgb(19 50 58 / 18%))."
       },
       {
         "name": "glow-primary",
         "value": "0 0 0 1px rgb(32 201 232 / 28%), 0 0 24px rgb(32 201 232 / 14%)",
-        "purpose": "Lueur d'état : actif, survol, dépôt possible, glisser en cours (clair : 0 0 0 1px rgb(0 127 150 / 24%), 0 0 20px rgb(0 127 150 / 12%))."
+        "purpose": "Lueur d'état : actif, survol, dépôt possible, glisser en cours, cartes du catalogue au survol (clair : 0 0 0 1px rgb(0 127 150 / 24%), 0 0 20px rgb(0 127 150 / 12%))."
       },
       {
         "name": "header",
         "value": "0 8px 30px rgb(0 0 0 / 18%)",
-        "purpose": "En-tête vitré, avec backdrop-filter: blur(12px) et fond à 94 % d'opacité."
+        "purpose": "En-tête vitré, seule surface translucide, avec backdrop-filter: blur(12px)."
       },
       {
-        "name": "catalogue-card-hover",
-        "value": "0 12px 32px rgb(32 201 232 / 16%)",
-        "purpose": "Carte du catalogue au survol, avec soulèvement de 2px."
+        "name": "build-card-hover",
+        "value": "0 12px 32px var(--action-primary-muted)",
+        "purpose": "Carte de build de la Communauté au survol, avec soulèvement de 2px."
       }
     ],
     "motion": [
       {
         "name": "state",
         "value": "0.12s ease",
-        "purpose": "Transitions de bordure, couleur, fond, lueur et soulèvement des commandes."
+        "purpose": "Bordure, couleur, fond, lueur et soulèvement des commandes ; info-bulles."
       },
       {
         "name": "overlay",
         "value": "150ms cubic-bezier(0.45, 1.005, 0, 1.005)",
-        "purpose": "Apparition des fenêtres modales et de leur fond (échelle 0.9 vers 1)."
+        "purpose": "Fond des fenêtres modales ; la fenêtre et les popins entrent en 150ms (échelle et opacité)."
+      },
+      {
+        "name": "toast",
+        "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrée du bandeau d'annulation."
       },
       {
         "name": "theme",
         "value": "350ms ease-in-out",
-        "purpose": "Bascule entre thème sombre et thème clair."
+        "purpose": "Bascule entre thème sombre et thème clair ; curseur de l'interrupteur en cubic-bezier(0.16, 1, 0.3, 1)."
       },
       {
         "name": "fade-in-up",
         "value": "0.6s ease, translateY(30px) vers 0",
-        "purpose": "Entrée des cartes du catalogue."
+        "purpose": "Entrée des cartes de build de la Communauté."
       },
       {
         "name": "reduced-motion",
@@ -638,8 +672,12 @@
         "value": "max-height: 900px"
       },
       {
-        "name": "slot-very-short",
+        "name": "slot-shorter",
         "value": "max-height: 800px"
+      },
+      {
+        "name": "slot-shortest",
+        "value": "max-height: 740px"
       }
     ]
   },
@@ -650,39 +688,39 @@
       "refersTo": "button-primary",
       "description": "L'action décisive d'un formulaire, par exemple se connecter.",
       "html": "<button class=\"ds-btn-primary\" type=\"button\">Se connecter</button>",
-      "css": ".ds-btn-primary { min-height: 40px; padding: 0 16px; border: 1px solid var(--action-primary); border-radius: 4px; color: var(--canvas); background: var(--action-primary); font: 700 12px/1 'IBM Plex Mono', Consolas, monospace; cursor: pointer; transition: background-color 0.12s ease; } .ds-btn-primary:hover { background: var(--action-primary-strong); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+      "css": ".ds-btn-primary { min-height: 40px; padding: 0 16px; border: 1px solid var(--action-primary); border-radius: 4px; color: var(--canvas); background: var(--action-primary); font: 700 var(--type-caption, 12px)/1 'IBM Plex Mono', Consolas, monospace; cursor: pointer; transition: background-color 0.12s ease; } .ds-btn-primary:hover { background: var(--action-primary-strong); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
     },
     {
       "name": "Bouton secondaire",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Commande tactile de l'en-tête (Connexion, Compte) : soulèvement et lueur au survol.",
+      "description": "Commande tactile de l'en-tête (Connexion, Compte) : trait cyan, soulèvement et lueur au survol.",
       "html": "<button class=\"ds-btn-secondary\" type=\"button\">Connexion</button>",
-      "css": ".ds-btn-secondary { min-height: 40px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text-primary); background: var(--surface-base); font: 600 12px/1 'IBM Plex Mono', Consolas, monospace; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; } .ds-btn-secondary:hover { border-color: var(--action-primary); background: var(--surface-interactive); transform: translateY(-2px); box-shadow: var(--glow-primary); } .ds-btn-secondary:active { background: var(--surface-sunken); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+      "css": ".ds-btn-secondary { min-height: 40px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text-primary); background: var(--surface-base); font: 600 var(--type-caption, 12px)/1 'IBM Plex Mono', Consolas, monospace; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; } .ds-btn-secondary:hover { border-color: var(--action-primary); background: var(--surface-interactive); transform: translateY(-2px); box-shadow: var(--glow-primary); } .ds-btn-secondary:active { background: var(--surface-sunken); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
     },
     {
       "name": "Bouton icône",
       "kind": "button",
       "refersTo": "button-icon",
-      "description": "Carré de 40px pour une action courte (supprimer, partager) ; variante principale sur cyan atténué, variante « muted » en pointillé.",
-      "html": "<div class=\"ds-icon-row\"><button class=\"ds-btn-icon\" type=\"button\" aria-label=\"Supprimer\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h18\"/><path d=\"M8 6V4h8v2\"/><path d=\"M19 6l-1 14H6L5 6\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/></svg></button><button class=\"ds-btn-icon\" data-variant=\"primary\" type=\"button\" aria-label=\"Ajouter\"><svg viewBox=\"0 0 10 10\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"M0 5H5M10 5H5M5 5V0M5 5V10\"/></svg></button><button class=\"ds-btn-icon\" data-variant=\"muted\" type=\"button\" aria-label=\"Nouveau build\"><svg viewBox=\"0 0 10 10\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"M0 5H5M10 5H5M5 5V0M5 5V10\"/></svg></button></div>",
-      "css": ".ds-icon-row { display: flex; gap: 8px; } .ds-btn-icon { display: inline-grid; width: 40px; height: 40px; padding: 0; place-items: center; border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text-secondary); background: var(--surface-sunken); cursor: pointer; transition: border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease; } .ds-btn-icon:hover, .ds-btn-icon:focus-visible { border-color: var(--action-primary); color: var(--action-primary-strong); } .ds-btn-icon:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-btn-icon[data-variant=\"primary\"] { border-color: var(--action-primary); color: var(--action-primary-strong); background: var(--action-primary-muted); } .ds-btn-icon[data-variant=\"primary\"]:hover { box-shadow: var(--glow-primary); } .ds-btn-icon[data-variant=\"muted\"] { border-style: dashed; }"
+      "description": "Carré de 40px pour une action courte (supprimer, ajouter) ; variante principale sur cyan atténué, « muted » en pointillé, alerte en ambre.",
+      "html": "<div class=\"ds-icon-row\"><button class=\"ds-btn-icon\" type=\"button\" aria-label=\"Supprimer\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h18\"/><path d=\"M8 6V4h8v2\"/><path d=\"M19 6l-1 14H6L5 6\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/></svg></button><button class=\"ds-btn-icon\" data-variant=\"primary\" type=\"button\" aria-label=\"Ajouter\"><svg viewBox=\"0 0 10 10\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"M0 5H5M10 5H5M5 5V0M5 5V10\"/></svg></button><button class=\"ds-btn-icon\" data-variant=\"muted\" type=\"button\" aria-label=\"Nouveau build\"><svg viewBox=\"0 0 10 10\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"M0 5H5M10 5H5M5 5V0M5 5V10\"/></svg></button><button class=\"ds-btn-icon\" data-variant=\"warning\" type=\"button\" aria-label=\"Prérequis non remplis\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3 2 21h20L12 3z\"/><path d=\"M12 10v5\"/><path d=\"M12 18h.01\"/></svg></button></div>",
+      "css": ".ds-icon-row { display: flex; gap: 8px; } .ds-btn-icon { display: inline-grid; width: 40px; height: 40px; padding: 0; place-items: center; border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text-secondary); background: var(--surface-sunken); cursor: pointer; transition: border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease; } .ds-btn-icon:hover:not(:disabled), .ds-btn-icon:focus-visible { border-color: var(--action-primary); color: var(--action-primary-strong); } .ds-btn-icon:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-btn-icon:disabled { opacity: 0.4; cursor: not-allowed; } .ds-btn-icon[data-variant=\"primary\"] { border-color: var(--action-primary); color: var(--action-primary-strong); background: var(--action-primary-muted); } .ds-btn-icon[data-variant=\"primary\"]:hover:not(:disabled) { box-shadow: var(--glow-primary); } .ds-btn-icon[data-variant=\"muted\"] { border-style: dashed; } .ds-btn-icon[data-variant=\"warning\"] { border-color: var(--status-warning); color: var(--status-warning); cursor: help; }"
     },
     {
       "name": "Champ de recherche",
       "kind": "input",
       "refersTo": "input",
-      "description": "Champ en creux du catalogue et des formulaires, libellé en capitales au-dessus.",
+      "description": "Champ en creux du catalogue et des formulaires ; libellé en capitales au-dessus.",
       "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Recherche</span><input class=\"ds-input\" type=\"search\" placeholder=\"Rechercher un équipement\" /></label>",
-      "css": ".ds-field { display: grid; gap: 8px; width: 280px; } .ds-field-label { color: var(--text-secondary); font: 600 11px/1.2 'IBM Plex Mono', Consolas, monospace; text-transform: uppercase; } .ds-input { min-height: 40px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text-primary); background: var(--surface-sunken); font: 400 13px/1 'IBM Plex Mono', Consolas, monospace; } .ds-input::placeholder { color: var(--text-disabled); } .ds-input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }"
+      "css": ".ds-field { display: grid; gap: 8px; width: 280px; } .ds-field-label { color: var(--text-secondary); font: 600 var(--type-caption, 12px)/1.2 'IBM Plex Mono', Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; } .ds-input { min-height: 40px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text-primary); background: var(--surface-sunken); font: 400 var(--type-ui, 13px)/1 'IBM Plex Mono', Consolas, monospace; } .ds-input::placeholder { color: var(--text-disabled); opacity: 1; } .ds-input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }"
     },
     {
       "name": "Filtres",
       "kind": "chip",
       "refersTo": "chip",
-      "description": "Filtres du catalogue et de la Communauté ; sélectionné = cyan atténué.",
+      "description": "Filtres du catalogue et de la Communauté ; sélectionné (aria-pressed) = cyan atténué.",
       "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" type=\"button\" aria-pressed=\"true\">Tête</button><button class=\"ds-chip\" type=\"button\" aria-pressed=\"false\">Torse</button><button class=\"ds-chip\" type=\"button\" aria-pressed=\"false\">Jambes</button><button class=\"ds-chip\" type=\"button\" disabled>Pieds</button></div>",
-      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 6px; } .ds-chip { min-height: 28px; padding-inline: 8px; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--text-secondary); background: var(--surface-sunken); font: 600 10px/1 'IBM Plex Mono', Consolas, monospace; cursor: pointer; } .ds-chip:hover:not(:disabled) { border-color: var(--action-primary); color: var(--text-primary); } .ds-chip[aria-pressed=\"true\"] { border-color: var(--action-primary); color: var(--action-primary-strong); background: var(--action-primary-muted); } .ds-chip:disabled { opacity: 0.45; cursor: not-allowed; } .ds-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 4px; } .ds-chip { min-height: 24px; padding-inline: 6px; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--text-secondary); background: var(--surface-sunken); font: 600 var(--type-caption, 12px)/1 'IBM Plex Mono', Consolas, monospace; cursor: pointer; } .ds-chip:hover:not(:disabled) { border-color: var(--action-primary); color: var(--text-primary); } .ds-chip[aria-pressed=\"true\"] { border-color: var(--action-primary); color: var(--action-primary-strong); background: var(--action-primary-muted); } .ds-chip:disabled { opacity: 0.45; cursor: not-allowed; } .ds-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
     },
     {
       "name": "Navigation",
@@ -690,15 +728,15 @@
       "refersTo": "nav-link",
       "description": "Sélecteur segmenté de l'en-tête entre l'Atelier et la Communauté.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Navigation principale\"><a class=\"ds-nav-link\" data-active=\"true\" href=\"#\">Atelier</a><a class=\"ds-nav-link\" href=\"#\">Communauté</a></nav>",
-      "css": ".ds-nav { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--surface-sunken); } .ds-nav-link { padding: 6px 12px; border-radius: 4px; color: var(--text-secondary); font: 600 11px/1 'IBM Plex Mono', Consolas, monospace; letter-spacing: 0.08em; text-decoration: none; text-transform: uppercase; transition: color 0.12s ease, background-color 0.12s ease; } .ds-nav-link:hover { color: var(--text-primary); background: var(--surface-interactive); } .ds-nav-link[data-active=\"true\"] { color: var(--action-primary-strong); background: var(--action-primary-muted); box-shadow: var(--glow-primary); } .ds-nav-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+      "css": ".ds-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--surface-sunken); } .ds-nav-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 4px; color: var(--text-secondary); font: 600 var(--type-caption, 12px)/1 'IBM Plex Mono', Consolas, monospace; letter-spacing: 0.08em; text-decoration: none; text-transform: uppercase; transition: color 0.12s ease, background-color 0.12s ease; } .ds-nav-link:hover { color: var(--text-primary); background: var(--surface-interactive); } .ds-nav-link[data-active=\"true\"] { color: var(--action-primary-strong); background: var(--action-primary-muted); box-shadow: var(--glow-primary); } .ds-nav-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
     },
     {
       "name": "Badge de spécialisation",
       "kind": "chip",
       "refersTo": "badge",
-      "description": "Pilule de la Communauté ; la couleur suit la famille de spécialisation.",
-      "html": "<div class=\"ds-badges\"><span class=\"ds-badge\" data-family=\"soin\">Médecin</span><span class=\"ds-badge\" data-family=\"melee\">Combattant CaC</span><span class=\"ds-badge\" data-family=\"distance\">Tireur</span><span class=\"ds-badge\">v15</span></div>",
-      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 4px; } .ds-badge { display: inline-flex; align-items: center; padding: 3px 8px; border: 1px solid var(--border-subtle); border-radius: 999px; color: var(--text-secondary); font: 600 10px/1.2 'IBM Plex Mono', Consolas, monospace; letter-spacing: 0.04em; white-space: nowrap; } .ds-badge[data-family=\"soin\"] { border-color: var(--status-success); color: var(--status-success); background: color-mix(in srgb, var(--status-success) 14%, transparent); } .ds-badge[data-family=\"melee\"] { border-color: var(--status-danger); color: var(--status-danger); background: color-mix(in srgb, var(--status-danger) 12%, transparent); } .ds-badge[data-family=\"distance\"] { border-color: var(--status-info); color: var(--status-info); background: color-mix(in srgb, var(--status-info) 18%, transparent); }"
+      "description": "Pilule de la Communauté ; la couleur suit la famille de la spécialisation, la version reste neutre.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge\" data-family=\"soin\">Médecin</span><span class=\"ds-badge\" data-family=\"melee\">Combattant CaC</span><span class=\"ds-badge\" data-family=\"distance\">Tireur</span><span class=\"ds-badge\" data-family=\"polyvalent\">Polyvalent</span><span class=\"ds-badge\">v15</span></div>",
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 4px; } .ds-badge { display: inline-flex; align-items: center; padding: 3px 8px; border: 1px solid var(--border-subtle); border-radius: 999px; color: var(--text-secondary); font: 600 var(--type-caption, 12px)/1.2 'IBM Plex Mono', Consolas, monospace; letter-spacing: 0.04em; white-space: nowrap; } .ds-badge[data-family=\"soin\"] { border-color: var(--status-success); color: var(--status-success); background: color-mix(in srgb, var(--status-success) 14%, transparent); } .ds-badge[data-family=\"melee\"] { border-color: var(--status-danger); color: var(--status-danger); background: color-mix(in srgb, var(--status-danger) 12%, transparent); } .ds-badge[data-family=\"distance\"] { border-color: var(--status-info); color: var(--status-info); background: color-mix(in srgb, var(--status-info) 18%, transparent); } .ds-badge[data-family=\"polyvalent\"] { border-color: var(--border-strong); background: var(--surface-sunken); }"
     },
     {
       "name": "Pastilles d'effets",
@@ -706,7 +744,15 @@
       "refersTo": "stat-effect-positive",
       "description": "Lecture rapide des bonus et malus d'un objet, en chiffres tabulaires.",
       "html": "<ul class=\"ds-effects\"><li class=\"ds-effect\" data-sign=\"positive\">FOR +8</li><li class=\"ds-effect\" data-sign=\"positive\">AGI +7</li><li class=\"ds-effect\" data-sign=\"negative\">RES -5</li><li class=\"ds-effect\">PER 0</li></ul>",
-      "css": ".ds-effects { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; } .ds-effect { padding: 2px 4px; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--text-secondary); background: var(--surface-sunken); font: 600 9px/1.1 'IBM Plex Mono', Consolas, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-effect[data-sign=\"positive\"] { border-color: color-mix(in srgb, var(--status-success) 40%, transparent); color: var(--status-success); } .ds-effect[data-sign=\"negative\"] { border-color: color-mix(in srgb, var(--status-danger) 40%, transparent); color: var(--status-danger); }"
+      "css": ".ds-effects { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; } .ds-effect { padding: 2px 3px; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--text-secondary); background: var(--surface-sunken); font: 600 var(--type-caption, 12px)/1.1 'IBM Plex Mono', Consolas, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-effect[data-sign=\"positive\"] { border-color: color-mix(in srgb, var(--status-success) 40%, transparent); color: var(--status-success); } .ds-effect[data-sign=\"negative\"] { border-color: color-mix(in srgb, var(--status-danger) 40%, transparent); color: var(--status-danger); }"
+    },
+    {
+      "name": "Carte du catalogue",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Objet du catalogue, à cliquer ou à glisser sur un emplacement ; les cartes d'une même rangée partagent sa hauteur.",
+      "html": "<div class=\"ds-catalogue\"><button class=\"ds-catalogue-card\" type=\"button\"><span class=\"ds-catalogue-grip\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"currentColor\"><circle cx=\"9\" cy=\"6\" r=\"1.5\"/><circle cx=\"15\" cy=\"6\" r=\"1.5\"/><circle cx=\"9\" cy=\"12\" r=\"1.5\"/><circle cx=\"15\" cy=\"12\" r=\"1.5\"/><circle cx=\"9\" cy=\"18\" r=\"1.5\"/><circle cx=\"15\" cy=\"18\" r=\"1.5\"/></svg></span><strong>Bandana Vert</strong><span class=\"ds-catalogue-meta\">Tech 300 · Intégrité 90</span><ul class=\"ds-effects\"><li class=\"ds-effect\" data-sign=\"positive\">FOR +8</li><li class=\"ds-effect\" data-sign=\"positive\">AGI +7</li><li class=\"ds-effect\" data-sign=\"negative\">RES -5</li></ul></button><button class=\"ds-catalogue-card\" type=\"button\"><span class=\"ds-catalogue-grip\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"currentColor\"><circle cx=\"9\" cy=\"6\" r=\"1.5\"/><circle cx=\"15\" cy=\"6\" r=\"1.5\"/><circle cx=\"9\" cy=\"12\" r=\"1.5\"/><circle cx=\"15\" cy=\"12\" r=\"1.5\"/><circle cx=\"9\" cy=\"18\" r=\"1.5\"/><circle cx=\"15\" cy=\"18\" r=\"1.5\"/></svg></span><strong>Bonnet</strong><span class=\"ds-catalogue-meta\">Tech 300 · Intégrité 90</span></button></div>",
+      "css": ".ds-catalogue { display: grid; grid-template-columns: repeat(2, 150px); gap: 8px; } .ds-catalogue-card { position: relative; display: grid; align-content: start; gap: 5px; height: 100%; padding: 8px; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--text-primary); background: var(--surface-raised); text-align: left; cursor: grab; } .ds-catalogue-card:hover { border-color: var(--action-primary); background: var(--surface-interactive); box-shadow: var(--glow-primary); } .ds-catalogue-card:active { cursor: grabbing; } .ds-catalogue-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-catalogue-card strong { overflow: hidden; font: 600 var(--type-caption, 12px)/1.2 'IBM Plex Mono', Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; } .ds-catalogue-meta { color: var(--text-secondary); font: 400 var(--type-caption, 12px)/1.2 'IBM Plex Mono', Consolas, monospace; } .ds-catalogue-grip { position: absolute; top: 6px; right: 6px; color: var(--text-secondary); opacity: 0.45; transition: opacity 0.12s ease, color 0.12s ease; } .ds-catalogue-card:hover .ds-catalogue-grip, .ds-catalogue-card:focus-visible .ds-catalogue-grip { color: var(--action-primary-strong); opacity: 1; } .ds-effects { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; } .ds-effect { padding: 2px 3px; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--surface-sunken); font: 600 var(--type-caption, 12px)/1.1 'IBM Plex Mono', Consolas, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-effect[data-sign=\"positive\"] { border-color: color-mix(in srgb, var(--status-success) 40%, transparent); color: var(--status-success); } .ds-effect[data-sign=\"negative\"] { border-color: color-mix(in srgb, var(--status-danger) 40%, transparent); color: var(--status-danger); }"
     },
     {
       "name": "Emplacement d'équipement",
@@ -714,7 +760,7 @@
       "refersTo": "panel",
       "description": "L'unité de base de l'atelier : sélectionné (lueur cyan) ou vide (pointillé).",
       "html": "<div class=\"ds-slots\"><div class=\"ds-slot\" data-active=\"true\"><span class=\"ds-slot-name\">Tête</span><div class=\"ds-slot-summary\"><strong>Masque Squelette</strong><span>Tech 400 · Intégrité 130</span></div></div><div class=\"ds-slot\"><span class=\"ds-slot-name\">Pieds</span><div class=\"ds-slot-summary\" data-empty=\"true\"><strong>Aucun équipement</strong><span>Déposez un équipement</span></div></div></div>",
-      "css": ".ds-slots { display: grid; grid-template-columns: repeat(2, 240px); gap: 12px; } .ds-slot { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid transparent; } .ds-slot[data-active=\"true\"] { border-color: var(--action-primary); background: rgb(32 201 232 / 7%); box-shadow: var(--glow-primary); } .ds-slot-name { color: var(--text-secondary); font: 600 10px/1 'IBM Plex Mono', Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; } .ds-slot[data-active=\"true\"] .ds-slot-name { color: var(--action-primary-strong); } .ds-slot-summary { display: grid; gap: 4px; padding: 8px; border: 1px solid var(--border-subtle); background: var(--surface-sunken); } .ds-slot-summary[data-empty=\"true\"] { border-style: dashed; } .ds-slot-summary strong { color: var(--text-primary); font: 600 13px/1.2 'IBM Plex Mono', Consolas, monospace; } .ds-slot-summary span { color: var(--text-secondary); font: 400 10px/1.3 'IBM Plex Mono', Consolas, monospace; }"
+      "css": ".ds-slots { display: grid; grid-template-columns: repeat(2, 240px); gap: 12px; } .ds-slot { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid transparent; } .ds-slot[data-active=\"true\"] { border-color: var(--action-primary); background: color-mix(in srgb, var(--action-primary) 7%, transparent); box-shadow: var(--glow-primary); } .ds-slot-name { color: var(--text-secondary); font: 600 var(--type-caption, 12px)/1 'IBM Plex Mono', Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; } .ds-slot[data-active=\"true\"] .ds-slot-name { color: var(--action-primary-strong); } .ds-slot-summary { display: grid; gap: 4px; padding: 8px; border: 1px solid var(--border-subtle); background: var(--surface-sunken); } .ds-slot-summary[data-empty=\"true\"] { border-style: dashed; } .ds-slot-summary strong { color: var(--text-primary); font: 600 var(--type-ui, 13px)/1.2 'IBM Plex Mono', Consolas, monospace; } .ds-slot-summary span { color: var(--text-secondary); font: 400 var(--type-caption, 12px)/1.3 'IBM Plex Mono', Consolas, monospace; }"
     }
   ],
   "narrative": {
