@@ -40,6 +40,35 @@ const counts = async () => {
   return rows[0];
 };
 
+/** Catalogue tables the seeds write, compared value by value on replay. */
+const CATALOGUE_TABLES = [
+  'race',
+  'implant',
+  'implant_attribute',
+  'implant_value',
+  'item',
+  'item_effect',
+  'kit',
+  'kit_effect',
+  'stat_modifier',
+];
+
+/** One fingerprint per table: every row, in a stable order. The upserts
+ *  refresh created_at / updated_at, which are not catalogue values. */
+const fingerprints = async () => {
+  const entries = await Promise.all(
+    CATALOGUE_TABLES.map(async (table) => {
+      const { rows } = await client.query<{ hash: string | null }>(
+        `SELECT md5(string_agg(r, '|' ORDER BY r)) AS hash
+           FROM (SELECT (to_jsonb(t) - 'created_at' - 'updated_at')::text AS r
+                   FROM public.${table} t) rows`,
+      );
+      return [table, rows[0]?.hash] as const;
+    }),
+  );
+  return Object.fromEntries(entries);
+};
+
 describe('setupPreviewDatabase', () => {
   it('migrates and seeds the catalogue', async () => {
     const report = await setup();
@@ -70,5 +99,26 @@ describe('setupPreviewDatabase', () => {
 
     expect(report.applied).toEqual([]);
     expect(await counts()).toEqual(before);
+  }, 60_000);
+
+  // Every build of a branch replays the seeds on the same Neon database: a
+  // relative update (health = health + 380) piled up on each build.
+  it('leaves the catalogue values unchanged on replay', async () => {
+    await setup();
+    const before = await fingerprints();
+    await setup();
+
+    expect(await fingerprints()).toEqual(before);
+  }, 60_000);
+
+  it('gives the races their current health', async () => {
+    await setup();
+    await setup();
+    const { rows } = await client.query(
+      'SELECT type, health FROM public.race ORDER BY type',
+    );
+
+    expect(rows).toContainEqual({ type: 'Humain', health: 480 });
+    expect(rows).toContainEqual({ type: 'Nain', health: 495 });
   }, 60_000);
 });

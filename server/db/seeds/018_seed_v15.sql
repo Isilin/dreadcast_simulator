@@ -102,9 +102,24 @@ ON CONFLICT (kit_id, property) DO NOTHING;
 -- Renommage du kit "À canon lourd" en "instable" (id 539)
 UPDATE kit SET name = 'instable' WHERE id = '539';
 
--- Ajout de +380 PV à toutes les races
+-- Ajout de +380 PV à toutes les races (santé de 002_seed_races + 380).
+-- Valeurs absolues : chaque build de preview rejoue les seeds sur la même
+-- base, un « health = health + 380 » s'y additionnait à chaque fois.
 UPDATE race
-SET health = health + 380;
+SET health = CASE type
+  WHEN 'Humain'::race_type THEN 480
+  WHEN 'Elfe'::race_type THEN 480
+  WHEN 'Nain'::race_type THEN 495
+  WHEN 'Orc'::race_type THEN 500
+  WHEN 'Troll'::race_type THEN 490
+  WHEN 'Outrilien'::race_type THEN 470
+  WHEN 'Vautour'::race_type THEN 460
+  WHEN 'Gobelin'::race_type THEN 470
+  WHEN 'Kobold'::race_type THEN 480
+  WHEN 'Gnoll'::race_type THEN 500
+  WHEN 'Androide'::race_type THEN 490
+  ELSE health
+END;
 
 -- Ajustement des dégâts du Gant Hydro (armes)
 UPDATE item
