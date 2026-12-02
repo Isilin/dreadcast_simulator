@@ -106,23 +106,19 @@
   white-space: nowrap;
 }
 
-/* Phones: the save date took half the row and pushed the last tabs and the +
-   out of sight. Tabs get the whole row, the date goes under. */
+/* Phones: a short save status ("Enregistré 23:24") keeps the tabs and the
+   + on the row without a second line under them. */
+.short {
+  display: none;
+}
+
 @media (max-width: 640px) {
-  .root {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+  .long {
+    display: none;
   }
 
-  .tabList {
-    justify-self: center;
-    max-width: 100%;
-  }
-
-  .panel {
-    justify-content: center;
-    min-width: 0;
-    padding-bottom: 0;
+  .short {
+    display: inline;
   }
 }
 

@@ -140,9 +140,15 @@ export const WorkbenchWorkspace = ({
       <div className={styles.body}>
         {!isKitView && isBuildEmpty ? (
           <p className={styles.startHint}>
-            <strong>Pour commencer</strong>, choisissez un emplacement, puis
-            cliquez sur un équipement du catalogue ou glissez-le ici. Les
-            statistiques se recalculent à chaque ajout.
+            <strong>Pour commencer</strong>, choisissez un emplacement, puis{' '}
+            {/* No dragging to suggest on a touch screen. */}
+            <span className={styles.pointerFine}>
+              cliquez sur un équipement du catalogue ou glissez-le ici.
+            </span>
+            <span className={styles.pointerCoarse}>
+              touchez un équipement du catalogue.
+            </span>{' '}
+            Les statistiques se recalculent à chaque ajout.
           </p>
         ) : null}
         {isKitView ? (

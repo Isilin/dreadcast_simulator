@@ -68,3 +68,15 @@
     display: none;
   }
 }
+
+/* Phones: the footer stays on screen, so its logos take less of it. */
+@media (max-width: 640px) {
+  .footer {
+    row-gap: var(--space-1);
+    padding-block: var(--space-1);
+  }
+
+  .group {
+    zoom: 0.75;
+  }
+}
