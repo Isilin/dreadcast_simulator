@@ -1,5 +1,8 @@
+import { useMemo, useRef } from 'react';
+
 import type { WorkbenchDragData } from '../../model/drag-drop.types';
 import { computeSlotEffects } from '../../model/slot-effects';
+import { collectUnmetPrerequisites } from '../../model/unmet-prerequisites.rules';
 import type { CatalogueFilter } from '../../model/workbench.types';
 import {
   bodySlots,
@@ -7,6 +10,7 @@ import {
   weaponSlots,
   workbenchSlotLabels,
 } from '../../model/workbench.types';
+import { BodyTargets } from './BodyTargets';
 import styles from './WorkbenchBoard.module.css';
 
 import type { ItemSpot } from '@/domain';
@@ -22,6 +26,7 @@ import {
   computeKitsDamageBonus,
   type KitsState,
 } from '@/feature/kit';
+import { usePrerequisiteContext } from '@/feature/prerequisite';
 import { Silhouette } from '@/feature/profile';
 
 interface WorkbenchBoardProps {
@@ -53,6 +58,20 @@ export const WorkbenchBoard = ({
   onDrugActivate,
   onDrugClear,
 }: WorkbenchBoardProps) => {
+  const boardRef = useRef<HTMLDivElement>(null);
+  const prerequisiteContext = usePrerequisiteContext();
+  // Items worn without their prerequisites: their target turns red, as their
+  // card does (kits are signalled in the kits view).
+  const unmetSpots = useMemo(
+    () =>
+      new Set(
+        collectUnmetPrerequisites(items, kitsBySpot, prerequisiteContext)
+          .filter(({ kind }) => kind === 'item')
+          .map(({ spot }) => spot),
+      ),
+    [items, kitsBySpot, prerequisiteContext],
+  );
+
   const renderEquipmentSlot = (spot: ItemSpot) => {
     const isOffhand = isTwoHandedOffhand(items, spot);
     const item = items[spot];
@@ -86,7 +105,7 @@ export const WorkbenchBoard = ({
   };
 
   return (
-    <div className={styles.board}>
+    <div ref={boardRef} className={styles.board}>
       <div className={styles.bodySlots}>
         {bodySlots.map(renderEquipmentSlot)}
       </div>
@@ -107,6 +126,12 @@ export const WorkbenchBoard = ({
           {weaponSlots.map(renderEquipmentSlot)}
         </div>
       </div>
+      <BodyTargets
+        boardRef={boardRef}
+        items={items}
+        activeSpot={targetsEquipmentSlot(catalogueFilter) ? activeSpot : null}
+        unmetSpots={unmetSpots}
+      />
     </div>
   );
 };

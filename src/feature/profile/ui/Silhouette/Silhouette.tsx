@@ -15,7 +15,12 @@ export const Silhouette = () => {
 
   return thumb ? (
     <div className={styles.silhouetteContainer} style={style}>
-      <div className={styles.silhouetteFill} style={style} />
+      {/* The image box the body targets of the board are placed in. */}
+      <div
+        className={styles.silhouetteFill}
+        style={style}
+        data-silhouette-fill
+      />
       <svg
         className={styles.silhouetteOutline}
         viewBox="0 0 100 100"
