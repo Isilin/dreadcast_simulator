@@ -22,7 +22,9 @@ export const StarRatingDisplay = ({ value, count }: StarRatingDisplayProps) => {
     value === null
       ? 'Pas encore noté'
       : `Note moyenne ${averageFormatter.format(value)} sur 5${
-          count !== undefined ? `, ${count} avis` : ''
+          count !== undefined
+            ? `, ${count} ${count > 1 ? 'notes' : 'note'}`
+            : ''
         }`;
 
   return (

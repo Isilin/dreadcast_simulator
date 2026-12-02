@@ -91,7 +91,6 @@ const REVIEW_COLUMNS = {
   id: community_review.id,
   reviewer_id: community_review.reviewer_id,
   stars: community_review.stars,
-  body: community_review.body,
   created_at: community_review.created_at,
   updated_at: community_review.updated_at,
 };
@@ -366,17 +365,17 @@ export const makeReviewRepo =
             .where(onPublication(publicationId));
           return { rows, total: total?.total ?? null };
         }),
-      update: (publicationId, stars, body) =>
+      update: (publicationId, stars) =>
         asUser(async (tx) =>
           firstOrNull(
             await tx
               .update(community_review)
-              .set({ stars, body })
+              .set({ stars })
               .where(myReviewOn(publicationId))
               .returning(REVIEW_COLUMNS),
           ),
         ),
-      insert: (publicationId, stars, body) =>
+      insert: (publicationId, stars) =>
         asUser(async (tx) =>
           single(
             await tx
@@ -385,7 +384,6 @@ export const makeReviewRepo =
                 publication_id: publicationId,
                 reviewer_id: user.dreadcastId,
                 stars,
-                body,
               })
               .returning(REVIEW_COLUMNS),
           ),

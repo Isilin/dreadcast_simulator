@@ -106,7 +106,7 @@ Pas de moderation integree. Depuis le terminal Coolify de `forge-pg`
 (`psql -U postgres -d dc_simulateur`):
 
 ```sql
--- Supprimer un avis
+-- Supprimer une note
 DELETE FROM community_review WHERE id = '<review_id>';
 
 -- Depublier une publication

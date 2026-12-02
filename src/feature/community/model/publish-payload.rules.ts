@@ -10,7 +10,6 @@ import { StatValues, type Stat } from '@/domain';
 const TITLE_MIN_LENGTH = 3;
 export const TITLE_MAX_LENGTH = 64;
 export const DESCRIPTION_MAX_LENGTH = 1000;
-export const REVIEW_BODY_MAX_LENGTH = 280;
 
 const STAT_KEYS = Object.keys(StatValues) as Stat[];
 

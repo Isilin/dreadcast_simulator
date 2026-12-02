@@ -41,8 +41,7 @@ export const COMMUNITY_ERRORS = {
   },
   INVALID_REVIEW: {
     status: 422,
-    message:
-      "La note doit etre comprise entre 1 et 5 etoiles et l'avis faire au plus 280 caracteres.",
+    message: 'La note doit etre comprise entre 1 et 5 etoiles.',
   },
   INVALID_FILTERS: { status: 400, message: 'Filtres de recherche invalides.' },
   INVALID_ID: { status: 400, message: 'Identifiant de publication invalide.' },

@@ -81,7 +81,6 @@ const reviewRow = (overrides: Partial<ReviewRow> = {}): ReviewRow => ({
   id: 'r1',
   reviewer_id: TEST_USER_ID,
   stars: 4,
-  body: null,
   created_at: '2026-09-05T00:00:00Z',
   updated_at: '2026-09-05T00:00:00Z',
   ...overrides,
@@ -150,15 +149,15 @@ const request = makeTestApi({
       ],
       total: 2,
     }),
-    update: async (_, stars, body) =>
-      myReviewRow ? (myReviewRow = { ...myReviewRow, stars, body }) : null,
-    insert: async (_, stars, body) => {
+    update: async (_, stars) =>
+      myReviewRow ? (myReviewRow = { ...myReviewRow, stars }) : null,
+    insert: async (_, stars) => {
       if (insertFails23505) {
         // Another tab created it meanwhile.
         myReviewRow = reviewRow({ stars: 1 });
         throw new DbError({ code: '23505', message: 'dup' });
       }
-      return (myReviewRow = reviewRow({ stars, body }));
+      return (myReviewRow = reviewRow({ stars }));
     },
     remove: async () => undefined,
   },
@@ -419,10 +418,10 @@ describe('reviews', () => {
     });
 
   it('creates the review of the user', async () => {
-    const response = await saveReview({ stars: 5, body: ' Top ' });
+    const response = await saveReview({ stars: 5 });
 
     expect(response.status).toBe(200);
-    expect(await json(response)).toMatchObject({ stars: 5, body: 'Top' });
+    expect(await json(response)).toMatchObject({ stars: 5 });
   });
 
   it('falls back to an update when another tab created it', async () => {

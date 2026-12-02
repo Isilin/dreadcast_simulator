@@ -53,6 +53,7 @@ describe('setupPreviewDatabase', () => {
       '0005_kit_damage_bonus_game_versions',
       '0006_subscription_plan_label',
       '0007_player',
+      '0008_drop_review_body',
     ]);
     expect(report.seeds.length).toBeGreaterThan(0);
     expect(await counts()).toMatchObject({ items: 414, kits: 222 });

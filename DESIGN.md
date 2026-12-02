@@ -310,7 +310,7 @@ Le système est plat au repos, avec un relief tonal et une lueur d'état. La pro
 
 Les formes sont des instruments : des rectangles nets, aux coins à peine adoucis. Les grands panneaux sont parfaitement carrés (0px) et bordés d'un trait de 1px ; les commandes, les cartes et les pastilles prennent un coin de 4px ; seules les fenêtres modales et l'écran d'erreur montent à 8px. La pilule (999px) est réservée aux badges de la Communauté (spécialisation, « Mon build », favoris) et à l'interrupteur de thème.
 
-Le trait pointillé dit « vide » : emplacement sans équipement, seconde main occupée par une arme à deux mains (en plus grisée et estompée), bouton d'ajout d'un nouveau build. Un trait vertical de 2px sur le bord gauche marque les bandeaux d'en-tête de page (Communauté, fiche d'un build, abonnement) et les messages (cyan pour l'introduction, ambre pour un accès réservé, rouge pour une erreur, vert pour un abonnement actif, gris marqué pour les avis cités).
+Le trait pointillé dit « vide » : emplacement sans équipement, seconde main occupée par une arme à deux mains (en plus grisée et estompée), bouton d'ajout d'un nouveau build. Un trait vertical de 2px sur le bord gauche marque les bandeaux d'en-tête de page (Communauté, fiche d'un build, abonnement) et les messages (cyan pour l'introduction, ambre pour un accès réservé, rouge pour une erreur, vert pour un abonnement actif, gris marqué pour les notes listées).
 
 **La Règle du pointillé.** Un trait pointillé signifie un emplacement vide ou indisponible. Il ne sert jamais d'ornement.
 

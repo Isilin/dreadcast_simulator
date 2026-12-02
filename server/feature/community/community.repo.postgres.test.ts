@@ -232,14 +232,14 @@ describe('community repository (Postgres)', () => {
 
   it('writes, pages, updates and removes a review', async () => {
     expect(await reviews(bob).mine(publicationId)).toBeNull();
-    expect(await reviews(bob).update(publicationId, 3, null)).toBeNull();
+    expect(await reviews(bob).update(publicationId, 3)).toBeNull();
 
-    const review = await reviews(bob).insert(publicationId, 4, 'Bien');
-    expect(review).toMatchObject({ reviewer_id: bob, stars: 4, body: 'Bien' });
+    const review = await reviews(bob).insert(publicationId, 4);
+    expect(review).toMatchObject({ reviewer_id: bob, stars: 4 });
     expect(review.created_at).toMatch(ISO_UTC);
-    await expect(
-      reviews(bob).insert(publicationId, 5, null),
-    ).rejects.toMatchObject({ code: '23505' });
+    await expect(reviews(bob).insert(publicationId, 5)).rejects.toMatchObject({
+      code: '23505',
+    });
 
     expect(await reviews(alice).page(publicationId, 0, 10)).toEqual({
       rows: [{ ...review, reviewer_name: 'Bob' }],
@@ -250,8 +250,8 @@ describe('community repository (Postgres)', () => {
       total: 1,
     });
 
-    const updated = await reviews(bob).update(publicationId, 5, null);
-    expect(updated).toMatchObject({ id: review.id, stars: 5, body: null });
+    const updated = await reviews(bob).update(publicationId, 5);
+    expect(updated).toMatchObject({ id: review.id, stars: 5 });
     expect(
       (await makeCommunityPublicRepo(testDb.db).preview(publicationId))
         ?.rating_avg,

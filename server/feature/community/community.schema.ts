@@ -45,7 +45,6 @@ const STAT_MAX = 10000;
 export const TITLE_MAX_LENGTH = 64;
 const TITLE_MIN_LENGTH = 3;
 const DESCRIPTION_MAX_LENGTH = 1000;
-const REVIEW_BODY_MAX_LENGTH = 280;
 
 const SEARCH_PAGE_SIZE_DEFAULT = 24;
 const SEARCH_PAGE_SIZE_MAX = 48;
@@ -107,7 +106,6 @@ export const UpdatePayload = z
 
 export const ReviewPayload = z.object({
   stars: z.number().int().min(1).max(5),
-  body: OptionalText(REVIEW_BODY_MAX_LENGTH),
 });
 
 export const SimilarPayload = z.object({
@@ -265,7 +263,6 @@ export const Review = z
   .object({
     id: z.string(),
     stars: z.number().int().min(1).max(5),
-    body: z.string().nullable(),
     created_at: z.string(),
     updated_at: z.string(),
     reviewer_id: z.string(),

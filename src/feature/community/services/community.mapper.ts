@@ -62,7 +62,6 @@ export const toSummaryDomain = (dto: BuildSummary): CommunityBuildSummary => ({
 export const toReviewDomain = (dto: Review): CommunityReview => ({
   id: dto.id,
   stars: dto.stars,
-  body: dto.body,
   createdAt: dto.created_at,
   updatedAt: dto.updated_at,
   reviewer: { dreadcastId: dto.reviewer_id, name: dto.reviewer_name },

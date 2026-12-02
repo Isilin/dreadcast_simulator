@@ -534,22 +534,21 @@ export const communityRoutes = (
       }
 
       const { stars } = payload;
-      const body = normalizeText(payload.body);
       const reviews = deps.reviews(user);
 
       // Update then insert: a PostgREST upsert would need UPDATE on every
-      // column, but only (stars, body) are updatable.
+      // column, but only stars is updatable.
       const save = async () => {
-        const existing = await reviews.update(id, stars, body);
+        const existing = await reviews.update(id, stars);
         if (existing) {
           return existing;
         }
         try {
-          return await reviews.insert(id, stars, body);
+          return await reviews.insert(id, stars);
         } catch (error) {
           // Concurrent first review from another tab.
           if (isDbError(error) && error.code === '23505') {
-            return reviews.update(id, stars, body);
+            return reviews.update(id, stars);
           }
           throw error;
         }
