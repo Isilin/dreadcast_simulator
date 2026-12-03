@@ -3,8 +3,8 @@
   justify-items: start;
   gap: var(--space-2);
   padding: var(--space-4);
-  border: 1px dashed var(--border-strong);
-  border-left: 2px solid var(--status-warning);
+  /* Dashed, like the other unavailable states: no coloured side stripe. */
+  border: 1px dashed var(--status-warning);
   border-radius: var(--small-radius);
   background: color-mix(in srgb, var(--surface-raised) 80%, transparent);
 }

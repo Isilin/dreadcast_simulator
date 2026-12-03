@@ -28,7 +28,8 @@
   display: grid;
   gap: var(--space-1);
   padding: var(--space-2) var(--space-3);
-  border-left: 2px solid var(--border-strong);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--small-radius);
   background: var(--surface-raised);
 }
 

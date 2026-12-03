@@ -31,7 +31,7 @@ colors:
   text-primary-light: '#102126'
   text-secondary-light: '#506970'
   text-disabled-light: '#566b71'
-  action-primary-light: '#007f96'
+  action-primary-light: '#007084'
   action-primary-strong-light: '#00687c'
   action-primary-muted-light: 'rgb(0 127 150 / 12%)'
   status-info-light: '#1469bd'
@@ -263,7 +263,7 @@ Une palette de nuit bleutée, presque monochrome, traversée par un seul néon c
 
 ### Primary
 
-- **Cyan néon** (#20c9e8 en sombre, #007f96 en clair) : bouton principal plein, bordure et texte des éléments actifs (onglet, filtre, emplacement sélectionné, lien de navigation courant), sur-titres des panneaux et des groupes de statistiques, trait gauche des en-têtes de page, marque « DS ». Sa version renforcée (#53e4fc, #00687c en clair) colore le texte sur fond cyan atténué ; sa version atténuée (cyan à 16 %, 12 % en clair) remplit le fond des éléments actifs et des boutons principaux discrets.
+- **Cyan néon** (#20c9e8 en sombre, #007084 en clair, assombri pour tenir 4,5:1 en texte de 12px) : bouton principal plein, bordure et texte des éléments actifs (onglet, filtre, emplacement sélectionné, lien de navigation courant), sur-titres des panneaux et des groupes de statistiques, trait gauche des en-têtes de page, marque « DS ». Sa version renforcée (#53e4fc, #00687c en clair) colore le texte sur fond cyan atténué ; sa version atténuée (cyan à 16 %, 12 % en clair) remplit le fond des éléments actifs et des boutons principaux discrets.
 
 ### Secondary
 
