@@ -58,3 +58,20 @@ test('takes back a removed item with its undo', async ({ page }) => {
   await page.getByRole('button', { name: 'Annuler', exact: true }).click();
   await expect(torse).toHaveText(equipped);
 });
+
+test('takes back a replaced item with Ctrl+Z', async ({ page }) => {
+  await openWorkbench(page);
+  await selectSlot(page, 'Tête');
+  const cards = page.getByTitle(/^Équiper .+ sur Tête$/);
+  await cards.nth(0).click();
+  const tete = slot(page, 'Tête');
+  await expect(tete).not.toContainText('Aucun équipement');
+  const first = (await tete.textContent()) ?? '';
+
+  await cards.nth(1).click();
+  await expect(page.getByText(/^Remplacé : /)).toBeVisible();
+  await expect(tete).not.toHaveText(first);
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(tete).toHaveText(first);
+});
