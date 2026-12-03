@@ -187,3 +187,11 @@
     padding: var(--space-3);
   }
 }
+
+/* A small phone: the theme, help and account buttons take the row, the DS
+   mark alone stands for the name. */
+@media (max-width: 420px) {
+  .brandText {
+    display: none;
+  }
+}

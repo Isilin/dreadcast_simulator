@@ -173,8 +173,8 @@
 
 .sortPicker {
   display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 6.5rem;
 }
 
 /* A narrow catalogue: the sort gets its own line under the two buttons,
