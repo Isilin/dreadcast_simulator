@@ -205,6 +205,9 @@ test.describe('guest build at sign in', () => {
 
     await signIn(page, account);
     await openWorkbench(page);
+    await expect(
+      page.getByText('Votre build invité est gardé dans votre compte'),
+    ).toBeVisible();
     await page.getByRole('tab', { name: 'Build 2', exact: true }).click();
 
     await expect
@@ -248,6 +251,9 @@ test.describe('guest build at sign in', () => {
     await openWorkbench(page);
 
     await expect(page.getByRole('tab', { name: 'Build 5' })).toBeEnabled();
+    await expect(
+      page.getByText('n’a pas pu rejoindre votre compte : il a déjà 5 builds'),
+    ).toBeVisible();
     expect(await accountBuilds(page)).toHaveLength(5);
     expect(
       await page.evaluate(() => localStorage.getItem('dreadcast.builds.v3')),

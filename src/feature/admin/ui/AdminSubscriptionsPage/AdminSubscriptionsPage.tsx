@@ -1,3 +1,4 @@
+import { Dialog } from '@base-ui/react/dialog';
 import { useId, useMemo, useState, type FormEvent } from 'react';
 
 import {
@@ -12,7 +13,7 @@ import type { AdminPlan, AdminSubscription } from '../../services/admin.repo';
 import styles from './AdminSubscriptionsPage.module.css';
 
 import { isSubscriptionActive } from '@/feature/subscription';
-import { Spinner } from '@/ui';
+import { Modal, Spinner } from '@/ui';
 import { formatPlayer } from '@/utils/player';
 
 const DREADCAST_ID = /^[0-9]{5}$/;
@@ -54,6 +55,8 @@ const GrantForm = ({ plans }: { plans: ReadonlyArray<AdminPlan> }) => {
     (player) => player.dreadcast_id === dreadcastId,
   );
   const isNewPlayer = DREADCAST_ID.test(dreadcastId) && !known;
+  // Said as soon as the id cannot be one, not at submit.
+  const isMalformed = dreadcastId !== '' && !/^[0-9]{0,5}$/.test(dreadcastId);
   const selectedPlan = planCode || activePlans[0]?.code || '';
 
   const submit = (event: FormEvent) => {
@@ -94,6 +97,8 @@ const GrantForm = ({ plans }: { plans: ReadonlyArray<AdminPlan> }) => {
             maxLength={5}
             required
             list={`${id}-players`}
+            aria-describedby={`${id}-id-note`}
+            aria-invalid={isMalformed || undefined}
           />
           <datalist id={`${id}-players`}>
             {players.data?.map((player) => (
@@ -102,12 +107,18 @@ const GrantForm = ({ plans }: { plans: ReadonlyArray<AdminPlan> }) => {
               </option>
             ))}
           </datalist>
-          <span className={styles.fieldNote}>
-            {known
-              ? known.name
-              : isNewPlayer
-                ? 'Jamais connecté : indiquez son nom.'
-                : '5 chiffres'}
+          <span
+            className={styles.fieldNote}
+            data-invalid={isMalformed || undefined}
+            id={`${id}-id-note`}
+          >
+            {isMalformed
+              ? 'L’id Dreadcast compte 5 chiffres, sans lettre.'
+              : known
+                ? known.name
+                : isNewPlayer
+                  ? 'Jamais connecté : indiquez son nom.'
+                  : '5 chiffres'}
           </span>
         </label>
         {isNewPlayer ? (
@@ -196,16 +207,11 @@ const SubscriptionsTable = () => {
     );
   }, [currentOnly, now, query, subscriptions.data]);
 
-  const confirmRevoke = (row: AdminSubscription) => {
-    const who = formatPlayer({
-      name: row.player_name,
-      dreadcastId: row.user_id,
-    });
-    if (
-      window.confirm(`Révoquer l’abonnement « ${row.plan_name} » de ${who} ?`)
-    ) {
-      revoke.mutate(row.id);
-    }
+  // The subscription asked to be revoked, until confirmed or cancelled.
+  const [toRevoke, setToRevoke] = useState<AdminSubscription | null>(null);
+  const confirmRevoke = () => {
+    if (!toRevoke) return;
+    revoke.mutate(toRevoke.id, { onSuccess: () => setToRevoke(null) });
   };
 
   return (
@@ -238,12 +244,6 @@ const SubscriptionsTable = () => {
           {errorMessage(subscriptions.error)}
         </p>
       ) : null}
-      {revoke.isError ? (
-        <p className={styles.error} role="alert">
-          {errorMessage(revoke.error)}
-        </p>
-      ) : null}
-
       {subscriptions.data && rows.length === 0 ? (
         <p className={styles.hint}>Aucun abonnement.</p>
       ) : null}
@@ -280,7 +280,10 @@ const SubscriptionsTable = () => {
                     <button
                       type="button"
                       className={styles.danger}
-                      onClick={() => confirmRevoke(row)}
+                      onClick={() => {
+                        revoke.reset();
+                        setToRevoke(row);
+                      }}
                       disabled={revoke.isPending}
                     >
                       Révoquer
@@ -292,6 +295,54 @@ const SubscriptionsTable = () => {
           </table>
         </div>
       ) : null}
+
+      <Dialog.Root
+        open={toRevoke !== null}
+        onOpenChange={(open) => {
+          if (!open) setToRevoke(null);
+        }}
+      >
+        <Modal size="sm">
+          <Modal.Header>
+            <Modal.Title>Révoquer cet abonnement ?</Modal.Title>
+          </Modal.Header>
+          <Modal.Content>
+            {toRevoke ? (
+              <div className={styles.dialogBody}>
+                <p>
+                  {toRevoke.plan_name} de{' '}
+                  {formatPlayer({
+                    name: toRevoke.player_name,
+                    dreadcastId: toRevoke.user_id,
+                  })}
+                  ,{' '}
+                  {toRevoke.ends_at.startsWith('9999')
+                    ? 'sans date de fin'
+                    : `jusqu’au ${formatDate(toRevoke.ends_at)}`}
+                  . Le joueur perd l’accès aussitôt ; pour le lui rendre, il
+                  faudra l’accorder de nouveau.
+                </p>
+                {revoke.isError ? (
+                  <p className={styles.error} role="alert">
+                    {errorMessage(revoke.error)}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </Modal.Content>
+          <Modal.Footer>
+            <Modal.Close />
+            <button
+              type="button"
+              className={styles.dangerSolid}
+              onClick={confirmRevoke}
+              disabled={revoke.isPending}
+            >
+              {revoke.isPending ? 'Révocation…' : 'Révoquer'}
+            </button>
+          </Modal.Footer>
+        </Modal>
+      </Dialog.Root>
     </section>
   );
 };

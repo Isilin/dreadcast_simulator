@@ -28,6 +28,7 @@ describe('guest build at sign in', () => {
 
     expect(resolveGuestBuildMerge(build('guest'), fullAccount, 5)).toEqual({
       kind: 'drop',
+      reason: 'full',
     });
     expect(resolveGuestBuildMerge(build('guest'), fullAccount, null)).toEqual({
       kind: 'append',
@@ -36,7 +37,10 @@ describe('guest build at sign in', () => {
   });
 
   it('is dropped when untouched or already in the account', () => {
-    expect(resolveGuestBuildMerge(emptyBuild, {}, 5)).toEqual({ kind: 'drop' });
+    expect(resolveGuestBuildMerge(emptyBuild, {}, 5)).toEqual({
+      kind: 'drop',
+      reason: 'empty',
+    });
     // Signing out copies slot 1 to the browser: signing back in must not
     // duplicate it.
     expect(
@@ -45,7 +49,7 @@ describe('guest build at sign in', () => {
         { '1': { ...build('mine'), name: 'PvP' } },
         5,
       ),
-    ).toEqual({ kind: 'drop' });
+    ).toEqual({ kind: 'drop', reason: 'saved' });
   });
 
   it('does nothing without a guest build', () => {

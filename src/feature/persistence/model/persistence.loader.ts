@@ -21,13 +21,21 @@ interface LoadBuildsParams {
   inMemorySlot1?: BuildSnapshot;
   /** Builds the account may hold; null when unlimited. */
   buildLimit: number | null;
+  /** Told what became of the guest build when it reached the account. */
+  onGuestMerge?: (outcome: GuestMergeOutcome) => void;
 }
+
+/** What the person is told once the guest build met the account. */
+export type GuestMergeOutcome =
+  | { kind: 'added'; slot: string; name: string }
+  /** No room left in the account: the guest build was not kept. */
+  | { kind: 'full'; name: string };
 
 /** Where the guest build goes when its owner signs in. */
 export type GuestBuildMerge =
   | { kind: 'none' }
   /** Untouched, already in the account, or no room left: dropped. */
-  | { kind: 'drop' }
+  | { kind: 'drop'; reason: 'empty' | 'saved' | 'full' }
   | { kind: 'append'; slot: string };
 
 /**
@@ -48,9 +56,9 @@ export const resolveGuestBuildMerge = (
     areBuildsEqual(build, guestBuild),
   );
   const hasRoom = buildLimit === null || builds.length < buildLimit;
-  if (isEmptyBuild(guestBuild) || isAlreadySaved || !hasRoom) {
-    return { kind: 'drop' };
-  }
+  if (isEmptyBuild(guestBuild)) return { kind: 'drop', reason: 'empty' };
+  if (isAlreadySaved) return { kind: 'drop', reason: 'saved' };
+  if (!hasRoom) return { kind: 'drop', reason: 'full' };
 
   return { kind: 'append', slot: String(builds.length + 1) };
 };
@@ -60,6 +68,7 @@ export const loadBuilds = async ({
   previousMode,
   inMemorySlot1,
   buildLimit,
+  onGuestMerge,
 }: LoadBuildsParams): Promise<Record<string, BuildSnapshot>> => {
   if (mode === 'local') {
     if (previousMode === 'remote' && inMemorySlot1) {
@@ -75,22 +84,34 @@ export const loadBuilds = async ({
   const merge = resolveGuestBuildMerge(guestBuild, remoteBuilds, buildLimit);
 
   if (merge.kind === 'append' && guestBuild) {
+    // "Build 1" would now be wrong: the slot name takes over.
+    const name =
+      guestBuild.name === getDefaultBuildName('1')
+        ? getDefaultBuildName(merge.slot)
+        : guestBuild.name;
     try {
       const { saved } = await saveRemoteBuild(merge.slot, {
         ...guestBuild,
-        // "Build 1" would now be wrong: the slot name takes over.
-        name:
-          guestBuild.name === getDefaultBuildName('1')
-            ? getDefaultBuildName(merge.slot)
-            : guestBuild.name,
+        name,
       });
       remoteBuilds[merge.slot] = saved;
+      onGuestMerge?.({
+        kind: 'added',
+        slot: merge.slot,
+        name: name ?? getDefaultBuildName(merge.slot),
+      });
     } catch {
       // Kept in the browser: the next load tries again.
       return remoteBuilds;
     }
   }
 
+  if (merge.kind === 'drop' && merge.reason === 'full' && guestBuild) {
+    onGuestMerge?.({
+      kind: 'full',
+      name: guestBuild.name ?? getDefaultBuildName('1'),
+    });
+  }
   if (merge.kind !== 'none') {
     clearLocalBuilds();
   }

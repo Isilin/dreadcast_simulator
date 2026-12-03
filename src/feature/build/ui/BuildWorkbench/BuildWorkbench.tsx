@@ -1,4 +1,5 @@
 import { DndContext } from '@dnd-kit/core';
+import { useNavigate } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
 
 import {
@@ -40,7 +41,8 @@ import {
 } from '@/feature/kit';
 import { TabsBar, useBuildPersistence } from '@/feature/persistence';
 import { useEditImpact } from '@/feature/stats';
-import { AppFooterPortal, UndoToast } from '@/ui';
+import { AppFooterPortal, Toast, UndoToast } from '@/ui';
+import Routes from '@/utils/routes';
 
 interface BuildWorkbenchProps {
   /** Slot to open first (e.g. a build copied from the Communauté). */
@@ -68,6 +70,8 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     isLoading: areDrugsLoading,
   } = useDrugs();
   const persistence = useBuildPersistence({ allItems, allKits, initialSlot });
+  const navigate = useNavigate();
+  const { guestMerge, dismissGuestMerge } = persistence;
 
   const items = useItemsState();
   const { replaceItems, resetItem, setDamageBonus, setItem } =
@@ -94,15 +98,22 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const [announcement, setAnnouncement] = useState('');
   // Shown on phones: what the last item or drug changed in the stats.
   const editImpact = useEditImpact();
-  // The last removal, undoable for a few seconds in the build it was made in.
+  // The last removal or replacement, undoable for a few seconds in the build
+  // it was made in. The id restarts the countdown for a repeated message.
   const [undo, setUndo] = useState<{
+    id: number;
     message: string;
     build: string;
     restore: () => void;
   } | null>(null);
   const dismissUndo = useCallback(() => setUndo(null), []);
   const offerUndo = (message: string, restore: () => void) => {
-    setUndo({ message, build: persistence.active, restore });
+    setUndo((current) => ({
+      id: (current?.id ?? 0) + 1,
+      message,
+      build: persistence.active,
+      restore,
+    }));
     setAnnouncement('');
   };
 
@@ -133,17 +144,48 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     revealInStackedLayout(getCatalogueElement);
   };
 
+  /**
+   * Puts an item on a slot. When it takes the place of other items (a
+   * two-handed weapon empties both arms), they come back with an undo.
+   */
+  const placeItem = (spot: ItemSpot, item: Item) => {
+    const previousItems = getItemsState();
+    setItem(spot, item);
+    const nextItems = getItemsState();
+    const replacedSpots = ItemSpotValue.filter(
+      (entry) =>
+        previousItems[entry] !== null &&
+        previousItems[entry] !== nextItems[entry],
+    );
+    if (replacedSpots.length === 0) return false;
+    const replacedNames = [
+      ...new Set(replacedSpots.map((entry) => previousItems[entry]!.name)),
+    ];
+    if (replacedNames.length === 1 && replacedNames[0] === item.name)
+      return false;
+    offerUndo(`Remplacé : ${replacedNames.join(', ')}.`, () => {
+      const restoredItems = { ...getItemsState() };
+      ItemSpotValue.forEach((entry) => {
+        if (nextItems[entry] !== previousItems[entry])
+          restoredItems[entry] = previousItems[entry];
+      });
+      replaceItems(restoredItems);
+    });
+    return true;
+  };
+
   const equipItem = (item: Item) => {
     const equippedSpot = getEquippedSpot(activeSpot, item);
     editImpact.record(
       equippedSpot,
       `${workbenchSlotLabels[equippedSpot]} : ${item.name}`,
     );
-    setItem(activeSpot, item);
+    const hasReplaced = placeItem(activeSpot, item);
     setActiveSpot(equippedSpot);
-    setAnnouncement(
-      `Équipé sur ${workbenchSlotLabels[equippedSpot]} : ${item.name}.`,
-    );
+    if (!hasReplaced)
+      setAnnouncement(
+        `Équipé sur ${workbenchSlotLabels[equippedSpot]} : ${item.name}.`,
+      );
     // On a phone the page stays in the catalogue: its sticky bar shows what
     // the item changed, so the next one can be tried at once. "Aller au
     // poste" leads to the board.
@@ -194,10 +236,20 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     );
   };
 
+  /** A drug taken over another one gives the first back with an undo. */
+  const takeDrug = (drugId: string) => {
+    const previous = selectedDrugId;
+    setDrug(drugId);
+    if (!previous || previous === drugId) return false;
+    offerUndo(`Drogue remplacée : ${selectedDrug?.name ?? 'inconnue'}.`, () =>
+      setDrug(previous),
+    );
+    return true;
+  };
+
   const activateDrug = (drug: Drug) => {
     editImpact.record('drug', `Drogue : ${drug.name}`);
-    setDrug(drug.id);
-    setAnnouncement(`Drogue active : ${drug.name}.`);
+    if (!takeDrug(drug.id)) setAnnouncement(`Drogue active : ${drug.name}.`);
   };
 
   const openDrugCatalogue = () => {
@@ -236,8 +288,11 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     remainingTech,
     addKit,
     onSpotChange: focusSpot,
-    setDrug,
-    setItem,
+    setDrug: (drugId) => {
+      if (drugId) takeDrug(drugId);
+      else setDrug(null);
+    },
+    setItem: placeItem,
   });
 
   return (
@@ -320,12 +375,30 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
       <WorkbenchDragOverlay dragData={draggedData} />
       {undo && undo.build === persistence.active ? (
         <UndoToast
+          key={undo.id}
           message={undo.message}
           onUndo={() => {
             undo.restore();
             setUndo(null);
           }}
           onDismiss={dismissUndo}
+        />
+      ) : guestMerge?.kind === 'added' ? (
+        <Toast
+          message={`Votre build invité est gardé dans votre compte : « ${guestMerge.name} ».`}
+          actionLabel="OK"
+          onAction={dismissGuestMerge}
+          onDismiss={dismissGuestMerge}
+        />
+      ) : guestMerge?.kind === 'full' ? (
+        <Toast
+          message={`« ${guestMerge.name} » n’a pas pu rejoindre votre compte : il a déjà ${persistence.maxVisibleSlots} builds.`}
+          actionLabel="Voir l’abonnement"
+          onAction={() => {
+            dismissGuestMerge();
+            void navigate({ to: Routes.subscription });
+          }}
+          onDismiss={dismissGuestMerge}
         />
       ) : null}
       <AppFooterPortal>
