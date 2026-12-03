@@ -81,6 +81,7 @@ describe('specialization presets', () => {
       weaponHands: 2,
       healOnly: false,
       equippableOnly: true,
+      sort: 'default',
     });
     expect(
       toggleSpecialization(
@@ -222,6 +223,20 @@ describe('getBonusStats', () => {
 });
 
 describe('filterEquipment', () => {
+  it('sorts by tech or integrity, highest first, ties in their order', () => {
+    const items = [
+      item('a', { tech: 100, integrity: 30 }),
+      item('b', { tech: 300, integrity: 10 }),
+      item('c', { tech: 100, integrity: 90 }),
+    ];
+    expect(
+      ids(filterEquipment(items, filters({ sort: 'tech' }), everything)),
+    ).toEqual(['b', 'a', 'c']);
+    expect(
+      ids(filterEquipment(items, filters({ sort: 'integrity' }), everything)),
+    ).toEqual(['c', 'a', 'b']);
+  });
+
   it('keeps every item without filters', () => {
     const items = [item('a'), item('b')];
     expect(

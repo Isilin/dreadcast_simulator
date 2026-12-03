@@ -65,3 +65,34 @@
     outline-offset: 2px;
   }
 }
+
+/* Twin of the delete button, in the neutral colours. */
+.duplicate {
+  display: inline-grid;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--small-radius);
+  color: var(--text-secondary);
+  background: var(--surface-sunken);
+  cursor: pointer;
+
+  & svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--action-primary);
+    color: var(--action-primary-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}

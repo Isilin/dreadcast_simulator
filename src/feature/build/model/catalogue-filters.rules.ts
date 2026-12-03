@@ -23,7 +23,12 @@ export interface EquipmentFilters {
   healOnly: boolean;
   /** Only items whose prerequisites are met (race, implants and titles). */
   equippableOnly: boolean;
+  /** Order of the results; by name, or by the filtered bonus, by default. */
+  sort?: EquipmentSort;
 }
+
+export const EquipmentSortValues = ['default', 'tech', 'integrity'] as const;
+export type EquipmentSort = (typeof EquipmentSortValues)[number];
 
 export const EMPTY_EQUIPMENT_FILTERS: EquipmentFilters = {
   stats: [],
@@ -31,6 +36,7 @@ export const EMPTY_EQUIPMENT_FILTERS: EquipmentFilters = {
   weaponHands: null,
   healOnly: false,
   equippableOnly: false,
+  sort: 'default',
 };
 
 /** Filters of the kit catalogue, on top of the item type and the search. */
@@ -289,7 +295,7 @@ export const filterEquipment = (
     : [];
   const healOnly = isArmSpot && filters.healOnly;
 
-  return filterByStatBonus(
+  const matching = filterByStatBonus(
     items,
     filters.stats,
     (item) =>
@@ -297,6 +303,17 @@ export const filterEquipment = (
       (!healOnly || isHealWeapon(item)) &&
       (!filters.equippableOnly || isEquippable(item)),
   );
+  return sortEquipment(matching, filters.sort ?? 'default');
+};
+
+/**
+ * Highest tech (room for kits) or integrity first; ties keep the order they
+ * had (name, or filtered bonus).
+ */
+export const sortEquipment = (items: Item[], sort: EquipmentSort): Item[] => {
+  if (sort === 'default') return items;
+  const key = sort === 'tech' ? 'tech' : 'integrity';
+  return [...items].sort((a, b) => b[key] - a[key]);
 };
 
 interface FilterKitsOptions {

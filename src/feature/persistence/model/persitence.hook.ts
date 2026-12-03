@@ -86,6 +86,11 @@ export interface BuildPersistenceState {
    * Guests get an empty build back.
    */
   deleteActiveBuild: () => Promise<void>;
+  /**
+   * Copies the active build into the next free slot and opens it; null when
+   * there is no room (or for a guest, who keeps one build).
+   */
+  duplicateActiveBuild: (() => void) | null;
   /** What became of the guest build at sign-in, until dismissed. */
   guestMerge: GuestMergeOutcome | null;
   dismissGuestMerge: () => void;
@@ -286,6 +291,29 @@ export function useBuildPersistence({
       setBuilds,
     });
 
+  // The next slot, when the account has room and the build exists.
+  const duplicateSlot = String(Object.keys(builds).length + 1);
+  const canDuplicate =
+    persistencePolicy.mode === 'remote' &&
+    !isLoadingBuilds &&
+    !loadError &&
+    Boolean(builds[active]) &&
+    slots.includes(duplicateSlot) &&
+    !builds[duplicateSlot];
+
+  const duplicateActiveBuild = () => {
+    if (!canSaveRef.current) return;
+    const source = activeRef.current;
+    const copy = {
+      ...currentBuildOf(buildsRef.current, source),
+      name: `${getBuildNameForSlot(buildsRef.current, source)} (copie)`,
+    };
+    // The copy is in the builds at once (the save goes on behind): the new
+    // slot opens on it. Failures show through the save state.
+    void saveNow(duplicateSlot, copy).catch(() => undefined);
+    setActive(duplicateSlot);
+  };
+
   const getBuildName = (slot: string): string => {
     return getBuildNameForSlot(builds, slot);
   };
@@ -368,6 +396,7 @@ export function useBuildPersistence({
     setActiveBuildName,
     saveActiveBuildNow,
     deleteActiveBuild,
+    duplicateActiveBuild: canDuplicate ? duplicateActiveBuild : null,
     guestMerge,
     dismissGuestMerge,
   };

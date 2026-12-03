@@ -5,6 +5,7 @@ import type { BuildPersistenceState } from '../../model/persitence.hook';
 import styles from './BuildNameEditor.module.css';
 
 import { Modal } from '@/ui';
+import { CopyIcon } from '@/ui/Icon';
 import { RemoveButton } from '@/ui/RemoveButton';
 
 interface BuildNameEditorProps {
@@ -18,6 +19,7 @@ export const BuildNameEditor = ({ persistence }: BuildNameEditorProps) => {
     getBuildName,
     setActiveBuildName,
     deleteActiveBuild,
+    duplicateActiveBuild,
     storageMode,
   } = persistence;
   const persistedName = getBuildName(active);
@@ -79,6 +81,17 @@ export const BuildNameEditor = ({ persistence }: BuildNameEditorProps) => {
           maxLength={64}
         />
 
+        {duplicateActiveBuild ? (
+          <button
+            type="button"
+            className={styles.duplicate}
+            onClick={duplicateActiveBuild}
+            aria-label="Dupliquer ce build"
+            title="Dupliquer ce build : une copie à modifier dans un nouvel onglet"
+          >
+            <CopyIcon />
+          </button>
+        ) : null}
         <RemoveButton
           label="Supprimer ce build"
           disabled={!builds[active]}

@@ -158,15 +158,55 @@
 }
 
 .filtersDisclosure {
+  container-type: inline-size;
   display: grid;
   gap: 6px;
 }
 
 .filtersBar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+}
+
+.sortPicker {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* A narrow catalogue: the sort gets its own line under the two buttons,
+   rather than a select too small to read. */
+@container (max-width: 320px) {
+  .sortPicker {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
+.sortSelect {
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--small-radius);
+  color: var(--text-secondary);
+  background: var(--surface-sunken);
+  font: 600 var(--type-caption)/1 var(--font-data);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--action-primary);
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 .filtersToggle,

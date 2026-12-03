@@ -90,6 +90,8 @@ export const CatalogueGrid = ({
               prerequisitesMet={meetsPrerequisites(item.prerequisites)}
               tabIndex={tabIndexOf(index)}
               rovingIndex={index}
+              isEquipped={activeItem?.id === item.id}
+              equippedItem={activeItem}
               onEquip={onEquip}
             />
           ))
