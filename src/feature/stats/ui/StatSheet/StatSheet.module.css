@@ -233,3 +233,31 @@
     opacity: 1;
   }
 }
+
+/* Lines at zero, folded: one quiet row says how many and opens them. */
+.zeros > td {
+  padding: 0;
+}
+
+.zerosToggle {
+  width: 100%;
+  min-height: 24px;
+  padding: 0 6px;
+  border: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  font: 400 var(--type-caption)/1.2 var(--font-data);
+  text-align: left;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+}

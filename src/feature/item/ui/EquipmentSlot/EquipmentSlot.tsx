@@ -17,6 +17,11 @@ import {
 import { RemoveButton } from '@/ui/RemoveButton';
 import { StatEffects } from '@/ui/StatEffects';
 
+const HAND_SIDES = {
+  rightArm: 'sa droite',
+  leftArm: 'sa gauche',
+} as const;
+
 interface EquipmentSlotProps {
   spot: ItemSpot;
   spotLabel: string;
@@ -83,7 +88,16 @@ export const EquipmentSlot = ({
           aria-label={`Sélectionner ${spotLabel}`}
           aria-pressed={isActive}
         >
-          <span className={styles.name}>{spotLabel}</span>
+          <span className={styles.name}>
+            {spotLabel}
+            {/* The character faces us: its right hand is on our left, and
+                the line crosses the body to reach it. */}
+            {spot in HAND_SIDES ? (
+              <span className={styles.side}>
+                {HAND_SIDES[spot as keyof typeof HAND_SIDES]}
+              </span>
+            ) : null}
+          </span>
           <span className={styles.summary} data-empty={!item}>
             {item ? (
               <img
@@ -97,19 +111,13 @@ export const EquipmentSlot = ({
               <strong>{item?.name ?? 'Aucun équipement'}</strong>
               {isOffhand ? (
                 <span>Tenue à deux mains</span>
-              ) : (
-                <span
-                  title={
-                    item
-                      ? `Tech ${item.tech} · Intégrité ${item.integrity}`
-                      : undefined
-                  }
-                >
-                  {item
-                    ? `Tech ${item.tech} · Intégrité ${item.integrity}`
-                    : 'À choisir dans le catalogue'}
+              ) : item ? (
+                // Two pieces that wrap instead of an ellipsis in a narrow slot.
+                <span className={styles.meta}>
+                  <span>Tech {item.tech}</span>
+                  <span>Intégrité {item.integrity}</span>
                 </span>
-              )}
+              ) : null}
             </span>
           </span>
         </button>

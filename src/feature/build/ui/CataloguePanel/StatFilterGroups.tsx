@@ -30,25 +30,37 @@ export const StatFilterGroups = ({
     (stat) => bonusStats.includes(stat) || selectedStats.includes(stat),
   );
 
+  const activeSpecialization =
+    PresetSpecializationValues.find(isSpecializationActive) ?? null;
+
   return (
     <>
-      <fieldset className={styles.filterGroup}>
-        <legend className={styles.filterLegend}>Spécialisation</legend>
-        <div className={styles.chips}>
+      {/* One line instead of eight chips: the results stay in view. */}
+      <label className={styles.slotPicker}>
+        <span className={styles.slotPickerLabel}>Spécialisation</span>
+        <select
+          className={styles.slotSelect}
+          value={activeSpecialization ?? ''}
+          onChange={(event) => {
+            const next = event.target.value as PresetSpecialization | '';
+            // A new preset replaces the stats; none removes the current one.
+            if (next) onToggleSpecialization(next);
+            else if (activeSpecialization)
+              onToggleSpecialization(activeSpecialization);
+          }}
+        >
+          <option value="">Toutes</option>
           {PresetSpecializationValues.map((specialization) => (
-            <button
+            <option
               key={specialization}
-              type="button"
-              className={styles.chip}
-              aria-pressed={isSpecializationActive(specialization)}
+              value={specialization}
               disabled={!canApplySpecialization(specialization)}
-              onClick={() => onToggleSpecialization(specialization)}
             >
               {SPECIALIZATION_LABELS[specialization]}
-            </button>
+            </option>
           ))}
-        </div>
-      </fieldset>
+        </select>
+      </label>
 
       <fieldset className={styles.filterGroup}>
         <legend className={styles.filterLegend}>Bonus de stat</legend>

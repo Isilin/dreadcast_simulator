@@ -61,11 +61,13 @@ export const CatalogueItem = ({
         <img src={item.image} alt="" loading="lazy" />
         <span className={styles.name}>{item.name}</span>
         <span className={styles.meta}>
-          Tech {item.tech} · Intégrité {item.integrity}
+          {/* Pieces that wrap whole: never "Tech 300 ·" alone on a line. */}
+          <span>Tech {item.tech}</span>
+          <span>Intégrité {item.integrity}</span>
           {/* Said before the click: it takes both hands, and whatever the
               other one held. */}
           {(item.hands ?? 1) > 1 ? (
-            <span className={styles.hands}> · 2 mains</span>
+            <span className={styles.hands}>2 mains</span>
           ) : null}
         </span>
         <StatEffects effects={sumStatModifiers(item.effects ?? [])} inline />
