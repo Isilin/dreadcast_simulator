@@ -1,8 +1,12 @@
 import { pricePerYear, type SubscriptionPlan } from '../../model';
 import styles from '../SubscriptionPage/SubscriptionPage.module.css';
-import { describePlanDuration, formatPrice } from '../SubscriptionPageUtils';
+import {
+  describePlanDuration,
+  describeRealDuration,
+  formatPrice,
+} from '../SubscriptionPageUtils';
 
-import { Card } from '@/ui';
+import { Card, ExternalIcon } from '@/ui';
 
 interface SubscriptionPlanCardProps {
   plan: SubscriptionPlan;
@@ -16,6 +20,7 @@ export const SubscriptionPlanCard = ({
   isBestYearly = false,
 }: SubscriptionPlanCardProps) => {
   const perYear = pricePerYear(plan);
+  const realDuration = describeRealDuration(plan.durationIngameYears);
   return (
     <Card
       className={
@@ -26,11 +31,17 @@ export const SubscriptionPlanCard = ({
       <p className={styles.cardPrice}>{formatPrice(plan.priceCents)}</p>
       <p className={styles.cardMeta}>
         {describePlanDuration(plan.durationIngameYears)}
+        {realDuration ? (
+          <>
+            <br />
+            {realDuration}
+          </>
+        ) : null}
         {/* The plans compare on what a year costs, whatever their length. */}
         {perYear !== null && (plan.durationIngameYears ?? 0) > 1 ? (
           <>
             <br />
-            soit {formatPrice(perYear)} par an
+            {formatPrice(perYear)} par an en jeu
           </>
         ) : null}
       </p>
@@ -43,8 +54,12 @@ export const SubscriptionPlanCard = ({
         href={plan.purchaseUrl}
         target="_blank"
         rel="noopener noreferrer"
+        // Five "Acheter" read alike out of context: name the plan and say
+        // where the link goes.
+        aria-label={`Acheter ${plan.label} (${formatPrice(plan.priceCents)}) sur K-Link, nouvel onglet`}
       >
         Acheter
+        <ExternalIcon className={styles.ctaIcon} />
       </a>
     </Card>
   );

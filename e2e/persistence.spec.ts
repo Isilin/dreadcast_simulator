@@ -120,20 +120,25 @@ test.describe('account', () => {
     expect(await accountBuilds(page)).toHaveLength(1);
   });
 
-  test('opens the existing builds and the next free slot only', async ({
+  test('shows the existing builds only, and opens the next one with +', async ({
     page,
   }) => {
     await signIn(page, await createAccount(page));
     await openWorkbench(page);
 
-    await expect(page.getByRole('tab', { name: '1' })).toBeEnabled();
-    await expect(page.getByRole('tab', { name: '2' })).toBeDisabled();
+    await expect(page.getByRole('tab', { name: /^Build \d+$/ })).toHaveCount(1);
+    await expect(page.getByText('0/5')).toBeVisible();
 
     await equipFirstItem(page, 'Tête');
     await expectSaved(page);
+    await expect(page.getByText('1/5')).toBeVisible();
 
-    await expect(page.getByRole('tab', { name: '2' })).toBeEnabled();
-    await expect(page.getByRole('tab', { name: '3' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Nouveau build' }).click();
+
+    await expect(page.getByRole('tab', { name: 'Build 2' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
   test('opens a new build with + for a subscriber', async ({ page }) => {
@@ -142,16 +147,27 @@ test.describe('account', () => {
     await equipFirstItem(page, 'Tête');
     await expectSaved(page);
 
-    // The build and one empty slot: no disabled placeholders up to 5.
-    await expect(page.getByRole('tab', { name: /^\d+/ })).toHaveCount(2);
+    // The builds only: no empty or disabled placeholders.
+    await expect(page.getByRole('tab', { name: /^Build \d+$/ })).toHaveCount(1);
 
     await page.getByRole('button', { name: 'Nouveau build' }).click();
 
-    await expect(page.getByRole('tab', { name: '2' })).toHaveAttribute(
+    await expect(page.getByRole('tab', { name: 'Build 2' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
     await expect(slot(page, 'Tête')).toContainText('Aucun équipement');
+  });
+
+  test('explains the sign-in before the + leaves a guest workbench', async ({
+    page,
+  }) => {
+    await openWorkbench(page);
+    await page.getByRole('button', { name: 'Nouveau build' }).click();
+
+    await expect(page.getByText('Garder plusieurs builds')).toBeVisible();
+    await page.getByRole('button', { name: 'Annuler' }).click();
+    await expect(page).toHaveURL(/\/$/);
   });
 });
 
@@ -189,7 +205,7 @@ test.describe('guest build at sign in', () => {
 
     await signIn(page, account);
     await openWorkbench(page);
-    await page.getByRole('tab', { name: '2', exact: true }).click();
+    await page.getByRole('tab', { name: 'Build 2', exact: true }).click();
 
     await expect
       .poll(() => boardSummary(page))
@@ -231,7 +247,7 @@ test.describe('guest build at sign in', () => {
     await signIn(page, account);
     await openWorkbench(page);
 
-    await expect(page.getByRole('tab', { name: '5' })).toBeEnabled();
+    await expect(page.getByRole('tab', { name: 'Build 5' })).toBeEnabled();
     expect(await accountBuilds(page)).toHaveLength(5);
     expect(
       await page.evaluate(() => localStorage.getItem('dreadcast.builds.v3')),

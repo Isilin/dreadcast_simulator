@@ -234,6 +234,7 @@ export const CommunityBuildDetail = ({ id }: CommunityBuildDetailProps) => {
             {isSubscriber && catalogs && stats ? (
               <CompareDialog
                 title={summary.title}
+                publishedSnapshot={content.snapshot}
                 publishedStats={stats}
                 catalogs={catalogs}
               />

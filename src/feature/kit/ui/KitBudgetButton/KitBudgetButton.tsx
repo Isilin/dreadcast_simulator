@@ -25,6 +25,13 @@ const getBudgetTitle = (used: number, itemTech: number, remaining: number) => {
     : 'Les kits consomment la tech de l’équipement';
 };
 
+/**
+ * Always the tech left, like "Tech restante" in the kit panel: the gauge
+ * shows what is used, the figure what is still free.
+ */
+const formatFreeTech = (remaining: number) =>
+  remaining < 0 ? `${-remaining} en trop` : `${remaining} libres`;
+
 /** Entry point of the kit management of a slot, with its tech budget. */
 export const KitBudgetButton = ({
   itemTech,
@@ -67,14 +74,14 @@ export const KitBudgetButton = ({
             />
           </span>
           <span className={styles.value}>
-            {used}/{itemTech}
-            <span className="visuallyHidden"> tech utilisée</span>
+            <span className="visuallyHidden">Tech : </span>
+            {formatFreeTech(remaining)}
           </span>
         </>
       ) : (
         <span className={styles.value}>
-          {itemTech}
-          <span className="visuallyHidden"> tech</span> libres
+          <span className="visuallyHidden">Tech : </span>
+          {formatFreeTech(itemTech)}
         </span>
       )}
       <span className={styles.chevron} aria-hidden="true">

@@ -9,6 +9,7 @@ export * from './IconButton';
 export * from './Modal';
 export * from './NotFoundPage';
 export * from './Popin';
+export * from './Popover';
 export * from './DroppablePanel';
 export * from './RemoveButton';
 export * from './Spinner';

@@ -6,12 +6,56 @@
   color: var(--text-primary);
 }
 
-.topActions {
+/* What happens once the plan is bought: the wait between paying and the
+   admin's grant, said before the click. */
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--small-radius);
+  background: var(--surface-base);
+}
+
+.stepsTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font: 700 18px/1.2 var(--font-display);
+}
+
+.stepList {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 70ch;
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--text-secondary);
+  font: 400 var(--type-body)/1.5 var(--font-data);
+}
+
+.stepList li::marker {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepList strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.stepsContact {
+  margin: 0;
+  color: var(--text-secondary);
+  font: 400 var(--type-ui)/1.5 var(--font-data);
+}
+
+.heroTop {
   display: flex;
   flex-wrap: wrap;
-  /* A way back reads first, on the left. */
-  justify-content: flex-start;
-  gap: var(--space-2);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
 .backButton {
@@ -161,6 +205,13 @@
   color: var(--action-primary-strong);
   font: 600 var(--type-caption)/1 var(--font-data);
   cursor: pointer;
+  gap: 6px;
+}
+
+.ctaIcon {
+  flex: none;
+  width: 14px;
+  height: 14px;
 }
 
 /* A request already waits: the plans read as unavailable, not as actions. */

@@ -8,7 +8,11 @@ interface StatEffectsProps {
   inline?: boolean;
 }
 
-/** Compact buff / debuff list, e.g. "FOR +3 · AGI -1". */
+/** Typographic minus, as in the stat sheet: "−1", never a hyphen. */
+const formatEffect = (value: number) =>
+  value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0';
+
+/** Compact buff / debuff list, e.g. "FOR +3 · AGI −1". */
 export const StatEffects = ({ effects, inline = false }: StatEffectsProps) => {
   if (effects.length === 0) return null;
 
@@ -24,9 +28,13 @@ export const StatEffects = ({ effects, inline = false }: StatEffectsProps) => {
           data-sign={
             value > 0 ? 'positive' : value < 0 ? 'negative' : 'neutral'
           }
-          title={StatValues[property].label}
         >
-          {StatValues[property].tag} {value > 0 ? `+${value}` : value}
+          {/* The code fits the chip; its full name is on hover and read
+              out by screen readers ("Furtivité", not "FUR"). */}
+          <abbr className={styles.tag} title={StatValues[property].label}>
+            {StatValues[property].tag}
+          </abbr>{' '}
+          {formatEffect(value)}
         </Entry>
       ))}
     </List>
