@@ -2,6 +2,7 @@ import {
   MAX_IMPLANTS,
   computeImplantLevelCap,
   computeImplantsCount,
+  describeImplantEffect,
 } from '../../model/implant.rules';
 import {
   useImplantsActions,
@@ -38,7 +39,12 @@ const ImplantRow = ({ implant, level, cap, onChange }: ImplantRowProps) => (
         radius={4}
         wrapperClassName={styles.thumb}
       />
-      <span className={styles.name}>{implant.name}</span>
+      <span className={styles.text}>
+        <span className={styles.name}>{implant.name}</span>
+        <span className={styles.effect}>
+          {describeImplantEffect(implant, level)}
+        </span>
+      </span>
     </ImplantEffectsPopin>
     <div className={styles.stepper}>
       <button

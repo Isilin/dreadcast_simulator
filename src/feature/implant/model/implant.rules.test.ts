@@ -5,6 +5,7 @@ import {
   computeImplantLevelCap,
   computeImplantLevelValue,
   computeImplantsCount,
+  describeImplantEffect,
 } from './implant.rules';
 
 const genie = { name: 'Génie' as const, levelMax: 3 };
@@ -38,5 +39,30 @@ describe('computeImplantLevelValue', () => {
   it('is 0 when not installed or beyond the known levels', () => {
     expect(computeImplantLevelValue(brute, 0)).toBe(0);
     expect(computeImplantLevelValue(brute, 4)).toBe(0);
+  });
+});
+
+describe('describeImplantEffect', () => {
+  const brute = {
+    attributes: ['strength', 'robustness'] as const,
+    valuePerLevel: [4, 8, 12],
+  };
+
+  it('shows the boosted stats and the bonus of the level', () => {
+    expect(
+      describeImplantEffect({ ...brute, attributes: [...brute.attributes] }, 2),
+    ).toBe('FOR, RES · +8');
+  });
+
+  it('shows what the first level gives when not installed', () => {
+    expect(
+      describeImplantEffect({ ...brute, attributes: [...brute.attributes] }, 0),
+    ).toBe('FOR, RES · niv. 1 : +4');
+  });
+
+  it('says an effect outside the stats is not simulated', () => {
+    expect(
+      describeImplantEffect({ attributes: [], valuePerLevel: [0] }, 1),
+    ).toBe('Effet non simulé');
   });
 });

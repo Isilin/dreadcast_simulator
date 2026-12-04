@@ -3,7 +3,10 @@ import { useDraggable } from '@dnd-kit/core';
 import type { Item } from '../../model/item.types';
 import styles from './CatalogueItem.module.css';
 
-import { PrerequisiteWarning } from '@/feature/prerequisite';
+import {
+  PrerequisiteSummary,
+  PrerequisiteWarning,
+} from '@/feature/prerequisite';
 import { GripIcon } from '@/ui/Icon';
 import { StatEffects } from '@/ui/StatEffects';
 import { sumStatModifiers } from '@/utils/stats';
@@ -59,8 +62,16 @@ export const CatalogueItem = ({
         <span className={styles.name}>{item.name}</span>
         <span className={styles.meta}>
           Tech {item.tech} · Intégrité {item.integrity}
+          {/* Said before the click: it takes both hands, and whatever the
+              other one held. */}
+          {(item.hands ?? 1) > 1 ? (
+            <span className={styles.hands}> · 2 mains</span>
+          ) : null}
         </span>
         <StatEffects effects={sumStatModifiers(item.effects ?? [])} inline />
+        {prerequisitesMet ? null : (
+          <PrerequisiteSummary prerequisites={item.prerequisites} />
+        )}
       </button>
       {prerequisitesMet ? null : (
         <PrerequisiteWarning

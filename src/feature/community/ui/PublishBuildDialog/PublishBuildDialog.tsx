@@ -19,12 +19,15 @@ import {
 import { usePublishBuild, useUpdatePublication } from '../../services';
 import styles from './PublishBuildDialog.module.css';
 
+import { ItemSpotValue } from '@/domain';
 import { useItemsState } from '@/feature/item';
 import type { useBuildPersistence } from '@/feature/persistence';
 import { useRaceStats } from '@/feature/profile';
 import { BASE_HEALTH_STAMINA, useSuitSelector } from '@/feature/suit';
 import { Modal } from '@/ui';
 import Routes from '@/utils/routes';
+
+const DEFAULT_BUILD_NAME = /^Build \d+$/;
 
 type BuildPersistence = ReturnType<typeof useBuildPersistence>;
 
@@ -85,6 +88,7 @@ const PublishBuildForm = ({
   const stats = useSuitSelector();
   const raceStats = useRaceStats();
   const items = useItemsState();
+  const emptySpots = ItemSpotValue.filter((spot) => !items[spot]).length;
   const publishBuild = usePublishBuild();
   const updatePublication = useUpdatePublication();
 
@@ -99,9 +103,13 @@ const PublishBuildForm = ({
     [items, raceStats, stats],
   );
 
-  const [title, setTitle] = useState(
-    publication?.title ?? persistence.getBuildName(persistence.active),
-  );
+  // A slot name ("Build 2") says nothing in the Communauté: the title starts
+  // empty then, with an example of what readers look for.
+  const [title, setTitle] = useState(() => {
+    if (publication) return publication.title;
+    const buildName = persistence.getBuildName(persistence.active);
+    return DEFAULT_BUILD_NAME.test(buildName) ? '' : buildName;
+  });
   const [description, setDescription] = useState(
     publication?.description ?? '',
   );
@@ -205,6 +213,8 @@ const PublishBuildForm = ({
         value={title}
         maxLength={TITLE_MAX_LENGTH}
         onChange={(event) => setTitle(event.target.value)}
+        placeholder="Ex. Tank PvP, Médecin de guerre"
+        required
       />
 
       <label htmlFor={`${idPrefix}-specialization`} className={styles.label}>
@@ -240,6 +250,13 @@ const PublishBuildForm = ({
         placeholder="Usage, points forts, variantes…"
         onChange={(event) => setDescription(event.target.value)}
       />
+
+      {emptySpots > ItemSpotValue.length / 2 ? (
+        <p className={styles.hint}>
+          {emptySpots} postes sur {ItemSpotValue.length} sont vides : un build
+          complet se compare mieux aux autres.
+        </p>
+      ) : null}
 
       {unmetPrerequisites.length > 0 ? (
         <p className={styles.warning}>

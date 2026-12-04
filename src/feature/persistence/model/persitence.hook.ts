@@ -29,7 +29,10 @@ import type {
   BuildStorageMode,
 } from '../services/persistence.service';
 import { useBuildAutosave } from './autosave.hook';
-import { loadBuilds as loadAvailableBuilds } from './persistence.loader';
+import {
+  type GuestMergeOutcome,
+  loadBuilds as loadAvailableBuilds,
+} from './persistence.loader';
 import {
   getBuildNameForSlot,
   getBuildSlots,
@@ -83,6 +86,9 @@ export interface BuildPersistenceState {
    * Guests get an empty build back.
    */
   deleteActiveBuild: () => Promise<void>;
+  /** What became of the guest build at sign-in, until dismissed. */
+  guestMerge: GuestMergeOutcome | null;
+  dismissGuestMerge: () => void;
 }
 
 interface LoadOutcome {
@@ -115,6 +121,8 @@ export function useBuildPersistence({
   const [loadOutcome, setLoadOutcome] = useState<LoadOutcome | null>(null);
   // Bumped when the builds are replaced under the active slot (deletion).
   const [restoreVersion, setRestoreVersion] = useState(0);
+  const [guestMerge, setGuestMerge] = useState<GuestMergeOutcome | null>(null);
+  const dismissGuestMerge = useCallback(() => setGuestMerge(null), []);
 
   const {
     isSubscriber: hasValidSubscription,
@@ -179,6 +187,12 @@ export function useBuildPersistence({
           buildLimit: policyRef.current.hasUnlimitedSlots
             ? null
             : AUTHENTICATED_FREE_SLOTS,
+          onGuestMerge: (outcome) => {
+            if (cancelled) return;
+            setGuestMerge(outcome);
+            // The build just carried over is the one being worked on.
+            if (outcome.kind === 'added') setActive(outcome.slot);
+          },
         });
 
         if (!cancelled) {
@@ -354,5 +368,7 @@ export function useBuildPersistence({
     setActiveBuildName,
     saveActiveBuildNow,
     deleteActiveBuild,
+    guestMerge,
+    dismissGuestMerge,
   };
 }

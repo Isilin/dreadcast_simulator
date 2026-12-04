@@ -127,3 +127,8 @@
   top: 4px;
   left: 4px;
 }
+
+.hands {
+  color: var(--text-primary);
+  font-weight: 600;
+}

@@ -71,6 +71,26 @@ export const formatPrerequisite = (
   }
 };
 
+/**
+ * The short form, for a catalogue card where a tooltip is out of reach of a
+ * thumb: "AGI 120", "titre Libérateur", "implant Enragé", "Gnoll ou Kobold".
+ */
+export const formatPrerequisiteShort = (
+  prerequisite: Prerequisite,
+  titleNames: Record<string, string>,
+): string => {
+  switch (prerequisite.kind) {
+    case 'stat':
+      return `${StatValues[prerequisite.property].tag} ${prerequisite.value}`;
+    case 'title':
+      return `titre ${titleNames[prerequisite.titleId] ?? prerequisite.titleId}`;
+    case 'implant':
+      return `implant ${prerequisite.implant}`;
+    case 'race':
+      return prerequisite.races.map(formatRace).join(' ou ');
+  }
+};
+
 /** Stable React key of a prerequisite. */
 export const prerequisiteKey = (prerequisite: Prerequisite): string => {
   switch (prerequisite.kind) {
