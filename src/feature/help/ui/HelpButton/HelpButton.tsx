@@ -1,0 +1,112 @@
+import { Dialog } from '@base-ui/react/dialog';
+
+import styles from './HelpButton.module.css';
+
+// The service module alone: the header must not pull the whole feature.
+import { AUTHENTICATED_FREE_SLOTS } from '@/feature/persistence/services/persistence.service';
+import { Modal } from '@/ui';
+
+interface GlossaryEntry {
+  term: string;
+  definition: string;
+}
+
+/** The words of the workbench that the game does not explain on the page. */
+const GLOSSARY: GlossaryEntry[] = [
+  {
+    term: 'Tech',
+    definition:
+      'Ce qu’un équipement peut porter en kits. Chaque kit coûte de la tech : la jauge « N libres » sous un équipement dit ce qu’il reste.',
+  },
+  {
+    term: 'Kits',
+    definition:
+      'Améliorations posées sur un équipement, parfois plusieurs fois, dans la limite de sa tech. Leurs bonus s’ajoutent à ceux de l’objet.',
+  },
+  {
+    term: 'Intégrité',
+    definition:
+      'La solidité de l’objet en jeu. Elle est affichée pour choisir, sans entrer dans les statistiques.',
+  },
+  {
+    term: 'Prérequis',
+    definition:
+      'Ce qu’un objet demande pour être porté : une statistique, un titre, un implant ou une race. Pour une statistique, seule la colonne Base compte (race et implants) : l’équipement porté n’aide pas.',
+  },
+  {
+    term: 'Base, Bonus, Total',
+    definition:
+      'Base : race et implants. Bonus : équipement, kits et drogue. Total : la somme, celle du personnage en jeu.',
+  },
+  {
+    term: 'Effet non simulé',
+    definition:
+      'Un effet hors des statistiques (une capacité, un effet de combat) : il est décrit, mais le simulateur ne le calcule pas.',
+  },
+];
+
+/**
+ * "?" in the header: how the workbench works and the words it uses, one
+ * click away from any page.
+ */
+export const HelpButton = () => (
+  <Dialog.Root>
+    <Dialog.Trigger className={styles.button} aria-label="Aide et glossaire">
+      ?
+    </Dialog.Trigger>
+    <Modal>
+      <Modal.Header>
+        <Modal.Title>Aide</Modal.Title>
+      </Modal.Header>
+      <Modal.Content>
+        <div className={styles.body}>
+          <section aria-labelledby="help-start">
+            <h3 id="help-start" className={styles.heading}>
+              Construire un build
+            </h3>
+            <ol className={styles.steps}>
+              <li>
+                Choisissez un emplacement sur le poste, puis un équipement du
+                catalogue : un clic, un toucher ou un glisser.
+              </li>
+              <li>Ajoutez des kits par la jauge de tech sous l’équipement.</li>
+              <li>
+                Réglez la race, les implants, les titres et la drogue : les
+                statistiques se recalculent à chaque choix.
+              </li>
+              <li>
+                Un retrait ou un remplacement s’annule quelques secondes (Ctrl+Z
+                au clavier).
+              </li>
+            </ol>
+          </section>
+
+          <section aria-labelledby="help-glossary">
+            <h3 id="help-glossary" className={styles.heading}>
+              Glossaire
+            </h3>
+            <dl className={styles.glossary}>
+              {GLOSSARY.map(({ term, definition }) => (
+                <div key={term} className={styles.entry}>
+                  <dt>{term}</dt>
+                  <dd>{definition}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section aria-labelledby="help-builds">
+            <h3 id="help-builds" className={styles.heading}>
+              Vos builds
+            </h3>
+            <p className={styles.text}>
+              Sans compte, un build reste dans ce navigateur. Connecté, vous en
+              gardez {AUTHENTICATED_FREE_SLOTS} dans votre compte ; abonné, sans
+              limite, avec la publication dans la Communauté.
+            </p>
+          </section>
+        </div>
+      </Modal.Content>
+    </Modal>
+  </Dialog.Root>
+);
