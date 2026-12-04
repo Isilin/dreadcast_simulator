@@ -3,7 +3,6 @@ import { useCallback, useState } from 'react';
 
 import {
   getCatalogueElement,
-  getSlotElement,
   revealInStackedLayout,
 } from '../../model/stacked-layout';
 import { useWorkbenchDnd } from '../../model/workbench-dnd.hook';
@@ -40,6 +39,7 @@ import {
   useKitsState,
 } from '@/feature/kit';
 import { TabsBar, useBuildPersistence } from '@/feature/persistence';
+import { useEditImpact } from '@/feature/stats';
 import { AppFooterPortal, UndoToast } from '@/ui';
 
 interface BuildWorkbenchProps {
@@ -92,6 +92,8 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     : 0;
   // Said to screen readers: what a click on the catalogue just did.
   const [announcement, setAnnouncement] = useState('');
+  // Shown on phones: what the last item or drug changed in the stats.
+  const editImpact = useEditImpact();
   // The last removal, undoable for a few seconds in the build it was made in.
   const [undo, setUndo] = useState<{
     message: string;
@@ -133,13 +135,18 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
 
   const equipItem = (item: Item) => {
     const equippedSpot = getEquippedSpot(activeSpot, item);
+    editImpact.record(
+      equippedSpot,
+      `${workbenchSlotLabels[equippedSpot]} : ${item.name}`,
+    );
     setItem(activeSpot, item);
     setActiveSpot(equippedSpot);
     setAnnouncement(
       `Équipé sur ${workbenchSlotLabels[equippedSpot]} : ${item.name}.`,
     );
-    // Back to the slot, to see the item land and the stats move.
-    revealInStackedLayout(() => getSlotElement(equippedSpot), 'center');
+    // On a phone the page stays in the catalogue: its sticky bar shows what
+    // the item changed, so the next one can be tried at once. "Aller au
+    // poste" leads to the board.
   };
 
   /**
@@ -188,9 +195,9 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   };
 
   const activateDrug = (drug: Drug) => {
+    editImpact.record('drug', `Drogue : ${drug.name}`);
     setDrug(drug.id);
     setAnnouncement(`Drogue active : ${drug.name}.`);
-    revealInStackedLayout(() => getSlotElement('drug'), 'center');
   };
 
   const openDrugCatalogue = () => {
@@ -281,6 +288,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           onSelectEquipmentSpot={selectEquipmentSpot}
           onEquip={equipItem}
           onActivateDrug={activateDrug}
+          editImpact={editImpact.impact}
           onAddKit={addKitToActiveSpot}
           isDragging={draggedData !== null}
         />

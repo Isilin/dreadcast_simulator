@@ -26,6 +26,7 @@ import type { Drug } from '@/feature/drug';
 import { ImplantsPanel } from '@/feature/implant';
 import type { Item, ItemsState } from '@/feature/item';
 import type { Kit, KitSelection } from '@/feature/kit';
+import { formatBonus, type EditImpact } from '@/feature/stats';
 import { TitlesPanel } from '@/feature/title';
 import { GridIcon, ListIcon } from '@/ui/Icon';
 
@@ -51,6 +52,8 @@ interface CataloguePanelProps {
   onEquip: (item: Item) => void;
   onActivateDrug: (drug: Drug) => void;
   onAddKit: (kit: Kit) => void;
+  /** What the last item or drug changed, shown in the phone's sticky bar. */
+  editImpact?: EditImpact | null;
   /** A card is being dragged: the arrow keys belong to the drag. */
   isDragging: boolean;
 }
@@ -76,6 +79,7 @@ export const CataloguePanel = ({
   onEquip,
   onActivateDrug,
   onAddKit,
+  editImpact = null,
   isDragging,
 }: CataloguePanelProps) => {
   const [query, setQuery] = useState('');
@@ -116,6 +120,13 @@ export const CataloguePanel = ({
   // Implants and titles keep their own summary (installed, unlocked).
   const isListPanel =
     catalogueFilter === 'implants' || catalogueFilter === 'titles';
+  // The last edit, while the list still targets the same slot (or the drug).
+  const impact =
+    editImpact &&
+    ((catalogueFilter === 'equipment' && editImpact.target === activeSpot) ||
+      (catalogueFilter === 'drugs' && editImpact.target === 'drug'))
+      ? editImpact
+      : null;
 
   return (
     <aside
@@ -179,21 +190,53 @@ export const CataloguePanel = ({
           keeps what the list is for (and the tech left for kits) in view,
           with the way back. Hidden when both sit side by side. */}
       <div className={styles.stackedBar}>
-        <span className={styles.stackedContext}>
-          {catalogueFilter === 'kits' && activeItem ? (
-            <>
-              Tech restante{' '}
-              <strong data-over={remainingTech < 0 || undefined}>
-                {remainingTech}
-              </strong>{' '}
-              / {activeItem.tech}
-            </>
-          ) : catalogueFilter === 'drugs' ? (
-            'Emplacement drogue'
-          ) : (
-            workbenchSlotLabels[activeSpot]
-          )}
-        </span>
+        {impact ? (
+          <span className={styles.impact}>
+            <span className={styles.impactLabel}>{impact.label}</span>
+            {impact.entries.length > 0 ? (
+              <span className={styles.impactDeltas}>
+                {impact.entries.map(
+                  ({ stat, shortLabel, fullLabel, delta }) => (
+                    <span
+                      key={stat}
+                      className={styles.impactDelta}
+                      data-sign={delta > 0 ? 'positive' : 'negative'}
+                    >
+                      <abbr title={fullLabel}>{shortLabel}</abbr>{' '}
+                      {formatBonus(delta)}
+                    </span>
+                  ),
+                )}
+                {impact.changedCount > impact.entries.length ? (
+                  <span className={styles.impactMore}>
+                    +{impact.changedCount - impact.entries.length}
+                    <span className="visuallyHidden"> autres statistiques</span>
+                  </span>
+                ) : null}
+              </span>
+            ) : (
+              <span className={styles.impactMore}>
+                Aucune statistique ne change
+              </span>
+            )}
+          </span>
+        ) : (
+          <span className={styles.stackedContext}>
+            {catalogueFilter === 'kits' && activeItem ? (
+              <>
+                Tech restante{' '}
+                <strong data-over={remainingTech < 0 || undefined}>
+                  {remainingTech}
+                </strong>{' '}
+                / {activeItem.tech}
+              </>
+            ) : catalogueFilter === 'drugs' ? (
+              'Emplacement drogue'
+            ) : (
+              workbenchSlotLabels[activeSpot]
+            )}
+          </span>
+        )}
         <button
           type="button"
           className={styles.stackedBack}

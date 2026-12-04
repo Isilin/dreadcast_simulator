@@ -1,7 +1,7 @@
 import { Link, type LinkProps } from '@tanstack/react-router';
 import { useState, type PropsWithChildren, type ReactNode } from 'react';
 
-import { AppFooter } from '../AppFooter';
+import { AppCredits, AppFooter } from '../AppFooter';
 import { AppFooterSlotContext } from './AppFooterSlot';
 import styles from './AppShell.module.css';
 
@@ -62,6 +62,7 @@ export const AppShell = ({ actions, nav, children }: AppShellProps) => {
         {/* The only main landmark: pages render sections inside it. */}
         <main id="contenu" className={styles.content} tabIndex={-1}>
           {children}
+          <AppCredits />
         </main>
         <AppFooter slotRef={setFooterSlot} />
       </div>
