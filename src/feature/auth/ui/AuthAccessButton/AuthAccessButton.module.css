@@ -108,7 +108,7 @@
 }
 
 .accountName {
-  max-width: 16ch;
+  max-width: min(16ch, 34vw);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

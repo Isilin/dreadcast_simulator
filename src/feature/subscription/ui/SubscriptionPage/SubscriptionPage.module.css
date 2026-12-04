@@ -238,7 +238,8 @@
   gap: var(--space-1);
   margin-top: var(--space-3);
   padding: var(--space-3);
-  border-left: 2px solid var(--status-success);
+  border: 1px solid color-mix(in srgb, var(--status-success) 50%, transparent);
+  border-radius: var(--small-radius);
   background: color-mix(in srgb, var(--status-success) 10%, transparent);
 }
 

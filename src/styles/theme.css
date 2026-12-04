@@ -118,7 +118,9 @@
   --text-primary: #102126;
   --text-secondary: #506970;
   --text-disabled: #566b71;
-  --action-primary: #007f96;
+  /* 4.5:1 or more on every light surface: the accent also writes the
+     capitals labels at 12px (ATTRIBUTS, Build actif) and the skip link. */
+  --action-primary: #007084;
   --action-primary-strong: #00687c;
   --action-primary-muted: rgb(0 127 150 / 12%);
   --status-info: #1469bd;

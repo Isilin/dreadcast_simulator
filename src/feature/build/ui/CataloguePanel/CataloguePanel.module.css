@@ -173,8 +173,8 @@
 
 .sortPicker {
   display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 6.5rem;
 }
 
 /* A narrow catalogue: the sort gets its own line under the two buttons,
@@ -359,7 +359,8 @@
   grid-column: 1 / -1;
   margin: var(--space-4) 0;
   padding: var(--space-2);
-  border-left: 2px solid var(--status-danger);
+  border: 1px solid color-mix(in srgb, var(--status-danger) 50%, transparent);
+  border-radius: var(--small-radius);
   color: var(--status-danger);
   background: color-mix(in srgb, var(--status-danger) 8%, transparent);
   font: 400 var(--type-caption)/1.5 var(--font-data);
