@@ -13,3 +13,6 @@ catalog:
   vite-plus: 1.8.0
 overrides:
   vite@*: 'catalog:'
+  # drizzle-kit 0.31 still loads the deprecated @esbuild-kit, pinned to esbuild 0.18
+  # (GHSA-67mh-4wv8-2f99). Drop once drizzle-kit 1.0 is out and adopted.
+  '@esbuild-kit/core-utils>esbuild': ^0.25.0
