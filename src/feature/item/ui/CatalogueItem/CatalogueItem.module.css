@@ -135,3 +135,51 @@
   color: var(--text-primary);
   font-weight: 600;
 }
+
+/* The item already on the slot: a mark on the card, no hover compare. */
+.item[data-equipped] .select {
+  border-color: var(--action-primary);
+}
+
+.equipped {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: 2px var(--space-1);
+  border-radius: var(--small-radius);
+  color: var(--surface-base);
+  background: var(--action-primary);
+  font: 700 var(--type-caption)/1.2 var(--font-data);
+}
+
+/* What would change against the equipped item: shown on hover and focus,
+   where a pointer or a keyboard is about to choose. Laid over the bottom of
+   the card, so the grid does not move. */
+.compare {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  gap: 4px;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0 0 var(--small-radius) var(--small-radius);
+  background: var(--surface-interactive);
+  color: var(--text-secondary);
+  font: 400 var(--type-caption)/1.3 var(--font-data);
+}
+
+.compareLabel {
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  .select:hover .compare {
+    display: grid;
+  }
+}
+
+.select:focus-visible .compare {
+  display: grid;
+}

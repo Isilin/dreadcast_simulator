@@ -29,3 +29,19 @@ export const sumStatModifiers = (modifiers: StatModifier[]): StatModifier[] => {
   });
   return statRecordToModifiers(stats);
 };
+
+/**
+ * What taking `next` instead of `current` changes, stat by stat: the largest
+ * changes first, at most `max` of them.
+ */
+export const diffStatModifiers = (
+  next: StatModifier[],
+  current: StatModifier[],
+  max = 4,
+): StatModifier[] =>
+  sumStatModifiers([
+    ...next,
+    ...current.map(({ property, value }) => ({ property, value: -value })),
+  ])
+    .sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
+    .slice(0, max);

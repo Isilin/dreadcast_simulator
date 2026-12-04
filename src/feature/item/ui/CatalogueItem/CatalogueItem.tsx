@@ -9,7 +9,7 @@ import {
 } from '@/feature/prerequisite';
 import { GripIcon } from '@/ui/Icon';
 import { StatEffects } from '@/ui/StatEffects';
-import { sumStatModifiers } from '@/utils/stats';
+import { diffStatModifiers, sumStatModifiers } from '@/utils/stats';
 
 interface CatalogueItemProps {
   item: Item;
@@ -20,6 +20,10 @@ interface CatalogueItemProps {
   tabIndex?: number;
   /** Position in the grid, for the arrow keys. */
   rovingIndex?: number;
+  /** Already on the slot the click would equip it on. */
+  isEquipped?: boolean;
+  /** Item on that slot now: hovering or focusing shows what would change. */
+  equippedItem?: Item | null;
   onEquip: (item: Item) => void;
 }
 
@@ -29,8 +33,14 @@ export const CatalogueItem = ({
   prerequisitesMet = true,
   tabIndex,
   rovingIndex,
+  isEquipped = false,
+  equippedItem = null,
   onEquip,
 }: CatalogueItemProps) => {
+  const changes =
+    !isEquipped && equippedItem
+      ? diffStatModifiers(item.effects ?? [], equippedItem.effects ?? [])
+      : [];
   // Pointer drag only: by keyboard, Enter or Space is a plain click that
   // equips the item on the selected slot, so dnd-kit's attributes (a
   // "draggable" role description and space-to-pick-up instructions) would lie.
@@ -44,6 +54,7 @@ export const CatalogueItem = ({
       className={styles.item}
       data-dragging={isDragging}
       data-prerequisites-unmet={!prerequisitesMet}
+      data-equipped={isEquipped || undefined}
     >
       <button
         ref={setNodeRef}
@@ -59,6 +70,7 @@ export const CatalogueItem = ({
           <GripIcon />
         </span>
         <img src={item.image} alt="" loading="lazy" />
+        {isEquipped ? <span className={styles.equipped}>Équipé</span> : null}
         <span className={styles.name}>{item.name}</span>
         <span className={styles.meta}>
           {/* Pieces that wrap whole: never "Tech 300 ·" alone on a line. */}
@@ -74,6 +86,19 @@ export const CatalogueItem = ({
         {prerequisitesMet ? null : (
           <PrerequisiteSummary prerequisites={item.prerequisites} />
         )}
+        {equippedItem && !isEquipped ? (
+          // On hover or focus: the difference with the item it would replace.
+          <span className={styles.compare}>
+            <span className={styles.compareLabel}>
+              Au lieu de {equippedItem.name}
+            </span>
+            {changes.length > 0 ? (
+              <StatEffects effects={changes} inline />
+            ) : (
+              <span> : mêmes bonus</span>
+            )}
+          </span>
+        ) : null}
       </button>
       {prerequisitesMet ? null : (
         <PrerequisiteWarning

@@ -5,6 +5,8 @@ import styles from './CataloguePanel.module.css';
 interface FiltersDisclosureProps {
   activeCount: number;
   onReset: () => void;
+  /** Always in sight, next to the toggle (the sort of the results). */
+  barExtra?: ReactNode;
   children: ReactNode;
 }
 
@@ -12,6 +14,7 @@ interface FiltersDisclosureProps {
 export const FiltersDisclosure = ({
   activeCount,
   onReset,
+  barExtra,
   children,
 }: FiltersDisclosureProps) => {
   const panelId = useId();
@@ -30,6 +33,7 @@ export const FiltersDisclosure = ({
           <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
           Filtres{activeCount > 0 ? ` (${activeCount})` : ''}
         </button>
+        {barExtra}
         <button
           type="button"
           className={styles.filtersReset}

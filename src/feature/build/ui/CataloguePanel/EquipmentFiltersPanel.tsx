@@ -2,6 +2,7 @@ import {
   canApplySpecialization,
   countActiveEquipmentFilters,
   EMPTY_EQUIPMENT_FILTERS,
+  type EquipmentSort,
   isSpecializationActive,
   toggleSpecialization,
   toggleStat,
@@ -35,6 +36,24 @@ export const EquipmentFiltersPanel = ({
   <FiltersDisclosure
     activeCount={countActiveEquipmentFilters(filters, isArmSpot)}
     onReset={() => onChange(EMPTY_EQUIPMENT_FILTERS)}
+    barExtra={
+      <label className={styles.sortPicker}>
+        <span className="visuallyHidden">Trier par</span>
+        <select
+          className={styles.sortSelect}
+          value={filters.sort ?? 'default'}
+          onChange={(event) =>
+            onChange({ ...filters, sort: event.target.value as EquipmentSort })
+          }
+        >
+          <option value="default">
+            {filters.stats.length > 0 ? 'Tri : bonus filtrés' : 'Tri : nom'}
+          </option>
+          <option value="tech">Tri : tech</option>
+          <option value="integrity">Tri : intégrité</option>
+        </select>
+      </label>
+    }
   >
     <StatFilterGroups
       bonusStats={bonusStats}
