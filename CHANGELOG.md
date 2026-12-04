@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.6.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.5.0...v1.6.0) (2026-12-04)
+
+
+### Features
+
+* add a help dialog with the workbench steps and a glossary of its words ([#135](https://github.com/Isilin/dreadcast_simulator/issues/135)) ([22a45f7](https://github.com/Isilin/dreadcast_simulator/commit/22a45f7734fba4b69a63263777e1447ff3eb0046))
+* drop the short text of community reviews, keep the star ratings ([#124](https://github.com/Isilin/dreadcast_simulator/issues/124)) ([ddf4569](https://github.com/Isilin/dreadcast_simulator/commit/ddf4569a52c1bf5f654c5ec4faa691e5f8dae5fe))
+* frame the body for the drug and the secondary ([#125](https://github.com/Isilin/dreadcast_simulator/issues/125)) ([4760990](https://github.com/Isilin/dreadcast_simulator/commit/47609904d1da72987d46bd2cd6550f61676a13ae))
+* point each equipped slot at the part of the body it dresses ([#123](https://github.com/Isilin/dreadcast_simulator/issues/123)) ([d89968c](https://github.com/Isilin/dreadcast_simulator/commit/d89968c2ab1c861c02232a0f83521874ebfde1db))
+* show more of the catalogue at once, with a list view and one slot picker ([#117](https://github.com/Isilin/dreadcast_simulator/issues/117)) ([edc40f2](https://github.com/Isilin/dreadcast_simulator/commit/edc40f2489c26721e4540cb33c3ed50765280fea))
+* sort the catalogue, mark the equipped item and compare against it, and duplicate a build ([#136](https://github.com/Isilin/dreadcast_simulator/issues/136)) ([0d94446](https://github.com/Isilin/dreadcast_simulator/commit/0d94446e85c45fe85d9e8a08061e4e250fbe6510))
+* take back a removed item, kit or drug, and announce what the catalogue does ([#121](https://github.com/Isilin/dreadcast_simulator/issues/121)) ([ef59c16](https://github.com/Isilin/dreadcast_simulator/commit/ef59c163fce3f3dac99db32cffa3db609daca53a))
+
+
+### Bug Fixes
+
+* finish the series: atelier headings, darker dialog veil, common focus ring ([#122](https://github.com/Isilin/dreadcast_simulator/issues/122)) ([c10896f](https://github.com/Isilin/dreadcast_simulator/commit/c10896fa44e1785e0e95baad981b9492ce99d5ac))
+* fold the Communauté's secondary filters ([#118](https://github.com/Isilin/dreadcast_simulator/issues/118)) ([dc11c52](https://github.com/Isilin/dreadcast_simulator/commit/dc11c52ea4a6630c410025a906832d551054e24b))
+* give catalogue equipment cards side by side the same height ([#127](https://github.com/Isilin/dreadcast_simulator/issues/127)) ([b9d546a](https://github.com/Isilin/dreadcast_simulator/commit/b9d546a298f2fa01db3c73866c54d5f974062277))
+* give the catalogue results room, fold the stat lines at zero, and say what the board does not show ([#134](https://github.com/Isilin/dreadcast_simulator/issues/134)) ([95473b1](https://github.com/Isilin/dreadcast_simulator/commit/95473b1e0f683c4180340111a3ada26fafe48b7d))
+* keep the race health right on previews, whose seeds replay at every build ([#130](https://github.com/Isilin/dreadcast_simulator/issues/130)) ([903c4ce](https://github.com/Isilin/dreadcast_simulator/commit/903c4cefded979897b221dd549ab5da93822926b))
+* let the catalogue flow on phones, keep the tech left in view, lighten the footer ([#120](https://github.com/Isilin/dreadcast_simulator/issues/120)) ([cd030b5](https://github.com/Isilin/dreadcast_simulator/commit/cd030b502d2ab0d14e3f135d0b16918ccdb32dca))
+* name the builds, read the tech left and the compare deltas from your side, label publishing, and say what a plan lasts for real ([#131](https://github.com/Isilin/dreadcast_simulator/issues/131)) ([0772b07](https://github.com/Isilin/dreadcast_simulator/commit/0772b073f6585b3c1aa7d6bf657bf205b6a14e34))
+* open implant effects and prerequisites with a tap, undo replacements, and tell what became of the guest build at sign-in ([#133](https://github.com/Isilin/dreadcast_simulator/issues/133)) ([e3b2249](https://github.com/Isilin/dreadcast_simulator/commit/e3b22496b97a11dee47eaee5798b61f04b06d935))
+* place the silhouette anchors by hand, and keep the anchor editor ([#126](https://github.com/Isilin/dreadcast_simulator/issues/126)) ([9373804](https://github.com/Isilin/dreadcast_simulator/commit/937380442f936260306bce5fb77143c6698cbae7))
+* read the light theme accent at 4.5:1, drop the side stripes of the status boxes, and keep the phone header on one line ([#137](https://github.com/Isilin/dreadcast_simulator/issues/137)) ([ada90a7](https://github.com/Isilin/dreadcast_simulator/commit/ada90a7b679dae97872c903400bcb13ecf418e59))
+* show on a phone what an item changed, right where it was picked, and keep the footer to the build tabs ([#132](https://github.com/Isilin/dreadcast_simulator/issues/132)) ([7f922fd](https://github.com/Isilin/dreadcast_simulator/commit/7f922fddf82fbc9568a092acef1f60d027f7030d))
+* show what a year in game costs on each subscription plan ([#119](https://github.com/Isilin/dreadcast_simulator/issues/119)) ([b556b61](https://github.com/Isilin/dreadcast_simulator/commit/b556b613ae42ccc40f2dfde9d94068decd42cb97))
+* techno gloves only require 150 computing, and Pasorel gives engineering ([#115](https://github.com/Isilin/dreadcast_simulator/issues/115)) ([bf2873d](https://github.com/Isilin/dreadcast_simulator/commit/bf2873d0bb7677a221707eb94153ad291aa250ae))
+
 ## [1.5.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.4.0...v1.5.0) (2026-12-01)
 
 
