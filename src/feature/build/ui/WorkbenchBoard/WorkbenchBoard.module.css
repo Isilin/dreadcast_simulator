@@ -9,10 +9,7 @@
   gap: var(--space-3);
   min-width: 0;
   min-height: 0;
-  padding: var(--space-3);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-base);
-  box-shadow: var(--elevation-1);
+  /* Already inside the workspace frame: no second border nor shadow. */
 }
 
 .bodySlots,

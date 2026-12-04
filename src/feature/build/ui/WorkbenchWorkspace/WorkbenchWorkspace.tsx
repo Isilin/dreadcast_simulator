@@ -8,6 +8,7 @@ import {
   type CatalogueFilter,
 } from '../../model/workbench.types';
 import { WorkbenchBoard } from '../WorkbenchBoard';
+import { BuildExtras } from './BuildExtras';
 import styles from './WorkbenchWorkspace.module.css';
 
 import type { ItemSpot } from '@/domain';
@@ -56,6 +57,8 @@ interface WorkbenchWorkspaceProps {
   onKitDelete: (index: number) => void;
   onDrugActivate: () => void;
   onDrugClear: () => void;
+  onOpenImplants: () => void;
+  onOpenTitles: () => void;
 }
 
 export const WorkbenchWorkspace = ({
@@ -78,6 +81,8 @@ export const WorkbenchWorkspace = ({
   onKitDelete,
   onDrugActivate,
   onDrugClear,
+  onOpenImplants,
+  onOpenTitles,
 }: WorkbenchWorkspaceProps) => {
   const isKitView = catalogueFilter === 'kits';
   // Named in the publish dialog: a build published with them is a choice.
@@ -175,6 +180,12 @@ export const WorkbenchWorkspace = ({
             onItemRemove={onItemRemove}
             onDrugActivate={onDrugActivate}
             onDrugClear={onDrugClear}
+          />
+        )}
+        {isKitView ? null : (
+          <BuildExtras
+            onOpenImplants={onOpenImplants}
+            onOpenTitles={onOpenTitles}
           />
         )}
       </div>

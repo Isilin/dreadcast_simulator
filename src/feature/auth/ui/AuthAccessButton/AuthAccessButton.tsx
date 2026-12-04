@@ -16,6 +16,13 @@ export const AuthAccessButton = () => {
   const currentHref = useRouterState({
     select: (state) => state.location.href,
   });
+  // The account's own pages light the button up: they are in its menu.
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const isAccountPage =
+    pathname.startsWith(Routes.subscription) ||
+    pathname.startsWith(Routes.admin);
   const { session } = useAuthState();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -95,8 +102,11 @@ export const AuthAccessButton = () => {
         onClick={() => setIsMenuOpen((previous) => !previous)}
         aria-haspopup="menu"
         aria-expanded={isMenuOpen}
+        aria-label={`Compte de ${user.name}`}
+        data-active={isAccountPage || undefined}
       >
-        Compte
+        {/* Who is signed in, in sight: the name, cut when too long. */}
+        <span className={styles.accountName}>{user.name}</span>
       </button>
 
       {isMenuOpen ? (
@@ -106,6 +116,9 @@ export const AuthAccessButton = () => {
             type="button"
             className={styles.menuItem}
             role="menuitem"
+            aria-current={
+              pathname.startsWith(Routes.subscription) ? 'page' : undefined
+            }
             onClick={() => void openPage(Routes.subscription)}
           >
             Abonnement
@@ -115,6 +128,9 @@ export const AuthAccessButton = () => {
               type="button"
               className={styles.menuItem}
               role="menuitem"
+              aria-current={
+                pathname.startsWith(Routes.admin) ? 'page' : undefined
+              }
               onClick={() => void openPage(Routes.admin)}
             >
               Administration

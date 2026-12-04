@@ -1,0 +1,42 @@
+import styles from './WorkbenchWorkspace.module.css';
+
+import { useImplantsState } from '@/feature/implant';
+import { useTitleNames, useTitlesState } from '@/feature/title';
+
+interface BuildExtrasProps {
+  onOpenImplants: () => void;
+  onOpenTitles: () => void;
+}
+
+const listOrNone = (names: string[]) =>
+  names.length > 0 ? names.join(', ') : 'aucun';
+
+/**
+ * Implants and titles live in their catalogue tabs, out of the board: one
+ * line under it says what the build has installed, and opens the tab.
+ */
+export const BuildExtras = ({
+  onOpenImplants,
+  onOpenTitles,
+}: BuildExtrasProps) => {
+  const implants = useImplantsState();
+  const titleIds = useTitlesState();
+  const titleNames = useTitleNames();
+
+  const installedImplants = Object.entries(implants)
+    .filter(([, level]) => level > 0)
+    .map(([name, level]) => `${name} ${level}`);
+  const titles = titleIds.map((id) => titleNames[id] ?? id);
+
+  return (
+    <p className={styles.extras}>
+      <button type="button" className={styles.extra} onClick={onOpenImplants}>
+        <span className={styles.extraLabel}>Implants</span>{' '}
+        {listOrNone(installedImplants)}
+      </button>
+      <button type="button" className={styles.extra} onClick={onOpenTitles}>
+        <span className={styles.extraLabel}>Titres</span> {listOrNone(titles)}
+      </button>
+    </p>
+  );
+};

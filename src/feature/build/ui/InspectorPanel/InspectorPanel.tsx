@@ -42,16 +42,20 @@ export const InspectorPanel = ({ buildKey }: InspectorPanelProps) => (
       aria-labelledby="inspector-stats"
       tabIndex={-1}
     >
-      <h2 id="inspector-stats" className={styles.sectionTitle}>
-        Statistiques
-      </h2>
+      {/* The Communauté shortcut sits by the title: below the sheet it
+          covered its last rows. */}
+      <div className={styles.statsHeader}>
+        <h2 id="inspector-stats" className={styles.sectionTitle}>
+          Statistiques
+        </h2>
+        <Suspense fallback={null}>
+          <SimilarBuildsButton />
+        </Suspense>
+      </div>
       <UnmetPrerequisitesNotice />
       <div className={styles.statsBody}>
         <StatSheet buildKey={buildKey} />
       </div>
-      <Suspense fallback={null}>
-        <SimilarBuildsButton />
-      </Suspense>
     </section>
   </aside>
 );

@@ -46,6 +46,9 @@
 }
 
 .meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
   color: var(--text-secondary);
   font: 400 var(--type-caption)/1.2 var(--font-data);
 }

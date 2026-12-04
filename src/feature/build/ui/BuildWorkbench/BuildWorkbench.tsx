@@ -252,10 +252,13 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     if (!takeDrug(drug.id)) setAnnouncement(`Drogue active : ${drug.name}.`);
   };
 
-  const openDrugCatalogue = () => {
-    selectCatalogueTab('drugs');
+  /** A catalogue tab opened from the board: on a phone, a screen up. */
+  const openCatalogueTab = (tab: CatalogueTab) => {
+    selectCatalogueTab(tab);
     revealInStackedLayout(getCatalogueElement);
   };
+
+  const openDrugCatalogue = () => openCatalogueTab('drugs');
 
   /** Kits only go on an item within the tech it has left. */
   const addKitToActiveSpot = (kit: Kit) => {
@@ -369,6 +372,8 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           onKitDelete={removeKit}
           onDrugActivate={openDrugCatalogue}
           onDrugClear={clearDrug}
+          onOpenImplants={() => openCatalogueTab('implants')}
+          onOpenTitles={() => openCatalogueTab('titles')}
         />
         <InspectorPanel buildKey={persistence.active} />
       </div>

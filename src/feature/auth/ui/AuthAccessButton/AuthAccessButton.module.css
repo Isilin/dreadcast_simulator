@@ -99,3 +99,21 @@
     min-width: 112px;
   }
 }
+
+/* On the account's own pages, the button reads as the current place. */
+.button[data-active] {
+  border-color: var(--action-primary);
+  color: var(--action-primary-strong);
+  background-color: var(--action-primary-muted);
+}
+
+.accountName {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuItem[aria-current='page'] {
+  color: var(--action-primary-strong);
+}

@@ -4,7 +4,6 @@
   display: inline-flex;
   align-items: center;
   min-height: 26px;
-  margin-top: var(--space-2);
   padding: 0 var(--space-2);
   border: 1px solid var(--border-strong);
   border-radius: var(--small-radius);
