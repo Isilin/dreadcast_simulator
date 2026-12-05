@@ -4,6 +4,8 @@ import styles from './CataloguePanel.module.css';
 
 interface FiltersDisclosureProps {
   activeCount: number;
+  /** A name is searched: something to reset even with no filter on. */
+  hasQuery?: boolean;
   onReset: () => void;
   /** Always in sight, next to the toggle (the sort of the results). */
   barExtra?: ReactNode;
@@ -13,6 +15,7 @@ interface FiltersDisclosureProps {
 /** Collapsible "Filtres (n)" panel of a catalogue, with a reset button. */
 export const FiltersDisclosure = ({
   activeCount,
+  hasQuery = false,
   onReset,
   barExtra,
   children,
@@ -37,7 +40,7 @@ export const FiltersDisclosure = ({
         <button
           type="button"
           className={styles.filtersReset}
-          disabled={activeCount === 0}
+          disabled={activeCount === 0 && !hasQuery}
           onClick={onReset}
         >
           Réinitialiser

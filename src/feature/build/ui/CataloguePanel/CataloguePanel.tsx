@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 
 import { useCatalogueDensity } from '../../model/catalogue-density';
 import {
+  countActiveEquipmentFilters,
+  countActiveKitFilters,
   EMPTY_EQUIPMENT_FILTERS,
   EMPTY_KIT_FILTERS,
   getBonusStats,
@@ -24,7 +26,7 @@ import { useCatalogueResults } from './useCatalogueResults';
 import type { ItemSpot } from '@/domain';
 import type { Drug } from '@/feature/drug';
 import { ImplantsPanel } from '@/feature/implant';
-import type { Item, ItemsState } from '@/feature/item';
+import { isArmSpot, type Item, type ItemsState } from '@/feature/item';
 import type { Kit, KitSelection } from '@/feature/kit';
 import { formatBonus, type EditImpact } from '@/feature/stats';
 import { TitlesPanel } from '@/feature/title';
@@ -56,6 +58,8 @@ interface CataloguePanelProps {
   editImpact?: EditImpact | null;
   /** A card is being dragged: the arrow keys belong to the drag. */
   isDragging: boolean;
+  /** Nothing equipped yet: phones say how to start above the list. */
+  isBuildEmpty?: boolean;
 }
 
 export const CataloguePanel = ({
@@ -81,8 +85,17 @@ export const CataloguePanel = ({
   onAddKit,
   editImpact = null,
   isDragging,
+  isBuildEmpty = false,
 }: CataloguePanelProps) => {
-  const [query, setQuery] = useState('');
+  // One search per list: a name typed among the items found no drug, and
+  // the empty drug list gave no way out.
+  const [queries, setQueries] = useState<
+    Partial<Record<CatalogueFilter, string>>
+  >({});
+  const query = queries[catalogueFilter] ?? '';
+  const setQuery = (value: string) =>
+    setQueries((current) => ({ ...current, [catalogueFilter]: value }));
+  const clearQuery = () => setQuery('');
   const [equipmentFilters, setEquipmentFilters] = useState(
     EMPTY_EQUIPMENT_FILTERS,
   );
@@ -117,6 +130,18 @@ export const CataloguePanel = ({
     hasKitsError,
     hasDrugsError,
   });
+  // What narrows the list on screen, for the way out of an empty one.
+  const hasActiveFilters =
+    catalogueFilter === 'equipment'
+      ? countActiveEquipmentFilters(equipmentFilters, isArmSpot(activeSpot)) > 0
+      : catalogueFilter === 'kits'
+        ? countActiveKitFilters(kitFilters) > 0
+        : false;
+  const resetFilters = () => {
+    if (catalogueFilter === 'equipment')
+      setEquipmentFilters(EMPTY_EQUIPMENT_FILTERS);
+    if (catalogueFilter === 'kits') setKitFilters(EMPTY_KIT_FILTERS);
+  };
   // Implants and titles keep their own summary (installed, unlocked).
   const isListPanel =
     catalogueFilter === 'implants' || catalogueFilter === 'titles';
@@ -183,9 +208,18 @@ export const CataloguePanel = ({
         onEquipmentFiltersChange={setEquipmentFilters}
         onKitFiltersChange={setKitFilters}
         onQueryChange={setQuery}
+        onQueryClear={clearQuery}
         onSelectCatalogueTab={onSelectCatalogueTab}
         onSelectEquipmentSpot={onSelectEquipmentSpot}
       />
+      {/* Phones: the board, and its own start hint, are below the whole
+          list. Said here instead, where the first item is picked. */}
+      {isBuildEmpty && catalogueFilter === 'equipment' ? (
+        <p className={styles.startHint}>
+          <strong>Pour commencer</strong>, choisissez l’emplacement, puis un
+          équipement : la barre ci-dessous montre ce qu’il change.
+        </p>
+      ) : null}
       {/* Phones: the board is a long scroll away below this list. The bar
           keeps what the list is for (and the tech left for kits) in view,
           with the way back. Hidden when both sit side by side. */}
@@ -282,6 +316,10 @@ export const CataloguePanel = ({
           onAddKit={onAddKit}
           isDragging={isDragging}
           onEquip={onEquip}
+          query={query}
+          onQueryClear={clearQuery}
+          hasActiveFilters={hasActiveFilters}
+          onFiltersReset={resetFilters}
         />
       )}
     </aside>

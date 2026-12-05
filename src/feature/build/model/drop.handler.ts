@@ -2,7 +2,7 @@ import type { WorkbenchDragData, WorkbenchDropTarget } from './drag-drop.types';
 import { workbenchSlotLabels } from './workbench.types';
 
 import type { ItemSpot } from '@/domain';
-import { getEquippedSpot, itemMatchsSpot } from '@/feature/item';
+import { getEquippedSpot, isWeaponType, itemMatchsSpot } from '@/feature/item';
 import type { Item } from '@/feature/item';
 import { canAffordKit, describeTechShortfall, type Kit } from '@/feature/kit';
 
@@ -23,7 +23,33 @@ export interface DropHandlerArgs extends DropHandlerActions {
 export interface DropHandlerResult {
   message: string;
   nextSpot?: ItemSpot;
+  /** Dropped on a target that turned it down: said on screen too. */
+  refused?: true;
 }
+
+/** Where an item goes, said when it is dropped anywhere else. */
+const describeItemPlace = (item: Item): string => {
+  if (isWeaponType(item.type))
+    return `${item.name} se tient en main gauche ou droite.`;
+  const label = workbenchSlotLabels[item.type as ItemSpot] as
+    | string
+    | undefined;
+  return label
+    ? `${item.name} se porte sur ${label}.`
+    : `${item.name} ne va pas sur cet emplacement.`;
+};
+
+const describeRefusal = (
+  dragData: WorkbenchDragData,
+  activeItem: Item | null,
+): string => {
+  if (dragData.kind === 'item') return describeItemPlace(dragData.item);
+  if (dragData.kind === 'drug')
+    return `${dragData.drug.name} se prend sur l’emplacement drogue.`;
+  return activeItem
+    ? `${dragData.kit.name} ne va pas sur ${activeItem.name}.`
+    : `${dragData.kit.name} se pose sur un équipement : équipez-en un d’abord.`;
+};
 
 export const handleDrop = ({
   dragData,
@@ -58,6 +84,7 @@ export const handleDrop = ({
     if (!canAffordKit(dragData.kit.tech, remainingTech)) {
       return {
         message: describeTechShortfall(dragData.kit.tech, remainingTech),
+        refused: true,
       };
     }
     addKit(dropData.spot, dragData.kit);
@@ -72,5 +99,5 @@ export const handleDrop = ({
     return { message: `${dragData.drug.name} activée.` };
   }
 
-  return { message: 'Cette zone n’accepte pas cet élément.' };
+  return { message: describeRefusal(dragData, activeItem), refused: true };
 };

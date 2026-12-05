@@ -23,19 +23,28 @@ interface EquipmentFiltersPanelProps {
   /** Stats given as a bonus by the catalogue. */
   bonusStats: Stat[];
   filters: EquipmentFilters;
+  /** A name is searched: the reset clears it too. */
+  hasQuery: boolean;
   isArmSpot: boolean;
   onChange: (filters: EquipmentFilters) => void;
+  onQueryClear: () => void;
 }
 
 export const EquipmentFiltersPanel = ({
   bonusStats,
   filters,
+  hasQuery,
   isArmSpot,
   onChange,
+  onQueryClear,
 }: EquipmentFiltersPanelProps) => (
   <FiltersDisclosure
     activeCount={countActiveEquipmentFilters(filters, isArmSpot)}
-    onReset={() => onChange(EMPTY_EQUIPMENT_FILTERS)}
+    hasQuery={hasQuery}
+    onReset={() => {
+      onChange(EMPTY_EQUIPMENT_FILTERS);
+      onQueryClear();
+    }}
     barExtra={
       <label className={styles.sortPicker}>
         <span className="visuallyHidden">Trier par</span>
@@ -46,11 +55,14 @@ export const EquipmentFiltersPanel = ({
             onChange({ ...filters, sort: event.target.value as EquipmentSort })
           }
         >
+          {/* The direction is part of the name: highest first, names A to Z. */}
           <option value="default">
-            {filters.stats.length > 0 ? 'Tri : bonus filtrés' : 'Tri : nom'}
+            {filters.stats.length > 0
+              ? 'Tri : bonus filtrés ↓'
+              : 'Tri : nom A→Z'}
           </option>
-          <option value="tech">Tri : tech</option>
-          <option value="integrity">Tri : intégrité</option>
+          <option value="tech">Tri : tech ↓</option>
+          <option value="integrity">Tri : intégrité ↓</option>
         </select>
       </label>
     }

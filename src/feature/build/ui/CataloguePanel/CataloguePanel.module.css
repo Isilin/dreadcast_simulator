@@ -482,3 +482,59 @@
     grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   }
 }
+
+/* Empty build, phones only: wider, the board shows its own hint. */
+.startHint {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .startHint {
+    display: block;
+    margin: 0 0 var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid color-mix(in srgb, var(--action-primary) 40%, transparent);
+    border-radius: var(--small-radius);
+    color: var(--text-secondary);
+    background: var(--action-primary-muted);
+    font: 400 var(--type-ui)/1.5 var(--font-data);
+    text-wrap: pretty;
+  }
+
+  .startHint strong {
+    color: var(--action-primary-strong);
+  }
+}
+
+.emptyState p {
+  margin: 0;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.emptyAction {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--action-primary);
+  border-radius: var(--small-radius);
+  color: var(--action-primary-strong);
+  background: var(--action-primary-muted);
+  font: 600 var(--type-caption)/1 var(--font-data);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: var(--glow-primary);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}

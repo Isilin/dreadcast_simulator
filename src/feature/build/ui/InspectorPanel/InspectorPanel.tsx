@@ -2,8 +2,8 @@ import { lazy, Suspense } from 'react';
 
 import { UnmetPrerequisitesNotice } from '../UnmetPrerequisitesNotice';
 import styles from './InspectorPanel.module.css';
+import { ProfileSection } from './ProfileSection';
 
-import { GenderSelector, RaceSelector } from '@/feature/profile';
 import { StatSheet } from '@/feature/stats';
 
 // The community entry point is lazy: the Communauté code stays out of the
@@ -19,23 +19,20 @@ const SimilarBuildsButton = lazy(() =>
 interface InspectorPanelProps {
   /** Slot of the build on screen. */
   buildKey: string;
+  /** False when the profile has its own band above the catalogue (phones). */
+  showProfile?: boolean;
 }
 
 /**
  * Who the character is and what the build gives it: the stats stay in view
  * whatever the catalogue shows, implants and titles included.
  */
-export const InspectorPanel = ({ buildKey }: InspectorPanelProps) => (
+export const InspectorPanel = ({
+  buildKey,
+  showProfile = true,
+}: InspectorPanelProps) => (
   <aside className={styles.inspector} aria-label="Inspecteur du build">
-    <section className={styles.profile} aria-labelledby="inspector-profile">
-      <h2 id="inspector-profile" className={styles.sectionTitle}>
-        Profil
-      </h2>
-      <div className={styles.profileControls}>
-        <GenderSelector />
-        <RaceSelector />
-      </div>
-    </section>
+    {showProfile ? <ProfileSection /> : null}
     <section
       id="statistiques"
       className={styles.stats}

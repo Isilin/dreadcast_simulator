@@ -17,3 +17,9 @@ a,
 [role='link'] {
   touch-action: manipulation;
 }
+
+/* A dialog, veil or bubble on its way out (Base UI's exit animation) takes
+   no click: the click meant for the page behind reaches it. */
+[data-ending-style] {
+  pointer-events: none;
+}
