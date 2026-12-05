@@ -20,8 +20,10 @@ const getBudgetTitle = (used: number, itemTech: number, remaining: number) => {
   if (remaining < 0) {
     return `Les kits dépassent la tech de l’équipement de ${-remaining}`;
   }
+  const spare =
+    getTechBudgetStatus(remaining) === 'spare' ? ', tech inutilisée' : '';
   return used > 0
-    ? `Tech utilisée par les kits : ${used} / ${itemTech} (${remaining} restante)`
+    ? `Tech utilisée par les kits : ${used} / ${itemTech} (${remaining} restante${spare})`
     : 'Les kits consomment la tech de l’équipement';
 };
 

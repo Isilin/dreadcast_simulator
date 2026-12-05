@@ -7,6 +7,7 @@ import {
   computeRemainingTech,
   describeTechShortfall,
   formatDamageBonus,
+  formatKitName,
   formatTechShortfall,
   getTechBudgetStatus,
 } from './kit.rules';
@@ -87,5 +88,14 @@ describe('computeKitsDamageBonus', () => {
     expect(formatDamageBonus(2)).toBe('+2');
     expect(formatDamageBonus(0)).toBe('+0');
     expect(formatDamageBonus(-1)).toBe('−1');
+  });
+});
+
+describe('formatKitName', () => {
+  it('gives a fragment of a name its "Kit", leaves whole names alone', () => {
+    expect(formatKitName('des Bas-fonds')).toBe('Kit des Bas-fonds');
+    expect(formatKitName('instable')).toBe('Kit instable');
+    expect(formatKitName('Blindé')).toBe('Blindé');
+    expect(formatKitName('À lunette')).toBe('À lunette');
   });
 });

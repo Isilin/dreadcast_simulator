@@ -110,6 +110,11 @@ export const ImplantsPanel = () => {
           {describeRemaining(MAX_IMPLANTS - count)}
         </span>
       </p>
+      {/* Why a + greys out before an implant's own maximum. */}
+      <p className={styles.message}>
+        Un personnage porte {MAX_IMPLANTS} niveaux au plus, tous implants
+        confondus ; chaque implant a aussi son propre maximum (n/max).
+      </p>
       {status === 'pending' ? (
         <p className={styles.message}>Chargement des implants...</p>
       ) : null}

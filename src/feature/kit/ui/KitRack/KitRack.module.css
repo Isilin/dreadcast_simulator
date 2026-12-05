@@ -59,8 +59,13 @@
   color: var(--status-info);
 }
 
+/* Room left for kits is information, not a warning: neutral, named. */
 .budget[data-status='spare'] strong {
-  color: var(--status-warning);
+  color: var(--text-primary);
+}
+
+.spareNote {
+  font-weight: 400;
 }
 
 .totals {

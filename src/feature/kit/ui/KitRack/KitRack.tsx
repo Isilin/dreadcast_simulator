@@ -4,6 +4,7 @@ import {
   computeSpotTotalEffect,
   describeTechShortfall,
   formatDamageBonus,
+  formatKitName,
   getTechBudgetStatus,
 } from '../../model/kit.rules';
 import type { KitSelection } from '../../model/kit.types';
@@ -62,6 +63,9 @@ export const KitRack = ({
             title="Tech de l’équipement moins celle des kits installés"
           >
             Tech restante <strong>{remaining}</strong> / {activeItem.tech}
+            {getTechBudgetStatus(remaining) === 'spare' ? (
+              <span className={styles.spareNote}> · tech inutilisée</span>
+            ) : null}
           </p>
         ) : null}
       </div>
@@ -86,7 +90,7 @@ export const KitRack = ({
           {kits.map(({ kit, number }, index) => (
             <li key={kit.id} className={styles.row}>
               <div className={styles.info}>
-                <span className={styles.name}>{kit.name}</span>
+                <span className={styles.name}>{formatKitName(kit.name)}</span>
                 <PrerequisiteWarning
                   prerequisites={kit.prerequisites}
                   showCount
@@ -107,8 +111,8 @@ export const KitRack = ({
                   className={styles.step}
                   onClick={() => onDecrease(index)}
                   disabled={number <= 1}
-                  aria-label={`Retirer un ${kit.name}`}
-                  title={`Retirer un ${kit.name}`}
+                  aria-label={`Retirer un kit ${kit.name}`}
+                  title={`Retirer un kit ${kit.name}`}
                 >
                   <MinusIcon />
                 </button>
@@ -120,10 +124,10 @@ export const KitRack = ({
                   className={styles.step}
                   onClick={() => onIncrease(index)}
                   disabled={!canAffordKit(kit.tech, remaining)}
-                  aria-label={`Ajouter un ${kit.name}`}
+                  aria-label={`Ajouter un kit ${kit.name}`}
                   title={
                     canAffordKit(kit.tech, remaining)
-                      ? `Ajouter un ${kit.name}`
+                      ? `Ajouter un kit ${kit.name}`
                       : describeTechShortfall(kit.tech, remaining)
                   }
                 >
@@ -131,7 +135,7 @@ export const KitRack = ({
                 </button>
                 <RemoveButton
                   className={styles.remove}
-                  label={`Supprimer ${kit.name}`}
+                  label={`Supprimer le kit ${kit.name}`}
                   onClick={() => onDelete(index)}
                 />
               </div>

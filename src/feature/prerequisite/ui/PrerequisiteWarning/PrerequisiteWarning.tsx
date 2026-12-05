@@ -97,6 +97,7 @@ export const PrerequisiteSummary = ({
   className,
 }: PrerequisiteSummaryProps) => {
   const unmet = useUnmetPrerequisites(prerequisites);
+  const { pureStats } = usePrerequisiteContext();
   const titleNames = useTitleNames();
   if (unmet.length === 0) return null;
 
@@ -107,7 +108,7 @@ export const PrerequisiteSummary = ({
       Requis :{' '}
       {unmet
         .map((prerequisite) =>
-          formatPrerequisiteShort(prerequisite, titleNames),
+          formatPrerequisiteShort(prerequisite, titleNames, pureStats),
         )
         .join(', ')}
     </span>

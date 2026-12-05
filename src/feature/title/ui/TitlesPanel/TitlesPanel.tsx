@@ -11,9 +11,11 @@ export const TitlesPanel = () => {
 
   return (
     <div className={styles.panel}>
-      <p className={styles.summary}>
-        Titres débloqués <span>{unlockedCount}</span>
-      </p>
+      {titles.length > 0 ? (
+        <p className={styles.summary}>
+          Titres débloqués <span>{unlockedCount}</span>
+        </p>
+      ) : null}
       {status === 'pending' ? (
         <p className={styles.message}>Chargement des titres...</p>
       ) : null}
@@ -23,7 +25,12 @@ export const TitlesPanel = () => {
         </p>
       ) : null}
       {status === 'success' && titles.length === 0 ? (
-        <p className={styles.message}>Aucun titre référencé pour l’instant.</p>
+        // An empty tab says why, and that nothing is missing from the build.
+        <p className={styles.message}>
+          Aucun titre n’est référencé pour l’instant : aucun équipement ni kit
+          du catalogue n’en demande. Les titres exigés par le jeu apparaîtront
+          ici, à cocher, dès que le catalogue en contiendra.
+        </p>
       ) : null}
       <ul className={styles.list}>
         {titles.map((title) => {

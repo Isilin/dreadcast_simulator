@@ -81,8 +81,9 @@
   background: var(--status-success);
 }
 
+/* Room left for kits is information, not a warning: neutral. */
 .button[data-status='spare'] .fill {
-  background: var(--status-warning);
+  background: var(--text-secondary);
 }
 
 .button[data-status='over'] {
