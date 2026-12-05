@@ -22,6 +22,11 @@ interface PrerequisiteWarningProps {
   /** Shows "n prérequis manquant(s)" next to the icon. */
   showCount?: boolean;
   className?: string;
+  /**
+   * -1 in a catalogue card, whose own text already says what is missing:
+   * one tab stop per card broke the grid's single stop.
+   */
+  tabIndex?: number;
 }
 
 const formatUnmetCount = (count: number): string =>
@@ -36,6 +41,7 @@ export const PrerequisiteWarning = ({
   prerequisites,
   showCount = false,
   className,
+  tabIndex,
 }: PrerequisiteWarningProps) => {
   const context = usePrerequisiteContext();
   const titleNames = useTitleNames();
@@ -62,6 +68,7 @@ export const PrerequisiteWarning = ({
             className ? `${styles.trigger} ${className}` : styles.trigger
           }
           aria-label={`${label} : voir le détail`}
+          tabIndex={tabIndex}
         >
           <WarningIcon className={styles.icon} />
           {showCount ? (

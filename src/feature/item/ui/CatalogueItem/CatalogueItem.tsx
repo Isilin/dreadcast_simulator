@@ -69,7 +69,14 @@ export const CatalogueItem = ({
         <span className={styles.grip} aria-hidden="true">
           <GripIcon />
         </span>
-        <img src={item.image} alt="" loading="lazy" />
+        <img
+          src={item.image}
+          alt=""
+          loading="lazy"
+          onLoad={(event) => {
+            event.currentTarget.dataset.loaded = 'true';
+          }}
+        />
         {/* The mark sits on the picture of a card, after the name in a
             list row: never over the name. */}
         <span className={styles.nameRow}>
@@ -108,6 +115,7 @@ export const CatalogueItem = ({
         <PrerequisiteWarning
           prerequisites={item.prerequisites}
           className={styles.prerequisites}
+          tabIndex={-1}
         />
       )}
     </article>

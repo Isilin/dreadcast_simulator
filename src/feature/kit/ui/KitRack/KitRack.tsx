@@ -1,6 +1,7 @@
 import {
   canAffordKit,
   computeRemainingTech,
+  computeSpotTechCost,
   computeSpotTotalEffect,
   describeTechShortfall,
   formatDamageBonus,
@@ -17,7 +18,7 @@ import { DroppablePanel } from '@/ui/DroppablePanel';
 import { MinusIcon, PlusIcon } from '@/ui/Icon';
 import { RemoveButton } from '@/ui/RemoveButton';
 import { StatEffects } from '@/ui/StatEffects';
-import { statRecordToModifiers } from '@/utils/stats';
+import { statRecordToModifiers, sumStatModifiers } from '@/utils/stats';
 
 interface KitRackProps {
   activeItem: Item | null;
@@ -43,6 +44,8 @@ export const KitRack = ({
     ? computeRemainingTech(activeItem.tech, kits)
     : 0;
   const totalEffects = statRecordToModifiers(computeSpotTotalEffect(kits));
+  const used = computeSpotTechCost(kits);
+  const usedRatio = activeItem?.tech ? Math.min(used / activeItem.tech, 1) : 0;
 
   return (
     <DroppablePanel
@@ -70,9 +73,38 @@ export const KitRack = ({
         ) : null}
       </div>
 
+      {/* The item the kits go on stays in sight, with its tech as a gauge:
+          the board is out of view while kits are managed. */}
+      {activeItem ? (
+        <div className={styles.item}>
+          <img className={styles.itemImage} src={activeItem.image} alt="" />
+          <div className={styles.itemInfo}>
+            <span className={styles.itemName}>{activeItem.name}</span>
+            <StatEffects
+              effects={sumStatModifiers(activeItem.effects ?? [])}
+              inline
+            />
+            <span
+              className={styles.gauge}
+              data-status={getTechBudgetStatus(remaining)}
+              aria-hidden="true"
+            >
+              <span
+                className={styles.gaugeFill}
+                style={{ width: `${usedRatio * 100}%` }}
+              />
+            </span>
+            <span className={styles.tech}>
+              {used} de tech utilisés par les kits ·{' '}
+              {remaining < 0 ? `${-remaining} en trop` : `${remaining} libres`}
+            </span>
+          </div>
+        </div>
+      ) : null}
+
       {totalEffects.length > 0 ? (
         <div className={styles.totals}>
-          <span>Effets cumulés</span>
+          <span>Effets des kits</span>
           <StatEffects effects={totalEffects} />
         </div>
       ) : null}

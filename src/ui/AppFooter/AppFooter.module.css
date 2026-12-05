@@ -30,8 +30,9 @@
   display: inline-flex;
   align-items: center;
   color: var(--text-secondary);
+  /* Grey at rest, still legible; colour on hover and focus. */
   filter: grayscale(1);
-  opacity: 0.6;
+  opacity: 0.85;
   transition:
     filter 0.15s ease,
     opacity 0.15s ease;
