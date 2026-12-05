@@ -35,6 +35,8 @@ interface EquipmentSlotProps {
   /** Flat damage added by the installed weapon kits. */
   kitDamageBonus?: number;
   isActive: boolean;
+  /** Key that selects the slot (1 to 7), shown while the keyboard is used. */
+  shortcut?: string;
   draggedItem: Item | null;
   onActivate: (spot: ItemSpot) => void;
   onDamageBonusChange: (bonus: DamageBonusType) => void;
@@ -50,6 +52,7 @@ export const EquipmentSlot = ({
   isOffhand = false,
   kitDamageBonus = 0,
   isActive,
+  shortcut,
   draggedItem,
   onActivate,
   onDamageBonusChange,
@@ -88,8 +91,14 @@ export const EquipmentSlot = ({
           onClick={() => onActivate(spot)}
           aria-label={`Sélectionner ${spotLabel}`}
           aria-pressed={isActive}
+          aria-keyshortcuts={shortcut}
         >
           <span className={styles.name}>
+            {shortcut ? (
+              <kbd className="slotShortcut" aria-hidden="true">
+                {shortcut}
+              </kbd>
+            ) : null}
             {spotLabel}
             {/* The character faces us: its right hand is on our left, and
                 the line crosses the body to reach it. */}

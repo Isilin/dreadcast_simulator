@@ -53,10 +53,16 @@ const GLOSSARY: GlossaryEntry[] = [
 
 /** The workbench shortcuts (BuildWorkbench, UndoToast, catalogue grid). */
 const SHORTCUTS = [
-  { keys: '1 à 7', action: 'Choisir un emplacement, dans l’ordre du poste' },
+  {
+    keys: '1 à 7',
+    action:
+      'Choisir un emplacement, dans l’ordre du poste (le numéro s’affiche au clavier)',
+  },
+  { keys: '8', action: 'Choisir une drogue' },
   { keys: '/', action: 'Aller à la recherche du catalogue' },
   { keys: 'Flèches', action: 'Parcourir le catalogue et ses onglets' },
-  { keys: 'Ctrl+Z', action: 'Annuler le dernier retrait ou remplacement' },
+  { keys: 'Ctrl+Z', action: 'Annuler la dernière modification du build' },
+  { keys: 'Ctrl+Maj+Z', action: 'Rétablir la modification annulée' },
 ];
 
 /**

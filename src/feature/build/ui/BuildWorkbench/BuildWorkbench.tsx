@@ -350,6 +350,12 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
       document.querySelector('[role="dialog"]')
     )
       return;
+    if (event.key === '8') {
+      event.preventDefault();
+      openDrugCatalogue();
+      setAnnouncement('Emplacement : Drogue.');
+      return;
+    }
     const slotIndex = Number(event.key) - 1;
     if (Number.isInteger(slotIndex) && boardSlotOrder[slotIndex]) {
       event.preventDefault();

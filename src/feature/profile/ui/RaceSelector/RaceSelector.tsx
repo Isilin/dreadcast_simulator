@@ -1,13 +1,42 @@
 import { Field } from '@base-ui/react/field';
 import { Select } from '@base-ui/react/select';
+import { Fragment } from 'react';
 
-import { formatRace } from '../../model/profile.rules';
+import { describeRaceTraits, formatRace } from '../../model/profile.rules';
 import { useProfileActions, useProfileState } from '../../model/profile.store';
-import type { RaceType } from '../../model/profile.types';
+import type { Race, RaceType } from '../../model/profile.types';
 import { useRaces } from '../../services';
 import styles from './RaceSelector.module.css';
 
 import { CheckIcon, ChevronUpDownIcon } from '@/ui';
+
+/** What sets a race apart, read before choosing it: "FOR +50 · INF −40". */
+const RaceTraits = ({
+  race,
+  reference,
+  className,
+}: {
+  race: Race | undefined;
+  reference: Race | undefined;
+  className: string;
+}) => {
+  if (!race) return null;
+  const traits = describeRaceTraits(race, reference);
+  return (
+    <span className={className}>
+      {traits.length === 0
+        ? 'La référence des autres races'
+        : traits.map(({ stat, tag, label, delta, change }, index) => (
+            <Fragment key={stat}>
+              {index > 0 ? ' · ' : null}
+              <span data-sign={delta > 0 ? 'positive' : 'negative'}>
+                <abbr title={label}>{tag}</abbr> {change}
+              </span>
+            </Fragment>
+          ))}
+    </span>
+  );
+};
 
 export const RaceSelector = () => {
   const { race } = useProfileState();
@@ -18,6 +47,8 @@ export const RaceSelector = () => {
     label: formatRace(r.type),
     value: r.type,
   }));
+  const human = races?.find((r) => r.type === 'Humain');
+  const current = races?.find((r) => r.type === (race || 'Humain'));
 
   const handleChange = (value: RaceType | null) => {
     if (value === null) return;
@@ -62,6 +93,11 @@ export const RaceSelector = () => {
                   <Select.ItemText className={styles.ItemText}>
                     {label}
                   </Select.ItemText>
+                  <RaceTraits
+                    race={races?.find((r) => r.type === value)}
+                    reference={human}
+                    className={styles.ItemTraits}
+                  />
                 </Select.Item>
               ))}
             </Select.Popup>
@@ -69,6 +105,7 @@ export const RaceSelector = () => {
           </Select.Positioner>
         </Select.Portal>
       </Select.Root>
+      <RaceTraits race={current} reference={human} className={styles.traits} />
     </Field.Root>
   );
 };
