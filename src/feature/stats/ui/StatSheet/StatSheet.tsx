@@ -1,12 +1,9 @@
 import { useState } from 'react';
 
-import {
-  formatBonus,
-  useStatChanges,
-  useStatSheet,
-  type StatChange,
-} from '../../model';
+import { useStatChanges, useStatSheet, type StatChange } from '../../model';
 import styles from './StatSheet.module.css';
+
+import { formatStatChange, formatStatValue } from '@/domain';
 
 interface StatSheetProps {
   /** Build on screen: opening another one is not an edit to highlight. */
@@ -55,92 +52,116 @@ export const StatSheet = ({ buildKey }: StatSheetProps) => {
         {announcement}
       </p>
       <div className={styles.sheet}>
-        {groups.map((group) => (
-          <table key={group.id} className={styles.group}>
-            <thead>
-              <tr>
-                <th scope="col" className={styles.groupName}>
-                  {group.label}
-                </th>
-                <th
-                  scope="col"
-                  className={styles.columnName}
-                  title="Race et implants : la valeur utilisée pour les prérequis"
-                >
-                  Base
-                </th>
-                <th
-                  scope="col"
-                  className={styles.columnName}
-                  title="Équipement, kits et drogue"
-                >
-                  Bonus
-                </th>
-                <th scope="col" className={styles.columnName}>
-                  Total
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {group.lines.map((line) => {
-                const change = changes[line.stat];
-                if (!showsZeros && isZeroLine(line) && !change) return null;
-                return (
-                  <tr
-                    key={line.stat}
-                    className={styles.line}
-                    data-empty={line.total === 0 || undefined}
-                    {...changeAttributes(change)}
+        {groups.map((group) => {
+          // Every line folded: the column names would head nothing, and
+          // the group name takes the whole row.
+          const isFolded =
+            !showsZeros &&
+            group.lines.every(
+              (line) => isZeroLine(line) && !changes[line.stat],
+            );
+          return (
+            <table key={group.id} className={styles.group}>
+              <thead>
+                <tr>
+                  <th
+                    scope="col"
+                    className={styles.groupName}
+                    colSpan={isFolded ? 4 : undefined}
                   >
-                    <th
-                      scope="row"
-                      className={styles.label}
-                      title={
-                        line.label === line.fullLabel
-                          ? undefined
-                          : line.fullLabel
-                      }
-                    >
-                      {line.label}
-                      {change ? (
-                        <span
-                          key={change.id}
-                          className={styles.delta}
-                          aria-hidden="true"
-                        >
-                          {formatBonus(change.delta)}
-                        </span>
-                      ) : null}
-                    </th>
-                    <td className={styles.base}>{line.base}</td>
-                    <td className={styles.bonus} data-sign={signOf(line.bonus)}>
-                      {formatBonus(line.bonus)}
-                    </td>
-                    <td className={styles.total}>{line.total}</td>
-                  </tr>
-                );
-              })}
-              {zeroCountOf(group.lines) > 0 ? (
-                <tr className={styles.zeros}>
-                  <td colSpan={4}>
-                    <button
-                      type="button"
-                      className={styles.zerosToggle}
-                      aria-expanded={showsZeros}
-                      onClick={() => setShowsZeros((shows) => !shows)}
-                    >
-                      {showsZeros
-                        ? 'Replier les lignes à 0'
-                        : zeroCountOf(group.lines) === group.lines.length
-                          ? `Aucun bonus (${group.lines.length} lignes à 0)`
-                          : `${zeroCountOf(group.lines)} autres à 0`}
-                    </button>
-                  </td>
+                    {group.label}
+                  </th>
+                  {isFolded ? null : (
+                    <>
+                      <th
+                        scope="col"
+                        className={styles.columnName}
+                        title="Race et implants : la valeur utilisée pour les prérequis"
+                      >
+                        Base
+                      </th>
+                      <th
+                        scope="col"
+                        className={styles.columnName}
+                        title="Équipement, kits et drogue"
+                      >
+                        Bonus
+                      </th>
+                      <th scope="col" className={styles.columnName}>
+                        Total
+                      </th>
+                    </>
+                  )}
                 </tr>
-              ) : null}
-            </tbody>
-          </table>
-        ))}
+              </thead>
+              <tbody>
+                {group.lines.map((line) => {
+                  const change = changes[line.stat];
+                  if (!showsZeros && isZeroLine(line) && !change) return null;
+                  return (
+                    <tr
+                      key={line.stat}
+                      className={styles.line}
+                      data-empty={line.total === 0 || undefined}
+                      {...changeAttributes(change)}
+                    >
+                      <th
+                        scope="row"
+                        className={styles.label}
+                        title={
+                          line.label === line.fullLabel
+                            ? undefined
+                            : line.fullLabel
+                        }
+                      >
+                        {line.label}
+                        {change ? (
+                          <span
+                            key={change.id}
+                            className={styles.delta}
+                            aria-hidden="true"
+                          >
+                            {formatStatChange(line.stat, change.delta)}
+                          </span>
+                        ) : null}
+                      </th>
+                      <td className={styles.base}>
+                        {formatStatValue(line.stat, line.base)}
+                      </td>
+                      <td
+                        className={styles.bonus}
+                        data-sign={signOf(line.bonus)}
+                      >
+                        {formatStatChange(line.stat, line.bonus)}
+                      </td>
+                      <td className={styles.total}>
+                        {formatStatValue(line.stat, line.total)}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {zeroCountOf(group.lines) > 0 ? (
+                  <tr className={styles.zeros}>
+                    <td colSpan={4}>
+                      <button
+                        type="button"
+                        className={styles.zerosToggle}
+                        aria-expanded={showsZeros}
+                        onClick={() => setShowsZeros((shows) => !shows)}
+                      >
+                        {showsZeros
+                          ? 'Replier les lignes à 0'
+                          : zeroCountOf(group.lines) === group.lines.length
+                            ? `Aucun bonus (${group.lines.length} lignes à 0)`
+                            : `${zeroCountOf(group.lines)} autres à 0`}
+                      </button>
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          );
+        })}
       </div>
     </div>
   );

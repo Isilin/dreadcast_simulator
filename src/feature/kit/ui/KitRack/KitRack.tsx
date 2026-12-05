@@ -59,18 +59,6 @@ export const KitRack = ({
           {spotLabel}
           {activeItem ? <span> · {activeItem.name}</span> : null}
         </p>
-        {activeItem ? (
-          <p
-            className={styles.budget}
-            data-status={getTechBudgetStatus(remaining)}
-            title="Tech de l’équipement moins celle des kits installés"
-          >
-            Tech restante <strong>{remaining}</strong> / {activeItem.tech}
-            {getTechBudgetStatus(remaining) === 'spare' ? (
-              <span className={styles.spareNote}> · tech inutilisée</span>
-            ) : null}
-          </p>
-        ) : null}
       </div>
 
       {/* The item the kits go on stays in sight, with its tech as a gauge:
@@ -94,9 +82,17 @@ export const KitRack = ({
                 style={{ width: `${usedRatio * 100}%` }}
               />
             </span>
-            <span className={styles.tech}>
-              {used} de tech utilisés par les kits ·{' '}
+            {/* The tech said once, by the gauge: used, then what is left. */}
+            <span
+              className={styles.budget}
+              data-status={getTechBudgetStatus(remaining)}
+            >
+              Tech des kits <strong>{used}</strong> / {activeItem.tech} ·{' '}
               {remaining < 0 ? `${-remaining} en trop` : `${remaining} libres`}
+              {/* Unused room is news once kits are on, not before. */}
+              {kits.length > 0 && getTechBudgetStatus(remaining) === 'spare' ? (
+                <span className={styles.spareNote}> · tech inutilisée</span>
+              ) : null}
             </span>
           </div>
         </div>

@@ -111,11 +111,28 @@
   outline-offset: 2px;
 }
 
-/* One row of four tabs: the column is wide enough for it from 268px. */
+/* The tabs and the panel of the selected one fill the catalogue: the list
+   at the end keeps the scrolling. */
+.tabsRoot,
+.tabPanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tabPanel:focus-visible {
+  outline: none;
+}
+
+/* One row of tabs (three while no title exists): the column is wide
+   enough for four from 268px. */
 .modeTabs {
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-auto-columns: auto;
+  grid-auto-flow: column;
   gap: 4px;
+  margin-bottom: var(--space-2);
 }
 
 .modeTabs > * {
@@ -124,12 +141,41 @@
 
 @container catalogue (max-width: 268px) {
   .modeTabs {
+    grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.kitTab {
-  display: grid;
+/* Kits of a slot: the way back to its equipment, then what they go on. */
+.kitHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.kitBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 1px solid var(--action-primary);
+  border-radius: var(--small-radius);
+  color: var(--action-primary-strong);
+  background: var(--action-primary-muted);
+  font: 600 var(--type-caption)/1 var(--font-data);
+  cursor: pointer;
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 .search {
@@ -140,6 +186,39 @@
   border-radius: var(--small-radius);
   color: var(--text-primary);
   background: var(--surface-sunken);
+}
+
+/* The slot picked, and the step to the next one. */
+.slotRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.slotRow > .slotPicker {
+  flex: 1;
+  min-width: 0;
+}
+
+.nextSlot {
+  flex: none;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--small-radius);
+  color: var(--text-secondary);
+  background: var(--surface-sunken);
+  font: 600 var(--type-caption)/1 var(--font-data);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--action-primary);
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 .slotPicker {
@@ -478,23 +557,6 @@
     color: var(--text-secondary);
   }
 
-  .stackedBack {
-    flex: none;
-    min-height: 32px;
-    padding: 0 var(--space-3);
-    border: 1px solid var(--action-primary);
-    border-radius: var(--small-radius);
-    color: var(--action-primary-strong);
-    background: var(--action-primary-muted);
-    font: 600 var(--type-caption)/1 var(--font-data);
-    cursor: pointer;
-  }
-
-  .stackedBack:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-  }
-
   .grid:not([data-density='list']) {
     grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   }
@@ -525,6 +587,22 @@
 
 .emptyState p {
   margin: 0;
+}
+
+/* Where the searched name is: one button per slot, with its count. */
+.elsewhere {
+  margin-top: var(--space-3);
+}
+
+.emptyState .elsewhereLabel {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.elsewhereCount {
+  margin-left: var(--space-2);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .emptyActions {
@@ -561,5 +639,24 @@
 @media (min-width: 901px) and (max-height: 960px) {
   .filtersPanel {
     max-height: 25dvh;
+  }
+}
+
+/* A thumb, not a pointer: the controls of the catalogue reach 44px. */
+@media (pointer: coarse) {
+  .search,
+  .slotSelect,
+  .nextSlot,
+  .kitBack,
+  .sortSelect,
+  .filtersToggle,
+  .filtersReset,
+  .emptyAction {
+    min-height: 44px;
+  }
+
+  .densityButton {
+    width: 44px;
+    height: 40px;
   }
 }

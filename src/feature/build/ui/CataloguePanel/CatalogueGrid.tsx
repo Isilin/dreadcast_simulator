@@ -1,4 +1,5 @@
 import type { CatalogueDensity } from '../../model/catalogue-density';
+import type { SpotMatches } from '../../model/catalogue-search.rules';
 import {
   type CatalogueFilter,
   workbenchSlotLabels,
@@ -9,7 +10,7 @@ import { useCatalogueRoving } from './useCatalogueRoving';
 import type { ItemSpot } from '@/domain';
 import { CatalogueDrugModule, type Drug } from '@/feature/drug';
 import { CatalogueItem, getEquippedSpot, type Item } from '@/feature/item';
-import { CatalogueKitModule, canAffordKit, type Kit } from '@/feature/kit';
+import { CatalogueKitModule, type Kit, type KitSelection } from '@/feature/kit';
 import type { Prerequisite } from '@/feature/prerequisite';
 
 interface CatalogueGridProps {
@@ -25,6 +26,8 @@ interface CatalogueGridProps {
   meetsPrerequisites: (prerequisites: Prerequisite[] | undefined) => boolean;
   /** Tech left on the active item: kits costing more are refused. */
   remainingTech: number;
+  /** Kits on the active item, marked on their cards. */
+  installedKits?: KitSelection[];
   selectedDrugId: string | null;
   visibleDrugs: Drug[];
   visibleItems: Item[];
@@ -38,6 +41,9 @@ interface CatalogueGridProps {
   /** Filters narrow this list. */
   hasActiveFilters: boolean;
   onFiltersReset: () => void;
+  /** Other slots with items of the searched name, when this one has none. */
+  matchesElsewhere?: SpotMatches[];
+  onSelectSpot?: (spot: ItemSpot) => void;
 }
 
 export const CatalogueGrid = ({
@@ -51,6 +57,7 @@ export const CatalogueGrid = ({
   isDragging,
   meetsPrerequisites,
   remainingTech,
+  installedKits = [],
   selectedDrugId,
   visibleDrugs,
   visibleItems,
@@ -62,9 +69,9 @@ export const CatalogueGrid = ({
   onQueryClear,
   hasActiveFilters,
   onFiltersReset,
+  matchesElsewhere = [],
+  onSelectSpot,
 }: CatalogueGridProps) => {
-  const isKitUsable = (kit: Kit | undefined) =>
-    Boolean(kit && activeItem && canAffordKit(kit.tech, remainingTech));
   const cardCount =
     catalogueFilter === 'equipment'
       ? visibleItems.length
@@ -75,7 +82,8 @@ export const CatalogueGrid = ({
           : 0;
   const { gridRef, tabIndexOf, onFocus, onKeyDown } = useCatalogueRoving(
     cardCount,
-    (index) => catalogueFilter !== 'kits' || isKitUsable(visibleKits[index]),
+    // Every card is reachable: a kit that does not fit says why.
+    () => true,
     isDragging,
   );
 
@@ -129,6 +137,10 @@ export const CatalogueGrid = ({
               prerequisitesMet={meetsPrerequisites(kit.prerequisites)}
               tabIndex={tabIndexOf(index)}
               rovingIndex={index}
+              installedCount={
+                installedKits.find((selection) => selection.kit.id === kit.id)
+                  ?.number ?? 0
+              }
             />
           ))
         : null}
@@ -147,12 +159,33 @@ export const CatalogueGrid = ({
         // Names what emptied the list, with the way back.
         <div className={styles.emptyState}>
           <p>
-            {query
-              ? `Aucun élément ne correspond à « ${query.trim()} »${hasActiveFilters ? ' avec ces filtres' : ''}.`
-              : hasActiveFilters
-                ? 'Aucun élément ne correspond à ces filtres.'
-                : 'Aucun élément pour cet emplacement.'}
+            {query && catalogueFilter === 'equipment'
+              ? `Aucun équipement « ${query.trim()} » pour ${workbenchSlotLabels[activeSpot]}${hasActiveFilters ? ' avec ces filtres' : ''}.`
+              : query
+                ? `Aucun élément ne correspond à « ${query.trim()} »${hasActiveFilters ? ' avec ces filtres' : ''}.`
+                : hasActiveFilters
+                  ? 'Aucun élément ne correspond à ces filtres.'
+                  : 'Aucun élément pour cet emplacement.'}
           </p>
+          {/* The name exists, on another slot: one tap to go there. */}
+          {matchesElsewhere.length > 0 && onSelectSpot ? (
+            <div className={styles.elsewhere}>
+              <p className={styles.elsewhereLabel}>Trouvé sur</p>
+              <div className={styles.emptyActions}>
+                {matchesElsewhere.map(({ spot, count }) => (
+                  <button
+                    key={spot}
+                    type="button"
+                    className={styles.emptyAction}
+                    onClick={() => onSelectSpot(spot)}
+                  >
+                    {workbenchSlotLabels[spot]}
+                    <span className={styles.elsewhereCount}>{count}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           {query || hasActiveFilters ? (
             <div className={styles.emptyActions}>
               {query ? (

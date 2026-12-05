@@ -19,8 +19,8 @@ const SimilarBuildsButton = lazy(() =>
 interface InspectorPanelProps {
   /** Slot of the build on screen. */
   buildKey: string;
-  /** False when the profile has its own band above the catalogue (phones). */
-  showProfile?: boolean;
+  /** Out of view: phones show one panel at a time. */
+  hidden?: boolean;
 }
 
 /**
@@ -29,10 +29,14 @@ interface InspectorPanelProps {
  */
 export const InspectorPanel = ({
   buildKey,
-  showProfile = true,
+  hidden = false,
 }: InspectorPanelProps) => (
-  <aside className={styles.inspector} aria-label="Inspecteur du build">
-    {showProfile ? <ProfileSection /> : null}
+  <aside
+    className={styles.inspector}
+    aria-label="Inspecteur du build"
+    hidden={hidden}
+  >
+    <ProfileSection />
     <section
       id="statistiques"
       className={styles.stats}

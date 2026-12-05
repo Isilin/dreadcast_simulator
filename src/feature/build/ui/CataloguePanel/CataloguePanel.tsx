@@ -1,3 +1,4 @@
+import { Tabs } from '@base-ui/react/tabs';
 import { useMemo, useState } from 'react';
 
 import { useCatalogueDensity } from '../../model/catalogue-density';
@@ -8,28 +9,27 @@ import {
   EMPTY_KIT_FILTERS,
   getBonusStats,
 } from '../../model/catalogue-filters.rules';
-import {
-  CATALOGUE_ELEMENT_ID,
-  getSlotElement,
-  revealInStackedLayout,
-} from '../../model/stacked-layout';
+import { CATALOGUE_ELEMENT_ID } from '../../model/stacked-layout';
 import {
   type CatalogueFilter,
   type CatalogueTab,
+  getCatalogueTab,
   workbenchSlotLabels,
 } from '../../model/workbench.types';
+import { ModeTab } from '../ModeTab';
 import { CatalogueFilters } from './CatalogueFilters';
 import { CatalogueGrid } from './CatalogueGrid';
 import styles from './CataloguePanel.module.css';
 import { useCatalogueResults } from './useCatalogueResults';
 
 import type { ItemSpot } from '@/domain';
+import { formatStatChange } from '@/domain';
 import type { Drug } from '@/feature/drug';
 import { ImplantsPanel } from '@/feature/implant';
 import { isArmSpot, type Item, type ItemsState } from '@/feature/item';
 import type { Kit, KitSelection } from '@/feature/kit';
-import { formatBonus, type EditImpact } from '@/feature/stats';
-import { TitlesPanel } from '@/feature/title';
+import type { EditImpact } from '@/feature/stats';
+import { TitlesPanel, useTitlesAvailable } from '@/feature/title';
 import { GridIcon, ListIcon } from '@/ui/Icon';
 
 interface CataloguePanelProps {
@@ -60,7 +60,18 @@ interface CataloguePanelProps {
   isDragging: boolean;
   /** Nothing equipped yet: phones say how to start above the list. */
   isBuildEmpty?: boolean;
+  /** Back from the kits of a slot to its equipment. */
+  onKitClose: () => void;
+  /** Out of view: phones show one panel at a time. */
+  hidden?: boolean;
 }
+
+const catalogueTabs: { tab: CatalogueTab; label: string }[] = [
+  { tab: 'equipment', label: 'Équipement' },
+  { tab: 'drugs', label: 'Drogues' },
+  { tab: 'implants', label: 'Implants' },
+  { tab: 'titles', label: 'Titres' },
+];
 
 export const CataloguePanel = ({
   allItems,
@@ -86,6 +97,8 @@ export const CataloguePanel = ({
   editImpact = null,
   isDragging,
   isBuildEmpty = false,
+  onKitClose,
+  hidden = false,
 }: CataloguePanelProps) => {
   // One search per list: a name typed among the items found no drug, and
   // the empty drug list gave no way out.
@@ -108,6 +121,7 @@ export const CataloguePanel = ({
     visibleKits,
     visibleDrugs,
     catalogueCount,
+    matchesElsewhere,
     isCatalogueLoading,
     isCatalogueUnavailable,
     meetsPrerequisites,
@@ -145,6 +159,12 @@ export const CataloguePanel = ({
   // Implants and titles keep their own summary (installed, unlocked).
   const isListPanel =
     catalogueFilter === 'implants' || catalogueFilter === 'titles';
+  const activeTab = getCatalogueTab(catalogueFilter);
+  // No title in the catalogue: no tab for an empty list.
+  const hasTitles = useTitlesAvailable();
+  const tabs = catalogueTabs.filter(
+    ({ tab }) => tab !== 'titles' || hasTitles || activeTab === 'titles',
+  );
   // The last edit, while the list still targets the same slot (or the drug).
   const impact =
     editImpact &&
@@ -158,6 +178,7 @@ export const CataloguePanel = ({
       id={CATALOGUE_ELEMENT_ID}
       className={styles.catalogue}
       aria-label="Catalogue du build"
+      hidden={hidden}
     >
       <div className={styles.panelHeader}>
         <div>
@@ -196,132 +217,151 @@ export const CataloguePanel = ({
         )}
       </div>
 
-      <CatalogueFilters
-        activeSpot={activeSpot}
-        bonusStats={bonusStats}
-        catalogueFilter={catalogueFilter}
-        equipmentFilters={equipmentFilters}
-        items={items}
-        kitBonusStats={kitBonusStats}
-        kitFilters={kitFilters}
-        query={query}
-        onEquipmentFiltersChange={setEquipmentFilters}
-        onKitFiltersChange={setKitFilters}
-        onQueryChange={setQuery}
-        onQueryClear={clearQuery}
-        onSelectCatalogueTab={onSelectCatalogueTab}
-        onSelectEquipmentSpot={onSelectEquipmentSpot}
-      />
-      {/* Phones: the board, and its own start hint, are below the whole
+      <Tabs.Root
+        value={activeTab}
+        onValueChange={(tab) => onSelectCatalogueTab(tab as CatalogueTab)}
+        className={styles.tabsRoot}
+      >
+        <Tabs.List className={styles.modeTabs} aria-label="Catalogue">
+          {tabs.map(({ tab, label }) => (
+            <ModeTab
+              key={tab}
+              mode={tab}
+              // From the kits of a slot, its tab leads back to its equipment.
+              onClick={
+                tab === 'equipment' && catalogueFilter === 'kits'
+                  ? onKitClose
+                  : undefined
+              }
+            >
+              {label}
+            </ModeTab>
+          ))}
+        </Tabs.List>
+        {/* The content of the selected tab: search, filters and list. */}
+        <Tabs.Panel value={activeTab} className={styles.tabPanel} tabIndex={-1}>
+          <CatalogueFilters
+            activeSpot={activeSpot}
+            bonusStats={bonusStats}
+            catalogueFilter={catalogueFilter}
+            equipmentFilters={equipmentFilters}
+            items={items}
+            kitBonusStats={kitBonusStats}
+            kitFilters={kitFilters}
+            query={query}
+            onEquipmentFiltersChange={setEquipmentFilters}
+            onKitFiltersChange={setKitFilters}
+            onQueryChange={setQuery}
+            onQueryClear={clearQuery}
+            onSelectEquipmentSpot={onSelectEquipmentSpot}
+            onKitClose={onKitClose}
+          />
+          {/* Phones: the board, and its own start hint, are below the whole
           list. Said here instead, where the first item is picked. */}
-      {isBuildEmpty && catalogueFilter === 'equipment' ? (
-        <p className={styles.startHint}>
-          <strong>Pour commencer</strong>, choisissez l’emplacement, puis un
-          équipement : la barre ci-dessous montre ce qu’il change.
-        </p>
-      ) : null}
-      {/* Phones: the board is a long scroll away below this list. The bar
-          keeps what the list is for (and the tech left for kits) in view,
-          with the way back. Hidden when both sit side by side. */}
-      <div className={styles.stackedBar}>
-        {impact ? (
-          <span className={styles.impact}>
-            <span className={styles.impactLabel}>{impact.label}</span>
-            {impact.entries.length > 0 ? (
-              <span className={styles.impactDeltas}>
-                {impact.entries.map(
-                  ({ stat, shortLabel, fullLabel, delta }) => (
-                    <span
-                      key={stat}
-                      className={styles.impactDelta}
-                      data-sign={delta > 0 ? 'positive' : 'negative'}
-                    >
-                      <abbr title={fullLabel}>{shortLabel}</abbr>{' '}
-                      {formatBonus(delta)}
+          {isBuildEmpty && catalogueFilter === 'equipment' ? (
+            <p className={styles.startHint}>
+              <strong>Pour commencer</strong>, choisissez l’emplacement, puis un
+              équipement : la barre ci-dessous montre ce qu’il change.
+            </p>
+          ) : null}
+          {/* Phones: the board is another view. The bar keeps what the list is
+          for (and the tech left for kits) in view, and what the last pick
+          changed. Hidden when both sit side by side, and for implants and
+          titles, which keep their own summary. */}
+          {isListPanel ? null : (
+            <div className={styles.stackedBar}>
+              {impact ? (
+                <span className={styles.impact}>
+                  <span className={styles.impactLabel}>{impact.label}</span>
+                  {impact.entries.length > 0 ? (
+                    <span className={styles.impactDeltas}>
+                      {impact.entries.map(
+                        ({ stat, shortLabel, fullLabel, delta }) => (
+                          <span
+                            key={stat}
+                            className={styles.impactDelta}
+                            data-sign={delta > 0 ? 'positive' : 'negative'}
+                          >
+                            <abbr title={fullLabel}>{shortLabel}</abbr>{' '}
+                            {formatStatChange(stat, delta)}
+                          </span>
+                        ),
+                      )}
+                      {impact.changedCount > impact.entries.length ? (
+                        <span className={styles.impactMore}>
+                          +{impact.changedCount - impact.entries.length}
+                          <span className="visuallyHidden">
+                            {' '}
+                            autres statistiques
+                          </span>
+                        </span>
+                      ) : null}
                     </span>
-                  ),
-                )}
-                {impact.changedCount > impact.entries.length ? (
-                  <span className={styles.impactMore}>
-                    +{impact.changedCount - impact.entries.length}
-                    <span className="visuallyHidden"> autres statistiques</span>
-                  </span>
-                ) : null}
-              </span>
-            ) : (
-              <span className={styles.impactMore}>
-                Aucune statistique ne change
-              </span>
-            )}
-          </span>
-        ) : (
-          <span className={styles.stackedContext}>
-            {catalogueFilter === 'kits' && activeItem ? (
-              <>
-                Tech restante{' '}
-                <strong data-over={remainingTech < 0 || undefined}>
-                  {remainingTech}
-                </strong>{' '}
-                / {activeItem.tech}
-              </>
-            ) : catalogueFilter === 'drugs' ? (
-              'Emplacement drogue'
-            ) : (
-              workbenchSlotLabels[activeSpot]
-            )}
-          </span>
-        )}
-        <button
-          type="button"
-          className={styles.stackedBack}
-          onClick={() =>
-            revealInStackedLayout(
-              () =>
-                getSlotElement(
-                  catalogueFilter === 'drugs' ? 'drug' : activeSpot,
-                ),
-              'center',
-            )
-          }
-        >
-          Aller au poste
-        </button>
-      </div>
-      {catalogueFilter === 'implants' ? (
-        <div className={styles.listPanel}>
-          <ImplantsPanel />
-        </div>
-      ) : null}
-      {catalogueFilter === 'titles' ? (
-        <div className={styles.listPanel}>
-          <TitlesPanel />
-        </div>
-      ) : null}
-      {isListPanel ? null : (
-        <CatalogueGrid
-          activeItem={activeItem}
-          activeSpot={activeSpot}
-          catalogueCount={catalogueCount}
-          catalogueFilter={catalogueFilter}
-          density={density}
-          isCatalogueLoading={isCatalogueLoading}
-          isCatalogueUnavailable={isCatalogueUnavailable}
-          meetsPrerequisites={meetsPrerequisites}
-          remainingTech={remainingTech}
-          selectedDrugId={selectedDrugId}
-          visibleDrugs={visibleDrugs}
-          visibleItems={visibleItems}
-          visibleKits={visibleKits}
-          onActivateDrug={onActivateDrug}
-          onAddKit={onAddKit}
-          isDragging={isDragging}
-          onEquip={onEquip}
-          query={query}
-          onQueryClear={clearQuery}
-          hasActiveFilters={hasActiveFilters}
-          onFiltersReset={resetFilters}
-        />
-      )}
+                  ) : (
+                    <span className={styles.impactMore}>
+                      Aucune statistique ne change
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <span className={styles.stackedContext}>
+                  {catalogueFilter === 'kits' && activeItem ? (
+                    <>
+                      Tech restante{' '}
+                      <strong data-over={remainingTech < 0 || undefined}>
+                        {remainingTech}
+                      </strong>{' '}
+                      / {activeItem.tech}
+                    </>
+                  ) : catalogueFilter === 'drugs' ? (
+                    'Emplacement drogue'
+                  ) : (
+                    workbenchSlotLabels[activeSpot]
+                  )}
+                </span>
+              )}
+            </div>
+          )}
+          {catalogueFilter === 'implants' ? (
+            <div className={styles.listPanel}>
+              <ImplantsPanel />
+            </div>
+          ) : null}
+          {catalogueFilter === 'titles' ? (
+            <div className={styles.listPanel}>
+              <TitlesPanel />
+            </div>
+          ) : null}
+          {isListPanel ? null : (
+            <CatalogueGrid
+              activeItem={activeItem}
+              activeSpot={activeSpot}
+              catalogueCount={catalogueCount}
+              catalogueFilter={catalogueFilter}
+              density={density}
+              isCatalogueLoading={isCatalogueLoading}
+              isCatalogueUnavailable={isCatalogueUnavailable}
+              meetsPrerequisites={meetsPrerequisites}
+              remainingTech={remainingTech}
+              installedKits={kits}
+              selectedDrugId={selectedDrugId}
+              visibleDrugs={visibleDrugs}
+              visibleItems={visibleItems}
+              visibleKits={visibleKits}
+              onActivateDrug={onActivateDrug}
+              onAddKit={onAddKit}
+              isDragging={isDragging}
+              onEquip={onEquip}
+              query={query}
+              onQueryClear={clearQuery}
+              hasActiveFilters={hasActiveFilters}
+              onFiltersReset={resetFilters}
+              matchesElsewhere={matchesElsewhere}
+              onSelectSpot={onSelectEquipmentSpot}
+            />
+          )}
+        </Tabs.Panel>
+      </Tabs.Root>
     </aside>
   );
 };

@@ -1,26 +1,24 @@
+import { Tabs } from '@base-ui/react/tabs';
+
 import styles from './ModeTab.module.css';
 
 interface ModeTabProps<T extends string> {
-  activeMode: T;
   mode: T;
   children: string;
-  onChange: (mode: T) => void;
+  /** Also called on the selected tab: it can lead back to its own view. */
+  onClick?: () => void;
 }
 
+/**
+ * A tab of a Base UI Tabs.Root: arrow keys between the tabs, one stop in
+ * the Tab order, the panel named by the selected tab.
+ */
 export const ModeTab = <T extends string>({
-  activeMode,
   mode,
   children,
-  onChange,
+  onClick,
 }: ModeTabProps<T>) => (
-  <button
-    type="button"
-    role="tab"
-    aria-selected={activeMode === mode}
-    className={styles.tab}
-    data-active={activeMode === mode}
-    onClick={() => onChange(mode)}
-  >
+  <Tabs.Tab value={mode} className={styles.tab} onClick={onClick}>
     {children}
-  </button>
+  </Tabs.Tab>
 );

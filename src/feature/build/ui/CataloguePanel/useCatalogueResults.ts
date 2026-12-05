@@ -6,6 +6,11 @@ import {
   type EquipmentFilters,
   type KitFilters,
 } from '../../model/catalogue-filters.rules';
+import {
+  findQueryMatchesElsewhere,
+  matchesQuery as nameMatches,
+  normalizeQuery,
+} from '../../model/catalogue-search.rules';
 import type { CatalogueFilter } from '../../model/workbench.types';
 
 import type { ItemSpot } from '@/domain';
@@ -64,9 +69,8 @@ export const useCatalogueResults = ({
   const prerequisiteContext = usePrerequisiteContext();
   const meetsPrerequisites = (prerequisites: Prerequisite[] | undefined) =>
     arePrerequisitesMet(prerequisites, prerequisiteContext);
-  const deferredQuery = useDeferredValue(query.trim().toLocaleLowerCase());
-  const matchesQuery = (name: string) =>
-    name.toLocaleLowerCase().includes(deferredQuery);
+  const deferredQuery = useDeferredValue(normalizeQuery(query));
+  const matchesQuery = (name: string) => nameMatches(name, deferredQuery);
   const visibleItems = filterEquipment(
     (allItems ?? []).filter(
       (item) =>
@@ -98,6 +102,11 @@ export const useCatalogueResults = ({
       : catalogueFilter === 'kits'
         ? visibleKits.length
         : visibleDrugs.length;
+  // A name found on no item of this slot may be on another one: say where.
+  const matchesElsewhere =
+    catalogueFilter === 'equipment' && visibleItems.length === 0
+      ? findQueryMatchesElsewhere(allItems ?? [], deferredQuery, activeSpot)
+      : [];
   const isCatalogueLoading =
     (catalogueFilter === 'equipment' && areItemsLoading) ||
     (catalogueFilter === 'kits' && areKitsLoading) ||
@@ -112,6 +121,7 @@ export const useCatalogueResults = ({
     visibleKits,
     visibleDrugs,
     catalogueCount,
+    matchesElsewhere,
     isCatalogueLoading,
     isCatalogueUnavailable,
     meetsPrerequisites,

@@ -34,3 +34,14 @@
   text-decoration: none;
   cursor: help;
 }
+
+/* A comparison, not a bonus: no frame, only the colour of the move. */
+.effects[data-variant='delta'] {
+  gap: 2px var(--space-2);
+}
+
+.effects[data-variant='delta'] .effect {
+  padding: 0;
+  border: 0;
+  background: none;
+}

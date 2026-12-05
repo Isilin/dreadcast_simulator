@@ -1,7 +1,11 @@
 import styles from './WorkbenchWorkspace.module.css';
 
 import { useImplantsState } from '@/feature/implant';
-import { useTitleNames, useTitlesState } from '@/feature/title';
+import {
+  useTitleNames,
+  useTitlesAvailable,
+  useTitlesState,
+} from '@/feature/title';
 
 interface BuildExtrasProps {
   onOpenImplants: () => void;
@@ -22,6 +26,7 @@ export const BuildExtras = ({
   const implants = useImplantsState();
   const titleIds = useTitlesState();
   const titleNames = useTitleNames();
+  const hasTitles = useTitlesAvailable();
 
   const installedImplants = Object.entries(implants)
     .filter(([, level]) => level > 0)
@@ -34,9 +39,13 @@ export const BuildExtras = ({
         <span className={styles.extraLabel}>Implants</span>{' '}
         {listOrNone(installedImplants)}
       </button>
-      <button type="button" className={styles.extra} onClick={onOpenTitles}>
-        <span className={styles.extraLabel}>Titres</span> {listOrNone(titles)}
-      </button>
+      {/* No title in the catalogue: nothing to open, unless the build
+          still carries some. */}
+      {hasTitles || titles.length > 0 ? (
+        <button type="button" className={styles.extra} onClick={onOpenTitles}>
+          <span className={styles.extraLabel}>Titres</span> {listOrNone(titles)}
+        </button>
+      ) : null}
     </p>
   );
 };

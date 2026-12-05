@@ -65,7 +65,7 @@ export const slot = (page: Page, label: string) =>
 export const equipFirstItem = async (page: Page, label: string) => {
   await selectSlot(page, label);
   await page
-    .getByTitle(new RegExp(`^Équiper .+ sur ${label}$`))
+    .getByRole('button', { name: new RegExp(`Équiper sur ${label}$`) })
     .first()
     .click();
   await expect(slot(page, label)).not.toContainText('Aucun équipement');
@@ -122,9 +122,9 @@ export const accountBuilds = async (page: Page) => {
   }>;
 };
 
-/** Last save of the active slot landed: its date replaces "Vide". */
+/** Last save of the active slot landed: its time replaces "Pas encore enregistré". */
 export const expectSaved = async (page: Page) => {
   const status = page.getByRole('contentinfo').getByRole('tabpanel');
-  await expect(status).toContainText(/\d{2}\/\d{2}\/\d{4}/);
+  await expect(status).toContainText(/Enregistré .*\d{2}:\d{2}/);
   await expect(status).not.toContainText('Non sauvegardé');
 };

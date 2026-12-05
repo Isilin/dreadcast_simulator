@@ -59,6 +59,8 @@ interface WorkbenchWorkspaceProps {
   onDrugClear: () => void;
   onOpenImplants: () => void;
   onOpenTitles: () => void;
+  /** Out of view: phones show one panel at a time. */
+  hidden?: boolean;
 }
 
 export const WorkbenchWorkspace = ({
@@ -83,6 +85,7 @@ export const WorkbenchWorkspace = ({
   onDrugClear,
   onOpenImplants,
   onOpenTitles,
+  hidden = false,
 }: WorkbenchWorkspaceProps) => {
   const isKitView = catalogueFilter === 'kits';
   // Named in the publish dialog: a build published with them is a choice.
@@ -104,6 +107,7 @@ export const WorkbenchWorkspace = ({
       className={styles.workspace}
       aria-label="Atelier de build"
       tabIndex={-1}
+      hidden={hidden}
     >
       <header className={styles.header}>
         <div className={styles.titleGroup}>

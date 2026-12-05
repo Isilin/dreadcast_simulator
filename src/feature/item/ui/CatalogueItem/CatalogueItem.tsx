@@ -61,7 +61,6 @@ export const CatalogueItem = ({
         type="button"
         className={styles.select}
         onClick={() => onEquip(item)}
-        title={`Équiper ${item.name} sur ${spotLabel}`}
         {...listeners}
         tabIndex={tabIndex}
         data-catalogue-index={rovingIndex}
@@ -106,10 +105,12 @@ export const CatalogueItem = ({
               {changes.length > 0 ? null : ' : mêmes bonus'}
             </span>
             {changes.length > 0 ? (
-              <StatEffects effects={changes} inline />
+              <StatEffects effects={changes} inline variant="delta" />
             ) : null}
           </span>
         ) : null}
+        {/* Said, not shown: a native tooltip covered the comparison. */}
+        <span className="visuallyHidden"> · Équiper sur {spotLabel}</span>
       </button>
       {prerequisitesMet ? null : (
         <PrerequisiteWarning

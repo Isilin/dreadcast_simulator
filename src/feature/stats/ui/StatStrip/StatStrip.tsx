@@ -1,5 +1,7 @@
-import { formatBonus, useStatChanges, useStatSheet } from '../../model';
+import { useStatChanges, useStatSheet } from '../../model';
 import styles from './StatStrip.module.css';
+
+import { formatStatChange, formatStatValue } from '@/domain';
 
 interface StatStripProps {
   /** Build on screen: opening another one is not an edit to highlight. */
@@ -19,12 +21,13 @@ export const StatStrip = ({ buildKey }: StatStripProps) => {
     <section className={styles.strip} aria-label="Résumé des statistiques">
       <div className={styles.groups}>
         {groups.map((group) => {
-          // Combat bonuses are rare: eight zeros said nothing. Only the ones
-          // the build has, or a line saying there are none.
+          // Zeros said nothing (eight combat bonuses, "ÉTAT 0 · VIT 0"): only
+          // the lines the build has, or a line saying there are none. The
+          // attributes stay whole, the eight of them every character has.
           const lines =
-            group.id === 'combat'
-              ? group.lines.filter((line) => line.total !== 0)
-              : group.lines;
+            group.id === 'attributes'
+              ? group.lines
+              : group.lines.filter((line) => line.total !== 0);
           return (
             <div key={group.id} className={styles.group}>
               <span className={styles.groupName}>{group.label}</span>
@@ -63,14 +66,14 @@ export const StatStrip = ({ buildKey }: StatStripProps) => {
                           </span>
                         </dt>
                         <dd className={styles.value}>
-                          {line.total}
+                          {formatStatValue(line.stat, line.total)}
                           {change ? (
                             <span
                               key={change.id}
                               className={styles.delta}
                               aria-hidden="true"
                             >
-                              {formatBonus(change.delta)}
+                              {formatStatChange(line.stat, change.delta)}
                             </span>
                           ) : null}
                         </dd>

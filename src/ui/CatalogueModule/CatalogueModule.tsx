@@ -26,7 +26,13 @@ interface CatalogueModuleProps {
   note?: string;
   /** Longer explanation on hover. */
   title?: string;
+  /**
+   * Cannot be used now. The card stays in the Tab order and the arrow keys
+   * reach it, its note read with its name: a disabled button said nothing.
+   */
   disabled?: boolean;
+  /** Short mark over the card, e.g. "Posé ×2" for a kit already installed. */
+  badge?: string;
   /** Roving focus of the catalogue grid: 0 for the one stop, -1 otherwise. */
   tabIndex?: number;
   /** Position in the grid, for the arrow keys. */
@@ -46,6 +52,7 @@ export const CatalogueModule = ({
   note,
   title,
   disabled = false,
+  badge,
   tabIndex,
   rovingIndex,
   onClick,
@@ -70,8 +77,8 @@ export const CatalogueModule = ({
         className={styles.select}
         data-with-visual={Boolean(image)}
         data-noted={Boolean(note)}
-        onClick={onClick}
-        disabled={disabled}
+        onClick={disabled ? undefined : onClick}
+        aria-disabled={disabled || undefined}
         {...listeners}
         tabIndex={tabIndex}
         data-catalogue-index={rovingIndex}
@@ -92,7 +99,10 @@ export const CatalogueModule = ({
             }}
           />
         ) : null}
-        <span className={styles.name}>{name}</span>
+        <span className={styles.nameRow}>
+          <span className={styles.name}>{name}</span>
+          {badge ? <span className={styles.badge}>{badge}</span> : null}
+        </span>
         {detail ? <small className={styles.detail}>{detail}</small> : null}
         {note ? <small className={styles.note}>{note}</small> : null}
         {children}
