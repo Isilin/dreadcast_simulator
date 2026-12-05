@@ -97,35 +97,13 @@ interface UndoToastProps {
   onDismiss: () => void;
 }
 
-/** Ctrl+Z belongs to the field being typed in, not to the build. */
-const isTextEntry = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-
 /**
  * An edit made at once, with a few seconds to take it back: undo instead
- * of a confirmation for edits that are cheap to restore. Ctrl+Z (Cmd+Z)
- * undoes from anywhere on the page while it shows.
+ * of a confirmation for edits that are cheap to restore. Ctrl+Z (Cmd+Z) is
+ * handled by the page that owns the edits: it keeps working once the toast
+ * is gone.
  */
 export const UndoToast = ({ message, onUndo, onDismiss }: UndoToastProps) => {
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key.toLowerCase() !== 'z' ||
-        !(event.ctrlKey || event.metaKey) ||
-        event.shiftKey ||
-        event.altKey ||
-        isTextEntry(event.target)
-      )
-        return;
-      event.preventDefault();
-      onUndo();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onUndo]);
-
   return (
     <Toast
       message={message}

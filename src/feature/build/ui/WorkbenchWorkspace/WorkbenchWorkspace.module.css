@@ -68,6 +68,53 @@
   min-width: 0;
 }
 
+/* Undo and redo, beside the name of the build they act on. */
+.history {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.historyButton {
+  display: grid;
+  width: var(--control-height, 36px);
+  height: var(--control-height, 36px);
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--small-radius);
+  color: var(--text-primary);
+  background: var(--surface-sunken);
+  cursor: pointer;
+
+  & svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      border-color: var(--action-primary);
+      color: var(--action-primary-strong);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    color: var(--text-disabled);
+    cursor: not-allowed;
+  }
+
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 .buildName {
   flex: 1 1 auto;
   min-width: 160px;

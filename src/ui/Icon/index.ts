@@ -19,6 +19,7 @@ export * from './Share.icon';
 export * from './Snowflake.icon';
 export * from './Sun.icon';
 export * from './Trash.icon';
+export * from './Undo.icon';
 export * from './Upload.icon';
 export * from './Warning.icon';
 export * from './Wrench.icon';

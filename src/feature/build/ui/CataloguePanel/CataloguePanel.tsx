@@ -122,6 +122,7 @@ export const CataloguePanel = ({
     visibleDrugs,
     catalogueCount,
     matchesElsewhere,
+    isQueryStale,
     isCatalogueLoading,
     isCatalogueUnavailable,
     meetsPrerequisites,
@@ -369,6 +370,7 @@ export const CataloguePanel = ({
               hasActiveFilters={hasActiveFilters}
               onFiltersReset={resetFilters}
               matchesElsewhere={matchesElsewhere}
+              isQueryStale={isQueryStale}
               onSelectSpot={onSelectEquipmentSpot}
             />
           )}
