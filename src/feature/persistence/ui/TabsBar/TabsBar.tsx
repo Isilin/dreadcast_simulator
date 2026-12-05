@@ -19,7 +19,6 @@ const savedDayFormatter = new Intl.DateTimeFormat('fr-FR', {
   month: '2-digit',
 });
 
-/** The hour for a save made today, the day otherwise: fits a phone row. */
 const isToday = (date: Date) =>
   date.toDateString() === new Date().toDateString();
 
@@ -29,6 +28,7 @@ const formatSavedAt = (date: Date) =>
     ? `à ${savedTimeFormatter.format(date)}`
     : `le ${savedDayFormatter.format(date)} à ${savedTimeFormatter.format(date)}`;
 
+/** The hour for a save made today, the day otherwise: fits a phone row. */
 const formatShortSavedAt = (date: Date) =>
   isToday(date)
     ? savedTimeFormatter.format(date)
