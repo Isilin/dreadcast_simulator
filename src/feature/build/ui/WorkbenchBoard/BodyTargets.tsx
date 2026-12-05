@@ -62,8 +62,11 @@ export const BodyTargets = ({
   const { race, gender } = useProfileState();
 
   useLayoutEffect(() => {
-    const board = boardRef.current;
     const svg = svgRef.current;
+    // The board is the svg's parent. Its own ref is attached after this
+    // child's layout effect on a fresh mount (back from the kits view): read
+    // through it alone, the board was missing and no line was drawn.
+    const board = boardRef.current ?? svg?.parentElement ?? null;
     if (!board || !svg) return;
     const anchors = getSilhouetteAnchors(race, gender);
 

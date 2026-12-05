@@ -124,3 +124,10 @@
     min-height: 24px;
   }
 }
+
+/* A thumb, not a pointer: the kit entry reaches 40px. */
+@media (pointer: coarse) {
+  .button {
+    min-height: 40px;
+  }
+}

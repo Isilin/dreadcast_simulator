@@ -106,3 +106,10 @@
     zoom: 0.75;
   }
 }
+
+/* A logo drawn for a white page keeps a light ground on the dark theme. */
+:root:not([data-theme='light']) .plate {
+  padding: 2px;
+  border-radius: var(--small-radius);
+  background: color-mix(in srgb, var(--text-primary) 88%, transparent);
+}

@@ -1,14 +1,11 @@
 import { DndContext } from '@dnd-kit/core';
 import { useNavigate } from '@tanstack/react-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
-import {
-  getCatalogueElement,
-  revealInStackedLayout,
-  useStackedLayout,
-} from '../../model/stacked-layout';
+import { type StackedView, useStackedLayout } from '../../model/stacked-layout';
 import { useWorkbenchDnd } from '../../model/workbench-dnd.hook';
 import {
+  boardSlotOrder,
   type CatalogueFilter,
   type CatalogueTab,
   getFilterOnSpotFocus,
@@ -16,6 +13,7 @@ import {
 } from '../../model/workbench.types';
 import { CataloguePanel } from '../CataloguePanel';
 import { InspectorPanel, ProfileSection } from '../InspectorPanel';
+import { StackedViewNav } from '../StackedViewNav';
 import { WorkbenchDragOverlay } from '../WorkbenchDragOverlay';
 import { WorkbenchWorkspace } from '../WorkbenchWorkspace';
 import styles from './BuildWorkbench.module.css';
@@ -50,6 +48,12 @@ interface BuildWorkbenchProps {
   initialSlot?: number;
 }
 
+/** Shortcuts belong to the field being typed in, not to the workbench. */
+const isTextEntry = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable ||
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+
 export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const [activeSpot, setActiveSpot] = useState<ItemSpot>('head');
   const [catalogueFilter, setCatalogueFilter] =
@@ -73,8 +77,26 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const persistence = useBuildPersistence({ allItems, allKits, initialSlot });
   const navigate = useNavigate();
   const { guestMerge, dismissGuestMerge } = persistence;
-  // Phones: catalogue, board and inspector one under the other.
+  // Phones: catalogue, board and stats, one at a time.
   const isStacked = useStackedLayout();
+  const [stackedView, setStackedView] = useState<StackedView>('catalogue');
+  /**
+   * Phones: shows a panel, from its top or with an element of it in view.
+   * Wider, all of them are on screen already.
+   */
+  const showStackedView = (
+    view: StackedView,
+    getTarget?: () => Element | null,
+  ) => {
+    if (!isStacked) return;
+    setStackedView(view);
+    // After React has shown the panel.
+    requestAnimationFrame(() => {
+      const target = getTarget?.();
+      if (target) target.scrollIntoView({ block: 'center' });
+      else window.scrollTo({ top: 0 });
+    });
+  };
 
   const items = useItemsState();
   const { replaceItems, resetItem, setDamageBonus, setItem } =
@@ -134,7 +156,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const openKitPanel = (spot: ItemSpot) => {
     setActiveSpot(spot);
     setCatalogueFilter('kits');
-    revealInStackedLayout(getCatalogueElement);
+    showStackedView('catalogue');
   };
 
   const selectEquipmentSpot = (spot: ItemSpot) => {
@@ -148,10 +170,10 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     setCatalogueFilter(getFilterOnSpotFocus);
   };
 
-  /** Slot clicked on the board: on a phone, the catalogue is a screen up. */
+  /** Slot clicked on the board: on a phone, the catalogue takes over. */
   const activateSpot = (spot: ItemSpot) => {
     focusSpot(spot);
-    revealInStackedLayout(getCatalogueElement);
+    showStackedView('catalogue');
   };
 
   /**
@@ -173,7 +195,15 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     ];
     if (replacedNames.length === 1 && replacedNames[0] === item.name)
       return false;
-    offerUndo(`Remplacé : ${replacedNames.join(', ')}.`, () => {
+    // The kits stay on the slot: said, with the tech they now overrun.
+    const keptKits = getKitsState()[spot];
+    const keptCount = keptKits.reduce((sum, { number }) => sum + number, 0);
+    const overrun = -computeRemainingTech(item.tech, keptKits);
+    const kitNote =
+      keptCount === 0
+        ? ''
+        : ` ${keptCount} kit${keptCount > 1 ? 's' : ''} gardé${keptCount > 1 ? 's' : ''}${overrun > 0 ? `, ${overrun} de tech en trop` : ''}.`;
+    offerUndo(`Remplacé : ${replacedNames.join(', ')}.${kitNote}`, () => {
       const restoredItems = { ...getItemsState() };
       ItemSpotValue.forEach((entry) => {
         if (nextItems[entry] !== previousItems[entry])
@@ -196,9 +226,9 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
       setAnnouncement(
         `Équipé sur ${workbenchSlotLabels[equippedSpot]} : ${item.name}.`,
       );
-    // On a phone the page stays in the catalogue: its sticky bar shows what
-    // the item changed, so the next one can be tried at once. "Aller au
-    // poste" leads to the board.
+    // On a phone the catalogue stays on screen: its sticky bar shows what
+    // the item changed, so the next one can be tried at once. The bottom
+    // bar leads to the board.
   };
 
   /**
@@ -262,10 +292,10 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     if (!takeDrug(drug.id)) setAnnouncement(`Drogue active : ${drug.name}.`);
   };
 
-  /** A catalogue tab opened from the board: on a phone, a screen up. */
+  /** A catalogue tab opened from the board: on a phone, the catalogue. */
   const openCatalogueTab = (tab: CatalogueTab) => {
     selectCatalogueTab(tab);
-    revealInStackedLayout(getCatalogueElement);
+    showStackedView('catalogue');
   };
 
   const openDrugCatalogue = () => openCatalogueTab('drugs');
@@ -310,6 +340,52 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     setItem: placeItem,
   });
 
+  // Keys 1 to 7 pick a slot in the board order, "/" goes to the search.
+  // An effect event: the listener stays, the handler sees the latest state.
+  const onShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      draggedData !== null ||
+      isTextEntry(event.target) ||
+      // A dialog or bubble owns the keyboard while it is open.
+      document.querySelector('[role="dialog"]')
+    )
+      return;
+    const slotIndex = Number(event.key) - 1;
+    if (Number.isInteger(slotIndex) && boardSlotOrder[slotIndex]) {
+      event.preventDefault();
+      const spot = boardSlotOrder[slotIndex];
+      selectEquipmentSpot(spot);
+      showStackedView('catalogue');
+      setAnnouncement(`Emplacement : ${workbenchSlotLabels[spot]}.`);
+      return;
+    }
+    if (event.key === '/') {
+      event.preventDefault();
+      // Implants and titles have no search: the equipment has.
+      if (catalogueFilter === 'implants' || catalogueFilter === 'titles')
+        setCatalogueFilter('equipment');
+      showStackedView('catalogue');
+      const focusSearch = () =>
+        document.getElementById('item-catalogue-search')?.focus();
+      // On screen already, or once React has shown the equipment tab.
+      if (document.getElementById('item-catalogue-search')) focusSearch();
+      else setTimeout(focusSearch, 0);
+    }
+  });
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => onShortcut(event);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const isBuildEmpty =
+    ItemSpotValue.every((spot) => !items[spot]) && !selectedDrugId;
+  const equippedCount = ItemSpotValue.filter((spot) => items[spot]).length;
+
   return (
     <DndContext
       sensors={sensors}
@@ -330,15 +406,28 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
       <h1 className="visuallyHidden">Atelier de build</h1>
       {/* The catalogue comes first in the tab order: skip over it. */}
       <nav className={styles.skipLinks} aria-label="Accès rapide">
-        <a href="#poste-equipement" className={styles.skipLink}>
+        <a
+          href="#poste-equipement"
+          className={styles.skipLink}
+          onClick={() => showStackedView('board')}
+        >
           Aller au poste d’équipement
         </a>
-        <a href="#statistiques" className={styles.skipLink}>
+        <a
+          href="#statistiques"
+          className={styles.skipLink}
+          onClick={() => showStackedView('stats')}
+        >
           Aller aux statistiques
         </a>
       </nav>
       <div className={styles.workbench}>
-        {isStacked ? <ProfileSection variant="band" /> : null}
+        {/* Phones, first visit: the race sets the prerequisites and the base
+            stats, so it is chosen before the items. Later it waits in the
+            Stats view. */}
+        {isStacked && isBuildEmpty && stackedView === 'catalogue' ? (
+          <ProfileSection variant="band" />
+        ) : null}
         <CataloguePanel
           allItems={allItems}
           allKits={allKits}
@@ -362,9 +451,9 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           editImpact={editImpact.impact}
           onAddKit={addKitToActiveSpot}
           isDragging={draggedData !== null}
-          isBuildEmpty={
-            ItemSpotValue.every((spot) => !items[spot]) && !selectedDrugId
-          }
+          isBuildEmpty={isBuildEmpty}
+          onKitClose={() => setCatalogueFilter('equipment')}
+          hidden={isStacked && stackedView !== 'catalogue'}
         />
         <WorkbenchWorkspace
           persistence={persistence}
@@ -390,10 +479,11 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           onDrugClear={clearDrug}
           onOpenImplants={() => openCatalogueTab('implants')}
           onOpenTitles={() => openCatalogueTab('titles')}
+          hidden={isStacked && stackedView !== 'board'}
         />
         <InspectorPanel
           buildKey={persistence.active}
-          showProfile={!isStacked}
+          hidden={isStacked && stackedView !== 'stats'}
         />
       </div>
       <WorkbenchDragOverlay dragData={draggedData} />
@@ -434,7 +524,19 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
         />
       ) : null}
       <AppFooterPortal>
-        <TabsBar persistence={persistence} />
+        {isStacked ? (
+          <div className={styles.footerStack}>
+            <StackedViewNav
+              view={stackedView}
+              onChange={(view) => showStackedView(view)}
+              equippedCount={equippedCount}
+              slotCount={ItemSpotValue.length}
+            />
+            <TabsBar persistence={persistence} />
+          </div>
+        ) : (
+          <TabsBar persistence={persistence} />
+        )}
       </AppFooterPortal>
     </DndContext>
   );

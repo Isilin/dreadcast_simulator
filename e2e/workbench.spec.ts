@@ -25,7 +25,9 @@ test('a slot clicked after the drug slot shows the equipment again', async ({
   await expect(
     slot(page, 'Torse').getByRole('button', { name: 'Sélectionner Torse' }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTitle(/^Équiper .+ sur Torse$/).first()).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /Équiper sur Torse$/ }).first(),
+  ).toBeVisible();
   await expect(catalogueCards(page).first()).toBeVisible();
 });
 
@@ -34,7 +36,7 @@ test('equips an item from the catalogue by keyboard', async ({ page }) => {
   await selectSlot(page, 'Tête');
 
   // Enter on a card equips it, as a click does: no keyboard drag in between.
-  const card = page.getByTitle(/^Équiper .+ sur Tête$/).first();
+  const card = page.getByRole('button', { name: /Équiper sur Tête$/ }).first();
   await card.focus();
   await page.keyboard.press('Enter');
 
@@ -45,7 +47,7 @@ test('takes back a removed item with its undo', async ({ page }) => {
   await openWorkbench(page);
   await selectSlot(page, 'Torse');
   await page
-    .getByTitle(/^Équiper .+ sur Torse$/)
+    .getByRole('button', { name: /Équiper sur Torse$/ })
     .first()
     .click();
   const torse = slot(page, 'Torse');
@@ -62,7 +64,7 @@ test('takes back a removed item with its undo', async ({ page }) => {
 test('takes back a replaced item with Ctrl+Z', async ({ page }) => {
   await openWorkbench(page);
   await selectSlot(page, 'Tête');
-  const cards = page.getByTitle(/^Équiper .+ sur Tête$/);
+  const cards = page.getByRole('button', { name: /Équiper sur Tête$/ });
   await cards.nth(0).click();
   const tete = slot(page, 'Tête');
   await expect(tete).not.toContainText('Aucun équipement');

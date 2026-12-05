@@ -4,7 +4,6 @@ import {
   STAT_GROUPS,
   buildStatSheet,
   computeBaseStats,
-  formatBonus,
 } from './stat-sheet.rules';
 
 import { StatValues, type Stat } from '@/domain';
@@ -88,14 +87,16 @@ describe('buildStatSheet', () => {
     expect(
       combat?.lines.find(({ stat }) => stat === 'criticalCacChance')
         ?.shortLabel,
-    ).toBe('Crit. CaC');
+    ).toBe('CRIT CAC');
   });
 });
 
-describe('formatBonus', () => {
-  it('signs the bonus with a true minus sign', () => {
-    expect(formatBonus(8)).toBe('+8');
-    expect(formatBonus(-5)).toBe('−5');
-    expect(formatBonus(0)).toBe('');
+describe('stat groups', () => {
+  it('names the speed group apart from the vitality it was mistaken for', () => {
+    expect(
+      buildStatSheet(statsOf({}), statsOf({})).find(
+        ({ id }) => id === 'vitality',
+      )?.label,
+    ).toBe('Condition');
   });
 });

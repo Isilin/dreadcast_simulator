@@ -11,10 +11,6 @@ interface TabsBarProps {
   persistence: BuildPersistenceState;
 }
 
-const savedAtFormatter = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-});
 const savedTimeFormatter = new Intl.DateTimeFormat('fr-FR', {
   timeStyle: 'short',
 });
@@ -24,8 +20,17 @@ const savedDayFormatter = new Intl.DateTimeFormat('fr-FR', {
 });
 
 /** The hour for a save made today, the day otherwise: fits a phone row. */
+const isToday = (date: Date) =>
+  date.toDateString() === new Date().toDateString();
+
+/** "à 16:09" today, "le 04/12 à 16:09" before: the year said nothing. */
+const formatSavedAt = (date: Date) =>
+  isToday(date)
+    ? `à ${savedTimeFormatter.format(date)}`
+    : `le ${savedDayFormatter.format(date)} à ${savedTimeFormatter.format(date)}`;
+
 const formatShortSavedAt = (date: Date) =>
-  date.toDateString() === new Date().toDateString()
+  isToday(date)
     ? savedTimeFormatter.format(date)
     : savedDayFormatter.format(date);
 
@@ -73,9 +78,7 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
       const date = new Date(savedAt);
       return (
         <>
-          <span className={styles.long}>
-            Enregistré le {savedAtFormatter.format(date)}
-          </span>
+          <span className={styles.long}>Enregistré {formatSavedAt(date)}</span>
           <span className={styles.short}>
             Enregistré {formatShortSavedAt(date)}
           </span>
@@ -157,9 +160,10 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
             {storageMode === 'local' ? (
               <p>
                 Sans compte, ce navigateur garde un seul build : en commencer un
-                autre remplacerait celui-ci. Connectez-vous pour en garder
-                jusqu’à 5, synchronisés entre vos appareils ; celui-ci rejoindra
-                votre compte.
+                autre remplacerait celui-ci. Connectez-vous avec votre
+                personnage Dreadcast, comme sur les autres outils Dreadcast,
+                pour en garder jusqu’à 5, synchronisés entre vos appareils ;
+                celui-ci rejoindra votre compte.
               </p>
             ) : (
               <p>

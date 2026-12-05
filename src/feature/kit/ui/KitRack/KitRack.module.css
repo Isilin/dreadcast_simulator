@@ -30,10 +30,6 @@
 }
 
 .budget {
-  margin: 0;
-  padding: 4px var(--space-2);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--small-radius);
   color: var(--text-secondary);
   font: 600 var(--type-caption)/1.2 var(--font-data);
 }
@@ -41,10 +37,6 @@
 .budget strong {
   font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
-}
-
-.budget[data-status='over'] {
-  border-color: var(--status-danger);
 }
 
 .budget[data-status='over'] strong {

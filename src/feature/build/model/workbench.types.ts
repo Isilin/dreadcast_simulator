@@ -18,6 +18,13 @@ export const workbenchSlotLabels: Record<ItemSpot, string> = {
 export const bodySlots: ItemSpot[] = ['head', 'chest', 'legs', 'feet'];
 export const weaponSlots: ItemSpot[] = ['leftArm', 'rightArm', 'secondary'];
 
+/** The slots in the order the board shows them: lists and shortcuts follow it. */
+export const boardSlotOrder: ItemSpot[] = [...bodySlots, ...weaponSlots];
+
+/** The slot after this one on the board, back to the first after the last. */
+export const getNextSlot = (spot: ItemSpot): ItemSpot =>
+  boardSlotOrder[(boardSlotOrder.indexOf(spot) + 1) % boardSlotOrder.length];
+
 export const getCatalogueTab = (filter: CatalogueFilter): CatalogueTab =>
   filter === 'kits' ? 'equipment' : filter;
 

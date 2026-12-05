@@ -5,10 +5,27 @@
   color: var(--text-secondary);
   background: var(--surface-sunken);
   font: 600 var(--type-caption)/1 var(--font-data);
+  cursor: pointer;
 }
 
-.tab[data-active='true'] {
+.tab:hover {
+  color: var(--text-primary);
+}
+
+.tab[aria-selected='true'] {
   border-color: var(--action-primary);
   color: var(--action-primary-strong);
   background: var(--action-primary-muted);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* A thumb, not a pointer: the tabs reach the 44px target. */
+@media (pointer: coarse) {
+  .tab {
+    min-height: 44px;
+  }
 }

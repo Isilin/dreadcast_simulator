@@ -51,6 +51,14 @@ const GLOSSARY: GlossaryEntry[] = [
   },
 ];
 
+/** The workbench shortcuts (BuildWorkbench, UndoToast, catalogue grid). */
+const SHORTCUTS = [
+  { keys: '1 à 7', action: 'Choisir un emplacement, dans l’ordre du poste' },
+  { keys: '/', action: 'Aller à la recherche du catalogue' },
+  { keys: 'Flèches', action: 'Parcourir le catalogue et ses onglets' },
+  { keys: 'Ctrl+Z', action: 'Annuler le dernier retrait ou remplacement' },
+];
+
 /**
  * "?" in the header: how the workbench works and the words it uses, one
  * click away from any page.
@@ -111,6 +119,22 @@ export const HelpButton = () => (
                 <div key={tag} className={styles.abbreviation}>
                   <dt>{tag}</dt>
                   <dd>{label}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section aria-labelledby="help-shortcuts">
+            <h3 id="help-shortcuts" className={styles.heading}>
+              Raccourcis clavier
+            </h3>
+            <dl className={styles.abbreviations}>
+              {SHORTCUTS.map(({ keys, action }) => (
+                <div key={keys} className={styles.abbreviation}>
+                  <dt>
+                    <kbd>{keys}</kbd>
+                  </dt>
+                  <dd>{action}</dd>
                 </div>
               ))}
             </dl>

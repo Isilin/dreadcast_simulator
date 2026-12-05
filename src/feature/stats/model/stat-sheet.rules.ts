@@ -26,7 +26,8 @@ export const STAT_GROUPS = [
   },
   {
     id: 'vitality',
-    label: 'Vitalité',
+    // Not "Vitalité": its Vitesse line read as VIT for vitalité.
+    label: 'Condition',
     stats: ['health', 'stamina', 'integrity', 'speed'],
   },
   {
@@ -59,28 +60,13 @@ const SHEET_LABELS: Partial<Record<Stat, string>> = {
 export const getStatSheetLabel = (stat: Stat): string =>
   SHEET_LABELS[stat] ?? StatValues[stat].label;
 
-/**
- * Readable names for the compact readout, where the combat codes (CD, CCC,
- * CHD…) meant nothing to a player; attributes keep their in-game codes.
- */
-const SHORT_LABELS: Partial<Record<Stat, string>> = {
-  cacDamage: 'CaC',
-  criticalCacChance: 'Crit. CaC',
-  criticalCacDamage: 'Dég. crit. CaC',
-  hitDamages: 'Tir',
-  criticalHitDamage: 'Dég. crit. Tir',
-  hitRating: 'Toucher',
-  raceDamage: 'Races',
-  teamHeal: 'Soin équipe',
-};
-
 export interface StatLine {
   stat: Stat;
   /** Name shown in the row. */
   label: string;
   /** Name of the domain, for tooltips and assistive technologies. */
   fullLabel: string;
-  /** Short name for the compact readout: FOR, AGI… or "Crit. CaC". */
+  /** The stat's tag, as on the chips: FOR, AGI… or "CRIT CAC". */
   shortLabel: string;
   /** Race and implants: the "pure" value the prerequisites are checked on. */
   base: number;
@@ -125,15 +111,9 @@ export const buildStatSheet = (
       stat,
       label: getStatSheetLabel(stat),
       fullLabel: StatValues[stat].label,
-      shortLabel: SHORT_LABELS[stat] ?? StatValues[stat].tag,
+      shortLabel: StatValues[stat].tag,
       base: bases[stat],
       bonus: totals[stat] - bases[stat],
       total: totals[stat],
     })),
   }));
-
-/** Signed bonus with a true minus sign; nothing when it is zero. */
-export const formatBonus = (bonus: number): string => {
-  if (bonus === 0) return '';
-  return bonus > 0 ? `+${bonus}` : `−${Math.abs(bonus)}`;
-};

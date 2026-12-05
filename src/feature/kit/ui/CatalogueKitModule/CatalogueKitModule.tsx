@@ -26,6 +26,8 @@ interface CatalogueKitModuleProps {
   tabIndex?: number;
   /** Position in the grid, for the arrow keys. */
   rovingIndex?: number;
+  /** Copies of this kit already on the item. */
+  installedCount?: number;
   onAdd: () => void;
 }
 
@@ -36,6 +38,7 @@ export const CatalogueKitModule = ({
   prerequisitesMet = true,
   tabIndex,
   rovingIndex,
+  installedCount = 0,
   onAdd,
 }: CatalogueKitModuleProps) => {
   const isTooExpensive = !disabled && !canAffordKit(kit.tech, remainingTech);
@@ -45,6 +48,7 @@ export const CatalogueKitModule = ({
       id={`module-kit-catalogue-${kit.id}`}
       dragData={{ kind: 'kit', kit }}
       name={formatKitName(kit.name)}
+      badge={installedCount > 0 ? `Posé ×${installedCount}` : undefined}
       detail={
         kit.damageBonus === 0
           ? `Tech ${kit.tech}`

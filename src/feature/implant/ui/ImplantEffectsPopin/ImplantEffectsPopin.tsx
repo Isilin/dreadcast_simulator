@@ -4,15 +4,8 @@ import { computeImplantLevelValue } from '../../model/implant.rules';
 import type { Implant } from '../../model/implant.types';
 import styles from './ImplantEffectsPopin.module.css';
 
-import { StatValues } from '@/domain';
+import { formatStatChange, StatValues } from '@/domain';
 import { Popover } from '@/ui/Popover';
-
-const valueFormatter = new Intl.NumberFormat('fr-FR', {
-  maximumFractionDigits: 3,
-});
-
-const formatBonus = (value: number): string =>
-  value > 0 ? `+${valueFormatter.format(value)}` : valueFormatter.format(value);
 
 interface ImplantEffectsPopinProps {
   implant: Implant;
@@ -37,6 +30,10 @@ export const ImplantEffectsPopin = ({
     implant.valuePerLevel.some((value) => value !== 0);
   const currentValue = computeImplantLevelValue(implant, level);
   const levels = Array.from({ length: implant.levelMax }, (_, i) => i + 1);
+  // Rates read as percentages (+0,5 %), counts as counts (+5).
+  const stat = implant.attributes[0];
+  const formatBonus = (value: number) =>
+    stat ? formatStatChange(stat, value) || '0' : String(value);
 
   return (
     // A tap opens it too: a tooltip never showed on a touch screen.

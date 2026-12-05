@@ -73,11 +73,13 @@
 
 /* Side-by-side panels fill the screen down to the footer: centred above
    it, the toast covered the board's last line (Implants, Titres). It sits
-   in the footer's left part instead, over the partner logos. */
+   in the footer's right part instead, over the project's own links: the
+   partner logos on the left stay in view. */
 @media (min-width: 901px) {
   .toast {
+    right: clamp(var(--space-3), 3vw, var(--space-6));
     bottom: var(--space-1);
-    left: clamp(var(--space-3), 3vw, var(--space-6));
+    left: auto;
     max-width: min(480px, calc(50vw - 12rem));
     transform: none;
     animation-name: toastInFooter;

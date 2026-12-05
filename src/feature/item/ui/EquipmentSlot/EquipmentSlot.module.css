@@ -119,6 +119,18 @@
   color: var(--text-secondary);
 }
 
+/* An empty slot is a place to fill, not a value: a visible outline, a
+   quiet line, a shorter box. */
+.summary[data-empty='true'] {
+  padding-block: var(--space-1);
+  border-color: var(--border-strong);
+}
+
+.summary[data-empty='true'] strong {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
 .visual {
   width: 40px;
   height: 40px;
@@ -270,5 +282,15 @@
 @media (max-height: 740px) {
   .effects {
     display: none;
+  }
+}
+
+/* A thumb, not a pointer: the remove button reaches 40px and stands apart
+   from the kit entry, so a tap on one never lands on the other. */
+@media (pointer: coarse) {
+  .actions {
+    --remove-button-size: 40px;
+
+    gap: var(--space-3);
   }
 }

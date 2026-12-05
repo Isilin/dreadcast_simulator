@@ -11,7 +11,15 @@ import vertigoLogo from '@/assets/vertigo.webp';
 
 const LOGO_HEIGHT = 32;
 
-const PARTNERS = [
+interface Partner {
+  label: string;
+  href: string;
+  logo: string;
+  width: number;
+  plate?: boolean;
+}
+
+const PARTNERS: Partner[] = [
   {
     label: 'Kessler Industries',
     href: 'https://www.dreadcast.net/Forum/2-157189-k24---essler-industries?1',
@@ -29,6 +37,9 @@ const PARTNERS = [
     href: 'https://www.dreadcast.net/Forum/2-157189-k24---essler-industries?1',
     logo: nomuraLogo,
     width: 47,
+    // A dark mark drawn for a white page: on the dark theme it sits on a
+    // light plate, or it disappears into the footer.
+    plate: true,
   },
 ];
 
@@ -39,14 +50,14 @@ interface AppFooterProps {
 
 const PartnerLinks = ({ className }: { className: string }) => (
   <nav className={className} aria-label="Partenaires">
-    {PARTNERS.map(({ label, href, logo, width }) => (
+    {PARTNERS.map(({ label, href, logo, width, plate }) => (
       <a
         key={label}
         href={href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={label}
-        className={styles.link}
+        className={plate ? `${styles.link} ${styles.plate}` : styles.link}
       >
         <UiImage
           src={logo}

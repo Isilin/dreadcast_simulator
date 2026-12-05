@@ -6,7 +6,11 @@ import {
   computeImplantLevelValue,
   computeImplantsCount,
   describeImplantEffect,
+  EMPTY_IMPLANT_FILTERS,
+  filterImplants,
+  getImplantStats,
 } from './implant.rules';
+import type { Implant } from './implant.types';
 
 const genie = { name: 'Génie' as const, levelMax: 3 };
 
@@ -64,5 +68,58 @@ describe('describeImplantEffect', () => {
     expect(
       describeImplantEffect({ attributes: [], valuePerLevel: [0] }, 1),
     ).toBe('Effet non simulé');
+  });
+});
+
+describe('filterImplants', () => {
+  const implant = (
+    name: Implant['name'],
+    attributes: Implant['attributes'],
+    valuePerLevel: number[],
+  ): Implant => ({ id: 0, name, levelMax: 5, attributes, valuePerLevel });
+  const genie = implant('Génie', ['computing'], [0, 0]);
+  const brute = implant('Brute', ['strength', 'robustness'], [4, 8]);
+  const geek = implant('Geek', ['computing'], [5, 10]);
+  const all = [genie, brute, geek];
+
+  it('puts the implants without a simulated effect last', () => {
+    expect(
+      filterImplants(all, EMPTY_IMPLANT_FILTERS, {}).map(({ name }) => name),
+    ).toEqual(['Brute', 'Geek', 'Génie']);
+  });
+
+  it('finds an implant by its name or by a stat it boosts', () => {
+    const search = (query: string) =>
+      filterImplants(all, { ...EMPTY_IMPLANT_FILTERS, query }, {}).map(
+        ({ name }) => name,
+      );
+    expect(search('bru')).toEqual(['Brute']);
+    expect(search('rés')).toEqual(['Brute']);
+    expect(search('FOR')).toEqual(['Brute']);
+  });
+
+  it('keeps one stat, or the installed implants only', () => {
+    expect(
+      filterImplants(
+        all,
+        { ...EMPTY_IMPLANT_FILTERS, stat: 'computing' },
+        {},
+      ).map(({ name }) => name),
+    ).toEqual(['Geek', 'Génie']);
+    expect(
+      filterImplants(
+        all,
+        { ...EMPTY_IMPLANT_FILTERS, installedOnly: true },
+        { Geek: 2 },
+      ).map(({ name }) => name),
+    ).toEqual(['Geek']);
+  });
+
+  it('lists the stats some implant boosts', () => {
+    expect(getImplantStats(all)).toEqual([
+      'strength',
+      'robustness',
+      'computing',
+    ]);
   });
 });

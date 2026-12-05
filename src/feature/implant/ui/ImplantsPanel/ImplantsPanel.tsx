@@ -1,8 +1,13 @@
+import { useMemo, useState } from 'react';
+
 import {
+  EMPTY_IMPLANT_FILTERS,
   MAX_IMPLANTS,
   computeImplantLevelCap,
   computeImplantsCount,
   describeImplantEffect,
+  filterImplants,
+  getImplantStats,
 } from '../../model/implant.rules';
 import {
   useImplantsActions,
@@ -14,6 +19,7 @@ import { ImplantEffectsPopin } from '../ImplantEffectsPopin';
 import { THUMBS } from '../ImplantIcon/thumbs';
 import styles from './ImplantsPanel.module.css';
 
+import { StatValues, type Stat } from '@/domain';
 import { MinusIcon, PlusIcon, UiImage } from '@/ui';
 
 interface ImplantRowProps {
@@ -56,10 +62,24 @@ const ImplantRow = ({ implant, level, cap, onChange }: ImplantRowProps) => (
       >
         <MinusIcon />
       </button>
-      <span className={styles.level} aria-live="polite">
-        {level}
-        <span className={styles.levelMax}>/{implant.levelMax}</span>
-      </span>
+      {/* Straight to a level: Brute 8 was eight taps on the +. */}
+      <label className={styles.level}>
+        <span className="visuallyHidden">Niveau de {implant.name}</span>
+        <select
+          className={styles.levelSelect}
+          value={level}
+          onChange={(event) => onChange(Number(event.target.value))}
+        >
+          {Array.from({ length: implant.levelMax + 1 }, (_, value) => (
+            <option key={value} value={value} disabled={value > cap}>
+              {value}
+            </option>
+          ))}
+        </select>
+        <span className={styles.levelMax} aria-hidden="true">
+          /{implant.levelMax}
+        </span>
+      </label>
       <button
         type="button"
         className={styles.step}
@@ -86,6 +106,11 @@ export const ImplantsPanel = () => {
   const levels = useImplantsState();
   const { setImplant } = useImplantsActions();
   const count = computeImplantsCount(levels);
+  const [filters, setFilters] = useState(EMPTY_IMPLANT_FILTERS);
+  const stats = useMemo(() => getImplantStats(implants), [implants]);
+  const visibleImplants = filterImplants(implants, filters, levels);
+  const isFiltered =
+    filters.query !== '' || filters.stat !== null || filters.installedOnly;
 
   return (
     <div className={styles.panel}>
@@ -115,6 +140,52 @@ export const ImplantsPanel = () => {
         Un personnage porte {MAX_IMPLANTS} niveaux au plus, tous implants
         confondus ; chaque implant a aussi son propre maximum (n/max).
       </p>
+      {/* About fifty implants: found by name or by the stat they boost. */}
+      <div className={styles.filters}>
+        <label className="visuallyHidden" htmlFor="implant-search">
+          Rechercher un implant
+        </label>
+        <input
+          id="implant-search"
+          type="search"
+          className={styles.search}
+          value={filters.query}
+          placeholder="Nom ou statistique"
+          onChange={(event) =>
+            setFilters({ ...filters, query: event.target.value })
+          }
+        />
+        <label className={styles.statPicker}>
+          <span className="visuallyHidden">Statistique</span>
+          <select
+            className={styles.statSelect}
+            value={filters.stat ?? ''}
+            onChange={(event) =>
+              setFilters({
+                ...filters,
+                stat: (event.target.value || null) as Stat | null,
+              })
+            }
+          >
+            <option value="">Toutes les stats</option>
+            {stats.map((stat) => (
+              <option key={stat} value={stat}>
+                {StatValues[stat].label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={styles.installed}>
+          <input
+            type="checkbox"
+            checked={filters.installedOnly}
+            onChange={(event) =>
+              setFilters({ ...filters, installedOnly: event.target.checked })
+            }
+          />
+          Installés
+        </label>
+      </div>
       {status === 'pending' ? (
         <p className={styles.message}>Chargement des implants...</p>
       ) : null}
@@ -124,7 +195,7 @@ export const ImplantsPanel = () => {
         </p>
       ) : null}
       <ul className={styles.list}>
-        {implants.map((implant) => (
+        {visibleImplants.map((implant) => (
           <ImplantRow
             key={implant.name}
             implant={implant}
@@ -134,6 +205,18 @@ export const ImplantsPanel = () => {
           />
         ))}
       </ul>
+      {status === 'success' && visibleImplants.length === 0 && isFiltered ? (
+        <div className={styles.empty}>
+          <p className={styles.message}>Aucun implant ne correspond.</p>
+          <button
+            type="button"
+            className={styles.emptyAction}
+            onClick={() => setFilters(EMPTY_IMPLANT_FILTERS)}
+          >
+            Tout afficher
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 };
