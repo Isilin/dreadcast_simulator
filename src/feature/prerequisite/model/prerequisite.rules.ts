@@ -61,7 +61,7 @@ export const formatPrerequisite = (
     case 'stat':
       // "base": race and implants, the value the game checks (the stat sheet
       // shows the same base next to the total).
-      return `${StatValues[prerequisite.property].label} ${prerequisite.value} (base ${context.pureStats[prerequisite.property]})`;
+      return `${StatValues[prerequisite.property].label} ${context.pureStats[prerequisite.property]}/${prerequisite.value} (base)`;
     case 'title':
       return `Titre : ${titleNames[prerequisite.titleId] ?? prerequisite.titleId}`;
     case 'implant':
@@ -73,15 +73,20 @@ export const formatPrerequisite = (
 
 /**
  * The short form, for a catalogue card where a tooltip is out of reach of a
- * thumb: "AGI 120", "titre Libérateur", "implant Enragé", "Gnoll ou Kobold".
+ * thumb: "AGI 100/120 (base)", "titre Libérateur", "implant Enragé", "Gnoll
+ * ou Kobold". With the base stats, a stat says where the character stands:
+ * only the base counts, the equipment worn does not help.
  */
 export const formatPrerequisiteShort = (
   prerequisite: Prerequisite,
   titleNames: Record<string, string>,
+  pureStats?: PrerequisiteContext['pureStats'],
 ): string => {
   switch (prerequisite.kind) {
     case 'stat':
-      return `${StatValues[prerequisite.property].tag} ${prerequisite.value}`;
+      return pureStats
+        ? `${StatValues[prerequisite.property].tag} ${pureStats[prerequisite.property]}/${prerequisite.value} (base)`
+        : `${StatValues[prerequisite.property].tag} ${prerequisite.value}`;
     case 'title':
       return `titre ${titleNames[prerequisite.titleId] ?? prerequisite.titleId}`;
     case 'implant':

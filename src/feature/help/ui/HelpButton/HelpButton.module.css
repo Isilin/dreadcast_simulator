@@ -81,3 +81,30 @@
     gap: 0;
   }
 }
+
+/* Twenty short names: two or three columns of tag and name. */
+.abbreviations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.abbreviation {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+
+  & dt {
+    color: var(--action-primary-strong);
+    font: 600 var(--type-caption)/1.4 var(--font-data);
+    letter-spacing: 0.04em;
+  }
+
+  & dd {
+    margin: 0;
+    font: 400 var(--type-caption)/1.4 var(--font-data);
+    text-wrap: pretty;
+  }
+}

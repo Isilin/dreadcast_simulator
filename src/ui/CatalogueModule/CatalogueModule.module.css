@@ -149,3 +149,9 @@
   > :not(.visual, .grip) {
   grid-column: 2;
 }
+
+/* Until the picture arrives, its place shows: no blank hole in the card. */
+.visual:not([data-loaded]) {
+  border-radius: var(--small-radius);
+  background: var(--surface-sunken);
+}

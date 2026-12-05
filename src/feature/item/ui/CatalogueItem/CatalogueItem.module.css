@@ -38,7 +38,15 @@
   object-fit: contain;
 }
 
+.nameRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
 .name {
+  min-width: 0;
   overflow: hidden;
   font: 600 var(--type-caption)/1.2 var(--font-data);
   text-overflow: ellipsis;
@@ -182,4 +190,39 @@
 
 .select:focus-visible .compare {
   display: grid;
+}
+
+/* No hover on a touch screen: the difference is part of the card, under
+   its effects. */
+@media (hover: none) {
+  .compare {
+    position: static;
+    display: grid;
+    margin: var(--space-1) calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
+  }
+}
+
+/* A list row compares at a glance: the difference stays on its last line. */
+:global([data-density='list']) .compare {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+:global([data-density='list']) .equipped {
+  position: static;
+  flex: none;
+  padding-block: 1px;
+}
+
+/* Until the picture arrives, its place shows: no blank hole in the card. */
+.select img:not([data-loaded]) {
+  border-radius: var(--small-radius);
+  background: var(--surface-sunken);
 }

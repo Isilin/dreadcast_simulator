@@ -127,7 +127,7 @@ describe('formatPrerequisite', () => {
 
   it('shows the required and the current stat', () => {
     expect(formatPrerequisite(agility50, context, {})).toBe(
-      'Agilité 50 (base 32)',
+      'Agilité 32/50 (base)',
     );
   });
 
@@ -156,6 +156,9 @@ describe('formatPrerequisite', () => {
 describe('formatPrerequisiteShort', () => {
   it('fits a card: stat code and value, title, implant, races', () => {
     expect(formatPrerequisiteShort(agility50, {})).toBe('AGI 50');
+    expect(
+      formatPrerequisiteShort(agility50, {}, buildContext().pureStats),
+    ).toBe('AGI 32/50 (base)');
     expect(
       formatPrerequisiteShort(liberateur, { liberateur: 'Libérateur' }),
     ).toBe('titre Libérateur');

@@ -17,17 +17,26 @@ interface KitFiltersPanelProps {
   /** Stats given as a bonus by the kit catalogue. */
   bonusStats: Stat[];
   filters: KitFilters;
+  /** A name is searched: the reset clears it too. */
+  hasQuery: boolean;
   onChange: (filters: KitFilters) => void;
+  onQueryClear: () => void;
 }
 
 export const KitFiltersPanel = ({
   bonusStats,
   filters,
+  hasQuery,
   onChange,
+  onQueryClear,
 }: KitFiltersPanelProps) => (
   <FiltersDisclosure
     activeCount={countActiveKitFilters(filters)}
-    onReset={() => onChange(EMPTY_KIT_FILTERS)}
+    hasQuery={hasQuery}
+    onReset={() => {
+      onChange(EMPTY_KIT_FILTERS);
+      onQueryClear();
+    }}
   >
     <StatFilterGroups
       bonusStats={bonusStats}

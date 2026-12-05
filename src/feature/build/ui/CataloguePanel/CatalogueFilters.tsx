@@ -28,6 +28,7 @@ interface CatalogueFiltersProps {
   onEquipmentFiltersChange: (filters: EquipmentFilters) => void;
   onKitFiltersChange: (filters: KitFilters) => void;
   onQueryChange: (query: string) => void;
+  onQueryClear: () => void;
   onSelectCatalogueTab: (tab: CatalogueTab) => void;
   onSelectEquipmentSpot: (spot: ItemSpot) => void;
 }
@@ -65,6 +66,7 @@ export const CatalogueFilters = ({
   onEquipmentFiltersChange,
   onKitFiltersChange,
   onQueryChange,
+  onQueryClear,
   onSelectCatalogueTab,
   onSelectEquipmentSpot,
 }: CatalogueFiltersProps) => {
@@ -121,7 +123,9 @@ export const CatalogueFilters = ({
           <KitFiltersPanel
             bonusStats={kitBonusStats}
             filters={kitFilters}
+            hasQuery={query !== ''}
             onChange={onKitFiltersChange}
+            onQueryClear={onQueryClear}
           />
         </>
       ) : null}
@@ -150,8 +154,10 @@ export const CatalogueFilters = ({
           <EquipmentFiltersPanel
             bonusStats={bonusStats}
             filters={equipmentFilters}
+            hasQuery={query !== ''}
             isArmSpot={isArmSpot(activeSpot)}
             onChange={onEquipmentFiltersChange}
+            onQueryClear={onQueryClear}
           />
         </>
       ) : null}

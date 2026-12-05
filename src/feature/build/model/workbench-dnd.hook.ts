@@ -25,12 +25,15 @@ interface UseWorkbenchDndParams extends DropHandlerActions {
   /** Tech left on the active item: a kit costing more is refused. */
   remainingTech: number;
   onSpotChange: (spot: ItemSpot) => void;
+  /** A target turned the drop down: why, to show on screen. */
+  onRefuse?: (message: string) => void;
 }
 
 export const useWorkbenchDnd = ({
   activeItem,
   remainingTech,
   onSpotChange,
+  onRefuse,
   ...actions
 }: UseWorkbenchDndParams) => {
   const [draggedData, setDraggedData] = useState<WorkbenchDragData | null>(
@@ -81,7 +84,13 @@ export const useWorkbenchDnd = ({
     if (result.nextSpot) {
       onSpotChange(result.nextSpot);
     }
-    setDragAnnouncement(result.message);
+    // A refusal goes to the toast, a status region of its own: read once.
+    if (result.refused && onRefuse) {
+      onRefuse(result.message);
+      setDragAnnouncement('');
+    } else {
+      setDragAnnouncement(result.message);
+    }
     setDraggedData(null);
   };
 

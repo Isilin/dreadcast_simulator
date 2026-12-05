@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import {
   getCatalogueElement,
   revealInStackedLayout,
+  useStackedLayout,
 } from '../../model/stacked-layout';
 import { useWorkbenchDnd } from '../../model/workbench-dnd.hook';
 import {
@@ -14,7 +15,7 @@ import {
   workbenchSlotLabels,
 } from '../../model/workbench.types';
 import { CataloguePanel } from '../CataloguePanel';
-import { InspectorPanel } from '../InspectorPanel';
+import { InspectorPanel, ProfileSection } from '../InspectorPanel';
 import { WorkbenchDragOverlay } from '../WorkbenchDragOverlay';
 import { WorkbenchWorkspace } from '../WorkbenchWorkspace';
 import styles from './BuildWorkbench.module.css';
@@ -72,6 +73,8 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const persistence = useBuildPersistence({ allItems, allKits, initialSlot });
   const navigate = useNavigate();
   const { guestMerge, dismissGuestMerge } = persistence;
+  // Phones: catalogue, board and inspector one under the other.
+  const isStacked = useStackedLayout();
 
   const items = useItemsState();
   const { replaceItems, resetItem, setDamageBonus, setItem } =
@@ -107,6 +110,13 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     restore: () => void;
   } | null>(null);
   const dismissUndo = useCallback(() => setUndo(null), []);
+  // A drop the target turned down: said where the element goes. The id
+  // restarts the countdown for the same message.
+  const [refusal, setRefusal] = useState<{
+    id: number;
+    message: string;
+  } | null>(null);
+  const dismissRefusal = useCallback(() => setRefusal(null), []);
   const offerUndo = (message: string, restore: () => void) => {
     setUndo((current) => ({
       id: (current?.id ?? 0) + 1,
@@ -291,6 +301,8 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     remainingTech,
     addKit,
     onSpotChange: focusSpot,
+    onRefuse: (message) =>
+      setRefusal((current) => ({ id: (current?.id ?? 0) + 1, message })),
     setDrug: (drugId) => {
       if (drugId) takeDrug(drugId);
       else setDrug(null);
@@ -326,6 +338,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
         </a>
       </nav>
       <div className={styles.workbench}>
+        {isStacked ? <ProfileSection variant="band" /> : null}
         <CataloguePanel
           allItems={allItems}
           allKits={allKits}
@@ -349,6 +362,9 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           editImpact={editImpact.impact}
           onAddKit={addKitToActiveSpot}
           isDragging={draggedData !== null}
+          isBuildEmpty={
+            ItemSpotValue.every((spot) => !items[spot]) && !selectedDrugId
+          }
         />
         <WorkbenchWorkspace
           persistence={persistence}
@@ -375,7 +391,10 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           onOpenImplants={() => openCatalogueTab('implants')}
           onOpenTitles={() => openCatalogueTab('titles')}
         />
-        <InspectorPanel buildKey={persistence.active} />
+        <InspectorPanel
+          buildKey={persistence.active}
+          showProfile={!isStacked}
+        />
       </div>
       <WorkbenchDragOverlay dragData={draggedData} />
       {undo && undo.build === persistence.active ? (
@@ -387,6 +406,14 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
             setUndo(null);
           }}
           onDismiss={dismissUndo}
+        />
+      ) : refusal ? (
+        <Toast
+          key={refusal.id}
+          message={refusal.message}
+          actionLabel="OK"
+          onAction={dismissRefusal}
+          onDismiss={dismissRefusal}
         />
       ) : guestMerge?.kind === 'added' ? (
         <Toast

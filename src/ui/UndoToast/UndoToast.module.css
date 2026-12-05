@@ -70,3 +70,29 @@
     display: none;
   }
 }
+
+/* Side-by-side panels fill the screen down to the footer: centred above
+   it, the toast covered the board's last line (Implants, Titres). It sits
+   in the footer's left part instead, over the partner logos. */
+@media (min-width: 901px) {
+  .toast {
+    bottom: var(--space-1);
+    left: clamp(var(--space-3), 3vw, var(--space-6));
+    max-width: min(480px, calc(50vw - 12rem));
+    transform: none;
+    animation-name: toastInFooter;
+  }
+}
+
+@keyframes toastInFooter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

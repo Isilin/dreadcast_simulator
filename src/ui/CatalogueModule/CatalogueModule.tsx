@@ -82,7 +82,15 @@ export const CatalogueModule = ({
           </span>
         )}
         {image ? (
-          <img className={styles.visual} src={image} alt="" loading="lazy" />
+          <img
+            className={styles.visual}
+            src={image}
+            alt=""
+            loading="lazy"
+            onLoad={(event) => {
+              event.currentTarget.dataset.loaded = 'true';
+            }}
+          />
         ) : null}
         <span className={styles.name}>{name}</span>
         {detail ? <small className={styles.detail}>{detail}</small> : null}

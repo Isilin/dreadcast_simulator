@@ -65,6 +65,14 @@ export const computeTotalEffects = (
   return stats;
 };
 
+/**
+ * Some kits are named as the game appends them to the item ("des
+ * Bas-fonds", "instable"): alone on a card they read as fragments, so they
+ * get a "Kit" in front. Names already standing alone ("Blindé") stay.
+ */
+export const formatKitName = (name: string): string =>
+  /^\p{Ll}/u.test(name) ? `Kit ${name}` : name;
+
 /** State of the tech budget of an equipment slot. */
 export type TechBudgetStatus = 'over' | 'full' | 'low' | 'spare';
 

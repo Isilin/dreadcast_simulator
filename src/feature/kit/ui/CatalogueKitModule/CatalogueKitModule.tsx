@@ -2,11 +2,15 @@ import {
   canAffordKit,
   describeTechShortfall,
   formatDamageBonus,
+  formatKitName,
   formatTechShortfall,
 } from '../../model/kit.rules';
 import type { Kit } from '../../model/kit.types';
 
-import { PrerequisiteWarning } from '@/feature/prerequisite';
+import {
+  PrerequisiteSummary,
+  PrerequisiteWarning,
+} from '@/feature/prerequisite';
 import { CatalogueModule } from '@/ui/CatalogueModule';
 import { StatEffects } from '@/ui/StatEffects';
 
@@ -40,7 +44,7 @@ export const CatalogueKitModule = ({
     <CatalogueModule
       id={`module-kit-catalogue-${kit.id}`}
       dragData={{ kind: 'kit', kit }}
-      name={kit.name}
+      name={formatKitName(kit.name)}
       detail={
         kit.damageBonus === 0
           ? `Tech ${kit.tech}`
@@ -62,11 +66,18 @@ export const CatalogueKitModule = ({
       disabled={disabled || isTooExpensive}
       alert={
         prerequisitesMet ? null : (
-          <PrerequisiteWarning prerequisites={kit.prerequisites} />
+          <PrerequisiteWarning
+            prerequisites={kit.prerequisites}
+            tabIndex={-1}
+          />
         )
       }
     >
       <StatEffects effects={kit.effects} />
+      {/* Written on the card: the warning beside it is out of the tab order. */}
+      {prerequisitesMet ? null : (
+        <PrerequisiteSummary prerequisites={kit.prerequisites} />
+      )}
     </CatalogueModule>
   );
 };

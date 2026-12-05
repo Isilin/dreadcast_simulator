@@ -4,7 +4,7 @@ import { workbenchSlotLabels } from './workbench.types';
 import { type ItemSpot, ItemSpotValue } from '@/domain';
 import type { Drug } from '@/feature/drug';
 import { itemMatchsSpot, ItemTypeValues, type Item } from '@/feature/item';
-import type { Kit } from '@/feature/kit';
+import { formatKitName, type Kit } from '@/feature/kit';
 
 const isItemSpot = (value: unknown): value is ItemSpot =>
   typeof value === 'string' && ItemSpotValue.includes(value as ItemSpot);
@@ -74,7 +74,7 @@ export const getDropData = (data: unknown): WorkbenchDropTarget | null => {
 
 export const getDragLabel = (dragData: WorkbenchDragData): string => {
   if (dragData.kind === 'item') return dragData.item.name;
-  if (dragData.kind === 'kit') return dragData.kit.name;
+  if (dragData.kind === 'kit') return formatKitName(dragData.kit.name);
   return dragData.drug.name;
 };
 
@@ -91,7 +91,7 @@ export const getDropAnnouncement = (
   }
 
   if (dragData.kind === 'kit' && dropData.kind === 'kit-rack') {
-    return `Déposer ${dragData.kit.name} sur ${workbenchSlotLabels[dropData.spot]}.`;
+    return `Déposer ${formatKitName(dragData.kit.name)} sur ${workbenchSlotLabels[dropData.spot]}.`;
   }
 
   if (dragData.kind === 'drug' && dropData.kind === 'drug-slot') {

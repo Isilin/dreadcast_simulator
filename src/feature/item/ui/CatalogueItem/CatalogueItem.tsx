@@ -69,9 +69,20 @@ export const CatalogueItem = ({
         <span className={styles.grip} aria-hidden="true">
           <GripIcon />
         </span>
-        <img src={item.image} alt="" loading="lazy" />
-        {isEquipped ? <span className={styles.equipped}>Équipé</span> : null}
-        <span className={styles.name}>{item.name}</span>
+        <img
+          src={item.image}
+          alt=""
+          loading="lazy"
+          onLoad={(event) => {
+            event.currentTarget.dataset.loaded = 'true';
+          }}
+        />
+        {/* The mark sits on the picture of a card, after the name in a
+            list row: never over the name. */}
+        <span className={styles.nameRow}>
+          <span className={styles.name}>{item.name}</span>
+          {isEquipped ? <span className={styles.equipped}>Équipé</span> : null}
+        </span>
         <span className={styles.meta}>
           {/* Pieces that wrap whole: never "Tech 300 ·" alone on a line. */}
           <span>Tech {item.tech}</span>
@@ -87,16 +98,16 @@ export const CatalogueItem = ({
           <PrerequisiteSummary prerequisites={item.prerequisites} />
         )}
         {equippedItem && !isEquipped ? (
-          // On hover or focus: the difference with the item it would replace.
+          // The difference with the item it would replace: on hover or focus
+          // for a card, always in a list row and on a touch screen.
           <span className={styles.compare}>
             <span className={styles.compareLabel}>
               Au lieu de {equippedItem.name}
+              {changes.length > 0 ? null : ' : mêmes bonus'}
             </span>
             {changes.length > 0 ? (
               <StatEffects effects={changes} inline />
-            ) : (
-              <span> : mêmes bonus</span>
-            )}
+            ) : null}
           </span>
         ) : null}
       </button>
@@ -104,6 +115,7 @@ export const CatalogueItem = ({
         <PrerequisiteWarning
           prerequisites={item.prerequisites}
           className={styles.prerequisites}
+          tabIndex={-1}
         />
       )}
     </article>

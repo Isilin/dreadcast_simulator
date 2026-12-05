@@ -72,7 +72,10 @@ describe('handleDrop', () => {
           { kind: 'item-slot', spot: 'chest' },
         ),
       ),
-    ).toEqual({ message: 'Cette zone n’accepte pas cet élément.' });
+    ).toEqual({
+      message: 'Casque léger se porte sur Tête.',
+      refused: true,
+    });
     expect(actions.setItem).not.toHaveBeenCalled();
   });
 
@@ -126,7 +129,8 @@ describe('handleDrop', () => {
       ),
     );
     expect(rejected).toEqual({
-      message: 'Cette zone n’accepte pas cet élément.',
+      message: 'Blindage ne va pas sur Casque léger.',
+      refused: true,
     });
   });
 
@@ -145,6 +149,7 @@ describe('handleDrop', () => {
     expect(result).toEqual({
       message:
         'Tech insuffisante : ce kit demande 3, il reste 2 sur l’équipement.',
+      refused: true,
     });
     expect(actions.addKit).not.toHaveBeenCalled();
   });
@@ -157,5 +162,29 @@ describe('handleDrop', () => {
     );
     expect(drugResult).toEqual({ message: 'Stimulant activée.' });
     expect(actions.setDrug).toHaveBeenCalledWith('drug-1');
+  });
+
+  it('says where a refused element goes', () => {
+    const actions = createActions();
+
+    expect(
+      handleDrop(
+        createArgs(
+          actions,
+          { kind: 'drug', drug },
+          { kind: 'item-slot', spot: 'head' },
+        ),
+      ),
+    ).toEqual({
+      message: 'Stimulant se prend sur l’emplacement drogue.',
+      refused: true,
+    });
+    expect(
+      handleDrop(
+        createArgs(actions, { kind: 'item', item }, { kind: 'drug-slot' }),
+      ),
+    ).toEqual({ message: 'Casque léger se porte sur Tête.', refused: true });
+    expect(actions.setDrug).not.toHaveBeenCalled();
+    expect(actions.setItem).not.toHaveBeenCalled();
   });
 });

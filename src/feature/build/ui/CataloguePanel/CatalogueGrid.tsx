@@ -32,6 +32,12 @@ interface CatalogueGridProps {
   onActivateDrug: (drug: Drug) => void;
   onAddKit: (kit: Kit) => void;
   onEquip: (item: Item) => void;
+  /** Name searched in this list. */
+  query: string;
+  onQueryClear: () => void;
+  /** Filters narrow this list. */
+  hasActiveFilters: boolean;
+  onFiltersReset: () => void;
 }
 
 export const CatalogueGrid = ({
@@ -52,6 +58,10 @@ export const CatalogueGrid = ({
   onActivateDrug,
   onAddKit,
   onEquip,
+  query,
+  onQueryClear,
+  hasActiveFilters,
+  onFiltersReset,
 }: CatalogueGridProps) => {
   const isKitUsable = (kit: Kit | undefined) =>
     Boolean(kit && activeItem && canAffordKit(kit.tech, remainingTech));
@@ -134,9 +144,38 @@ export const CatalogueGrid = ({
       {!isCatalogueLoading &&
       !isCatalogueUnavailable &&
       catalogueCount === 0 ? (
-        <p className={styles.emptyState}>
-          Aucun élément ne correspond à ce filtre.
-        </p>
+        // Names what emptied the list, with the way back.
+        <div className={styles.emptyState}>
+          <p>
+            {query
+              ? `Aucun élément ne correspond à « ${query.trim()} »${hasActiveFilters ? ' avec ces filtres' : ''}.`
+              : hasActiveFilters
+                ? 'Aucun élément ne correspond à ces filtres.'
+                : 'Aucun élément pour cet emplacement.'}
+          </p>
+          {query || hasActiveFilters ? (
+            <div className={styles.emptyActions}>
+              {query ? (
+                <button
+                  type="button"
+                  className={styles.emptyAction}
+                  onClick={onQueryClear}
+                >
+                  Effacer la recherche
+                </button>
+              ) : null}
+              {hasActiveFilters ? (
+                <button
+                  type="button"
+                  className={styles.emptyAction}
+                  onClick={onFiltersReset}
+                >
+                  Retirer les filtres
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

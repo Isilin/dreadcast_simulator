@@ -156,8 +156,10 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
           >
             {storageMode === 'local' ? (
               <p>
-                Connectez-vous pour garder jusqu’à 5 builds, synchronisés entre
-                vos appareils. Celui-ci rejoindra votre compte.
+                Sans compte, ce navigateur garde un seul build : en commencer un
+                autre remplacerait celui-ci. Connectez-vous pour en garder
+                jusqu’à 5, synchronisés entre vos appareils ; celui-ci rejoindra
+                votre compte.
               </p>
             ) : (
               <p>

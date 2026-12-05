@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 /** Below this width the catalogue sits above the board (BuildWorkbench.module.css). */
 const STACKED_LAYOUT_QUERY = '(max-width: 900px)';
 
@@ -31,3 +33,17 @@ export const getCatalogueElement = () =>
 /** A slot of the board, by its spot ("drug" for the drug slot). */
 export const getSlotElement = (spot: string) =>
   document.querySelector(`[data-spot="${spot}"]`);
+
+const subscribeToStackedLayout = (onChange: () => void) => {
+  const query = window.matchMedia(STACKED_LAYOUT_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+};
+
+/** True while the catalogue sits above the board (phones, narrow windows). */
+export const useStackedLayout = () =>
+  useSyncExternalStore(
+    subscribeToStackedLayout,
+    () => window.matchMedia(STACKED_LAYOUT_QUERY).matches,
+    () => false,
+  );

@@ -2,6 +2,7 @@ import { Dialog } from '@base-ui/react/dialog';
 
 import styles from './HelpButton.module.css';
 
+import { StatValues } from '@/domain';
 // The service module alone: the header must not pull the whole feature.
 import { AUTHENTICATED_FREE_SLOTS } from '@/feature/persistence/services/persistence.service';
 import { Modal } from '@/ui';
@@ -17,6 +18,11 @@ const GLOSSARY: GlossaryEntry[] = [
     term: 'Tech',
     definition:
       'Ce qu’un équipement peut porter en kits. Chaque kit coûte de la tech : la jauge « N libres » sous un équipement dit ce qu’il reste.',
+  },
+  {
+    term: 'Tech inutilisée',
+    definition:
+      'Plus de 40 points de tech libres sur un équipement : de la place pour d’autres kits. C’est une indication, pas une erreur ; le rouge signale seulement des kits qui dépassent la tech.',
   },
   {
     term: 'Kits',
@@ -90,6 +96,21 @@ export const HelpButton = () => (
                 <div key={term} className={styles.entry}>
                   <dt>{term}</dt>
                   <dd>{definition}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          {/* The pills and the stat sheet use the game's short names. */}
+          <section aria-labelledby="help-abbreviations">
+            <h3 id="help-abbreviations" className={styles.heading}>
+              Abréviations
+            </h3>
+            <dl className={styles.abbreviations}>
+              {Object.values(StatValues).map(({ tag, label }) => (
+                <div key={tag} className={styles.abbreviation}>
+                  <dt>{tag}</dt>
+                  <dd>{label}</dd>
                 </div>
               ))}
             </dl>
