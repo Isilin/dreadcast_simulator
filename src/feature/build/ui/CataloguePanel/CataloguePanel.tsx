@@ -31,6 +31,7 @@ import type { Kit, KitSelection } from '@/feature/kit';
 import type { EditImpact } from '@/feature/stats';
 import { TitlesPanel, useTitlesAvailable } from '@/feature/title';
 import { GridIcon, ListIcon } from '@/ui/Icon';
+import { countOf } from '@/utils/french';
 
 interface CataloguePanelProps {
   allItems: Item[] | undefined;
@@ -122,6 +123,7 @@ export const CataloguePanel = ({
     visibleDrugs,
     catalogueCount,
     matchesElsewhere,
+    isQueryStale,
     isCatalogueLoading,
     isCatalogueUnavailable,
     meetsPrerequisites,
@@ -173,6 +175,33 @@ export const CataloguePanel = ({
       ? editImpact
       : null;
 
+  // Pictures to recognise an item, a line each to compare many. In the
+  // header beside the panel; in the sticky bar on a phone.
+  const densityToggle = (
+    <div className={styles.density} role="group" aria-label="Affichage">
+      <button
+        type="button"
+        className={styles.densityButton}
+        aria-pressed={density === 'grid'}
+        aria-label="Afficher en grille"
+        title="Grille"
+        onClick={() => setDensity('grid')}
+      >
+        <GridIcon />
+      </button>
+      <button
+        type="button"
+        className={styles.densityButton}
+        aria-pressed={density === 'list'}
+        aria-label="Afficher en liste"
+        title="Liste"
+        onClick={() => setDensity('list')}
+      >
+        <ListIcon />
+      </button>
+    </div>
+  );
+
   return (
     <aside
       id={CATALOGUE_ELEMENT_ID}
@@ -188,31 +217,9 @@ export const CataloguePanel = ({
         {isListPanel ? null : (
           <div className={styles.headerTools}>
             <span className={styles.counter} aria-live="polite">
-              {catalogueCount} éléments
+              {countOf(catalogueCount, 'élément')}
             </span>
-            {/* Pictures to recognise an item, a line each to compare many. */}
-            <div className={styles.density} role="group" aria-label="Affichage">
-              <button
-                type="button"
-                className={styles.densityButton}
-                aria-pressed={density === 'grid'}
-                aria-label="Afficher en grille"
-                title="Grille"
-                onClick={() => setDensity('grid')}
-              >
-                <GridIcon />
-              </button>
-              <button
-                type="button"
-                className={styles.densityButton}
-                aria-pressed={density === 'list'}
-                aria-label="Afficher en liste"
-                title="Liste"
-                onClick={() => setDensity('list')}
-              >
-                <ListIcon />
-              </button>
-            </div>
+            {densityToggle}
           </div>
         )}
       </div>
@@ -316,10 +323,17 @@ export const CataloguePanel = ({
                   ) : catalogueFilter === 'drugs' ? (
                     'Emplacement drogue'
                   ) : (
-                    workbenchSlotLabels[activeSpot]
+                    <>
+                      {workbenchSlotLabels[activeSpot]}
+                      <span className={styles.stackedCount}>
+                        {' '}
+                        · {catalogueCount}
+                      </span>
+                    </>
                   )}
                 </span>
               )}
+              {densityToggle}
             </div>
           )}
           {catalogueFilter === 'implants' ? (
@@ -357,6 +371,7 @@ export const CataloguePanel = ({
               hasActiveFilters={hasActiveFilters}
               onFiltersReset={resetFilters}
               matchesElsewhere={matchesElsewhere}
+              isQueryStale={isQueryStale}
               onSelectSpot={onSelectEquipmentSpot}
             />
           )}

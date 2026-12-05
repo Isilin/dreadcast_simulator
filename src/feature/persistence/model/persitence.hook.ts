@@ -29,6 +29,7 @@ import type {
   BuildStorageMode,
 } from '../services/persistence.service';
 import { useBuildAutosave } from './autosave.hook';
+import { useBuildHistory, type BuildHistory } from './build-history.hook';
 import {
   type GuestMergeOutcome,
   loadBuilds as loadAvailableBuilds,
@@ -94,6 +95,8 @@ export interface BuildPersistenceState {
   /** What became of the guest build at sign-in, until dismissed. */
   guestMerge: GuestMergeOutcome | null;
   dismissGuestMerge: () => void;
+  /** Undo and redo of the edits of the open build. */
+  history: BuildHistory;
 }
 
 interface LoadOutcome {
@@ -281,6 +284,8 @@ export function useBuildPersistence({
     }, 0);
   }, [active, allItems, allKits, isLoadingBuilds, restoreVersion]);
 
+  const history = useBuildHistory(isRestoringRef);
+
   const { saveNow, flushPendingSaves, cancelPendingSave, retryFailedSaves } =
     useBuildAutosave({
       activeRef,
@@ -399,5 +404,6 @@ export function useBuildPersistence({
     duplicateActiveBuild: canDuplicate ? duplicateActiveBuild : null,
     guestMerge,
     dismissGuestMerge,
+    history,
   };
 }

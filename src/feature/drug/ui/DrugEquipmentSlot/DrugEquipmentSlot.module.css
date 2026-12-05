@@ -205,3 +205,10 @@
     display: none;
   }
 }
+
+/* A thumb, not a pointer: the same 40px remove button as the items. */
+@media (pointer: coarse) {
+  .slot {
+    --remove-button-size: 40px;
+  }
+}

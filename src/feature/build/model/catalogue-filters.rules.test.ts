@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
+  getStatPointBalance,
+  sortEquipment,
   canApplyKitSpecialization,
   canApplySpecialization,
   countActiveEquipmentFilters,
@@ -445,5 +447,30 @@ describe('filterKits', () => {
     expect(
       ids(filterKits(kits, kitFilters({ equippableOnly: true }), options)),
     ).toEqual(['ok']);
+  });
+});
+
+describe('sortEquipment by stat balance', () => {
+  it('puts first the items that give the most points, penalties off', () => {
+    const big = item('big', {
+      effects: [
+        { property: 'strength', value: 10 },
+        { property: 'agility', value: -6 },
+      ],
+    });
+    const steady = item('steady', {
+      effects: [{ property: 'agility', value: 6 }],
+    });
+    const percent = item('percent', {
+      effects: [{ property: 'hitRating', value: 0.5 }],
+    });
+
+    expect(getStatPointBalance(big)).toBe(4);
+    expect(getStatPointBalance(percent)).toBe(0);
+    expect(ids(sortEquipment([percent, big, steady], 'balance'))).toEqual([
+      'steady',
+      'big',
+      'percent',
+    ]);
   });
 });

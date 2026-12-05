@@ -106,3 +106,25 @@ export const resetBuildStores = (): void => {
   useDrugStore.getState().replaceDrug(drugsInitialState);
   useTitleStore.getState().replaceTitles(titlesInitialState);
 };
+
+/** Puts a state read by `readBuildStoreState` back into the stores. */
+export const writeBuildStoreState = (state: BuildStoreState): void => {
+  useProfileStore.getState().replaceProfile(state.profile);
+  useImplantStore.getState().replaceImplants(state.implants);
+  useItemStore.getState().replaceItems(state.items);
+  useKitStore.getState().replaceKits(state.kits);
+  useDrugStore.getState().replaceDrug(state.drug);
+  useTitleStore.getState().replaceTitles(state.titles);
+};
+
+/** Same stores state: every store holds the same object as before. */
+export const isSameStoreState = (
+  a: BuildStoreState,
+  b: BuildStoreState,
+): boolean =>
+  a.profile === b.profile &&
+  a.implants === b.implants &&
+  a.items === b.items &&
+  a.kits === b.kits &&
+  a.drug === b.drug &&
+  a.titles === b.titles;

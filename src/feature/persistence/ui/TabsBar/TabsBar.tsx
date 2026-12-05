@@ -172,7 +172,8 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
               </p>
             )}
             <div className={popoverClasses.actions}>
-              <PopoverClose />
+              {/* Nothing to cancel here: the popover only informs. */}
+              <PopoverClose>Fermer</PopoverClose>
               {storageMode === 'local' ? (
                 <Link
                   to={Routes.connection}

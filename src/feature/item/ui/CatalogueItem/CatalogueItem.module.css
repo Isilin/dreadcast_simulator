@@ -160,16 +160,13 @@
   font: 700 var(--type-caption)/1.2 var(--font-data);
 }
 
-/* What would change against the equipped item: shown on hover and focus,
-   where a pointer or a keyboard is about to choose. Laid over the bottom of
-   the card, so the grid does not move. */
+/* What would change against the equipped item: always part of the card,
+   under its effects. Laid over the card on hover, it hid the effects and
+   the integrity the delta is read against. */
 .compare {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: none;
+  display: grid;
   gap: 4px;
+  margin: var(--space-1) calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
   padding: var(--space-1) var(--space-2) var(--space-2);
   border-top: 1px solid var(--border-subtle);
   border-radius: 0 0 var(--small-radius) var(--small-radius);
@@ -180,26 +177,6 @@
 
 .compareLabel {
   text-wrap: pretty;
-}
-
-@media (hover: hover) {
-  .select:hover .compare {
-    display: grid;
-  }
-}
-
-.select:focus-visible .compare {
-  display: grid;
-}
-
-/* No hover on a touch screen: the difference is part of the card, under
-   its effects. */
-@media (hover: none) {
-  .compare {
-    position: static;
-    display: grid;
-    margin: var(--space-1) calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
-  }
 }
 
 /* A list row compares at a glance: the difference stays on its last line. */

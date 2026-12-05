@@ -43,6 +43,8 @@ interface CatalogueGridProps {
   onFiltersReset: () => void;
   /** Other slots with items of the searched name, when this one has none. */
   matchesElsewhere?: SpotMatches[];
+  /** The list still shows the previous search: no empty state yet. */
+  isQueryStale?: boolean;
   onSelectSpot?: (spot: ItemSpot) => void;
 }
 
@@ -70,6 +72,7 @@ export const CatalogueGrid = ({
   hasActiveFilters,
   onFiltersReset,
   matchesElsewhere = [],
+  isQueryStale = false,
   onSelectSpot,
 }: CatalogueGridProps) => {
   const cardCount =
@@ -97,6 +100,27 @@ export const CatalogueGrid = ({
       onFocus={onFocus}
       onKeyDown={onKeyDown}
     >
+      {/* Other slots have the name too: one tap to go there, before the
+          matches of this one. */}
+      {catalogueFilter === 'equipment' &&
+      catalogueCount > 0 &&
+      matchesElsewhere.length > 0 &&
+      onSelectSpot ? (
+        <div className={styles.alsoOn}>
+          <span className={styles.elsewhereLabel}>Aussi sur</span>
+          {matchesElsewhere.map(({ spot, count }) => (
+            <button
+              key={spot}
+              type="button"
+              className={styles.alsoOnButton}
+              onClick={() => onSelectSpot(spot)}
+            >
+              {workbenchSlotLabels[spot]}
+              <span className={styles.elsewhereCount}>{count}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
       {catalogueFilter === 'equipment'
         ? visibleItems.map((item, index) => (
             <CatalogueItem
@@ -155,6 +179,7 @@ export const CatalogueGrid = ({
       ) : null}
       {!isCatalogueLoading &&
       !isCatalogueUnavailable &&
+      !isQueryStale &&
       catalogueCount === 0 ? (
         // Names what emptied the list, with the way back.
         <div className={styles.emptyState}>

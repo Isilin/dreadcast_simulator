@@ -1,4 +1,5 @@
 import {
+  isPercentStat,
   SpecializationValues,
   StatValues,
   type Specialization,
@@ -27,7 +28,12 @@ export interface EquipmentFilters {
   sort?: EquipmentSort;
 }
 
-export const EquipmentSortValues = ['default', 'tech', 'integrity'] as const;
+export const EquipmentSortValues = [
+  'default',
+  'balance',
+  'tech',
+  'integrity',
+] as const;
 export type EquipmentSort = (typeof EquipmentSortValues)[number];
 
 export const EMPTY_EQUIPMENT_FILTERS: EquipmentFilters = {
@@ -312,9 +318,25 @@ export const filterEquipment = (
  */
 export const sortEquipment = (items: Item[], sort: EquipmentSort): Item[] => {
   if (sort === 'default') return items;
+  if (sort === 'balance')
+    return [...items].sort(
+      (a, b) => getStatPointBalance(b) - getStatPointBalance(a),
+    );
   const key = sort === 'tech' ? 'tech' : 'integrity';
   return [...items].sort((a, b) => b[key] - a[key]);
 };
+
+/**
+ * Points an item adds to the attributes and the condition, its penalties
+ * taken off: how much it gives overall. The combat bonuses, percentages,
+ * would weigh nothing next to them and are left to the stat filters.
+ */
+export const getStatPointBalance = (item: Pick<Item, 'effects'>): number =>
+  (item.effects ?? []).reduce(
+    (sum, effect) =>
+      isPercentStat(effect.property) ? sum : sum + effect.value,
+    0,
+  );
 
 interface FilterKitsOptions {
   /** Tech points left on the item once its kits are installed. */

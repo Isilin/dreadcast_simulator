@@ -99,12 +99,10 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   };
 
   const items = useItemsState();
-  const { replaceItems, resetItem, setDamageBonus, setItem } =
-    useItemsActions();
+  const { resetItem, setDamageBonus, setItem } = useItemsActions();
   const kitsBySpot = useKitsState();
   const kits = kitsBySpot[activeSpot];
-  const { addKit, deleteKit, replaceKits, resetKits, setKitNumber } =
-    useKitsActions();
+  const { addKit, deleteKit, resetKits, setKitNumber } = useKitsActions();
   const selectedDrugId = useDrugId();
   const { setDrug } = useDrugActions();
   const selectedDrug = selectedDrugId
@@ -123,13 +121,14 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const [announcement, setAnnouncement] = useState('');
   // Shown on phones: what the last item or drug changed in the stats.
   const editImpact = useEditImpact();
-  // The last removal or replacement, undoable for a few seconds in the build
-  // it was made in. The id restarts the countdown for a repeated message.
+  // The last removal or replacement, said for a few seconds in the build it
+  // was made in. Every edit stays undoable after it (Ctrl+Z, the buttons of
+  // the board): the toast only makes the costly ones visible. The id
+  // restarts the countdown for a repeated message.
   const [undo, setUndo] = useState<{
     id: number;
     message: string;
     build: string;
-    restore: () => void;
   } | null>(null);
   const dismissUndo = useCallback(() => setUndo(null), []);
   // A drop the target turned down: said where the element goes. The id
@@ -139,14 +138,27 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     message: string;
   } | null>(null);
   const dismissRefusal = useCallback(() => setRefusal(null), []);
-  const offerUndo = (message: string, restore: () => void) => {
+  const offerUndo = (message: string) => {
     setUndo((current) => ({
       id: (current?.id ?? 0) + 1,
       message,
       build: persistence.active,
-      restore,
     }));
     setAnnouncement('');
+  };
+
+  const { history } = persistence;
+  const undoLastEdit = () => {
+    setUndo(null);
+    setAnnouncement(
+      history.undo() ? 'Modification annulée.' : 'Rien à annuler.',
+    );
+  };
+  const redoLastEdit = () => {
+    setUndo(null);
+    setAnnouncement(
+      history.redo() ? 'Modification rétablie.' : 'Rien à rétablir.',
+    );
   };
 
   const selectCatalogueTab = (tab: CatalogueTab) => {
@@ -203,14 +215,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
       keptCount === 0
         ? ''
         : ` ${keptCount} kit${keptCount > 1 ? 's' : ''} gardé${keptCount > 1 ? 's' : ''}${overrun > 0 ? `, ${overrun} de tech en trop` : ''}.`;
-    offerUndo(`Remplacé : ${replacedNames.join(', ')}.${kitNote}`, () => {
-      const restoredItems = { ...getItemsState() };
-      ItemSpotValue.forEach((entry) => {
-        if (nextItems[entry] !== previousItems[entry])
-          restoredItems[entry] = previousItems[entry];
-      });
-      replaceItems(restoredItems);
-    });
+    offerUndo(`Remplacé : ${replacedNames.join(', ')}.${kitNote}`);
     return true;
   };
 
@@ -231,49 +236,26 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     // bar leads to the board.
   };
 
-  /**
-   * Removes an item and its kits at once, with an undo: the slot (both arms
-   * for a two-handed weapon) gets back its item and kits, the rest of the
-   * build keeps whatever changed since.
-   */
+  /** Removes an item and its kits at once: one step to undo. */
   const removeItem = (spot: ItemSpot) => {
     const removed = items[spot];
     if (!removed) return;
-    const spots = ItemSpotValue.filter((entry) => items[entry] === removed);
-    const previousItems = items;
-    const previousKits = kitsBySpot;
     resetItem(spot);
     resetKits(spot);
-    offerUndo(`Retiré : ${removed.name}.`, () => {
-      const restoredItems = { ...getItemsState() };
-      const restoredKits = { ...getKitsState() };
-      spots.forEach((entry) => {
-        restoredItems[entry] = previousItems[entry];
-        restoredKits[entry] = previousKits[entry];
-      });
-      replaceItems(restoredItems);
-      replaceKits(restoredKits);
-    });
+    offerUndo(`Retiré : ${removed.name}.`);
   };
 
   const removeKit = (index: number) => {
     const removed = kits[index];
     if (!removed) return;
-    const spot = activeSpot;
-    const previous = kits;
-    deleteKit(spot, index);
-    offerUndo(`Kit retiré : ${removed.kit.name}.`, () =>
-      replaceKits({ ...getKitsState(), [spot]: previous }),
-    );
+    deleteKit(activeSpot, index);
+    offerUndo(`Kit retiré : ${removed.kit.name}.`);
   };
 
   const clearDrug = () => {
-    const previous = selectedDrugId;
-    if (!previous) return;
+    if (!selectedDrugId) return;
     setDrug(null);
-    offerUndo(`Drogue retirée : ${selectedDrug?.name ?? 'inconnue'}.`, () =>
-      setDrug(previous),
-    );
+    offerUndo(`Drogue retirée : ${selectedDrug?.name ?? 'inconnue'}.`);
   };
 
   /** A drug taken over another one gives the first back with an undo. */
@@ -281,9 +263,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     const previous = selectedDrugId;
     setDrug(drugId);
     if (!previous || previous === drugId) return false;
-    offerUndo(`Drogue remplacée : ${selectedDrug?.name ?? 'inconnue'}.`, () =>
-      setDrug(previous),
-    );
+    offerUndo(`Drogue remplacée : ${selectedDrug?.name ?? 'inconnue'}.`);
     return true;
   };
 
@@ -340,9 +320,25 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
     setItem: placeItem,
   });
 
-  // Keys 1 to 7 pick a slot in the board order, "/" goes to the search.
+  // Keys 1 to 7 pick a slot in the board order, "/" goes to the search,
+  // Ctrl+Z undoes and Ctrl+Shift+Z (or Ctrl+Y) redoes an edit of the build.
   // An effect event: the listener stays, the handler sees the latest state.
   const onShortcut = useEffectEvent((event: KeyboardEvent) => {
+    const key = event.key.toLowerCase();
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      !event.altKey &&
+      (key === 'z' || key === 'y') &&
+      !event.defaultPrevented &&
+      draggedData === null &&
+      // A field undoes its own typing.
+      !isTextEntry(event.target)
+    ) {
+      event.preventDefault();
+      if (key === 'y' || event.shiftKey) redoLastEdit();
+      else undoLastEdit();
+      return;
+    }
     if (
       event.defaultPrevented ||
       event.ctrlKey ||
@@ -354,6 +350,12 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
       document.querySelector('[role="dialog"]')
     )
       return;
+    if (event.key === '8') {
+      event.preventDefault();
+      openDrugCatalogue();
+      setAnnouncement('Emplacement : Drogue.');
+      return;
+    }
     const slotIndex = Number(event.key) - 1;
     if (Number.isInteger(slotIndex) && boardSlotOrder[slotIndex]) {
       event.preventDefault();
@@ -479,6 +481,8 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           onDrugClear={clearDrug}
           onOpenImplants={() => openCatalogueTab('implants')}
           onOpenTitles={() => openCatalogueTab('titles')}
+          onUndo={undoLastEdit}
+          onRedo={redoLastEdit}
           hidden={isStacked && stackedView !== 'board'}
         />
         <InspectorPanel
@@ -491,10 +495,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
         <UndoToast
           key={undo.id}
           message={undo.message}
-          onUndo={() => {
-            undo.restore();
-            setUndo(null);
-          }}
+          onUndo={undoLastEdit}
           onDismiss={dismissUndo}
         />
       ) : refusal ? (
@@ -531,6 +532,11 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
               onChange={(view) => showStackedView(view)}
               equippedCount={equippedCount}
               slotCount={ItemSpotValue.length}
+              kitSpotLabel={
+                catalogueFilter === 'kits'
+                  ? workbenchSlotLabels[activeSpot]
+                  : null
+              }
             />
             <TabsBar persistence={persistence} />
           </div>

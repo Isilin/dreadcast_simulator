@@ -5,6 +5,7 @@ import { computeSlotEffects } from '../../model/slot-effects';
 import { collectUnmetPrerequisites } from '../../model/unmet-prerequisites.rules';
 import type { CatalogueFilter } from '../../model/workbench.types';
 import {
+  boardSlotOrder,
   bodySlots,
   targetsEquipmentSlot,
   weaponSlots,
@@ -96,6 +97,7 @@ export const WorkbenchBoard = ({
         isOffhand={isOffhand}
         kitDamageBonus={computeKitsDamageBonus(kitsBySpot[spot])}
         isActive={targetsEquipmentSlot(catalogueFilter) && activeSpot === spot}
+        shortcut={String(boardSlotOrder.indexOf(spot) + 1)}
         draggedItem={draggedData?.kind === 'item' ? draggedData.item : null}
         onActivate={onActivateSpot}
         onDamageBonusChange={(bonus) => onDamageBonusChange(spot, bonus)}
