@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.6.0...v1.6.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* atelier critique fixes for phone, search, feedback and wording ([#140](https://github.com/Isilin/dreadcast_simulator/issues/140)) ([e6502c8](https://github.com/Isilin/dreadcast_simulator/commit/e6502c8690b4b245af836df061e77a5035cc26b7))
+* phone views, search across slots, French stat tags and implant search ([#142](https://github.com/Isilin/dreadcast_simulator/issues/142)) ([cb1a1f0](https://github.com/Isilin/dreadcast_simulator/commit/cb1a1f0f5f8ea354570167ebf527ac5201286165))
+
 ## [1.6.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.5.0...v1.6.0) (2026-12-04)
 
 
