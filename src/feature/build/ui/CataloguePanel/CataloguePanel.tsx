@@ -31,6 +31,7 @@ import type { Kit, KitSelection } from '@/feature/kit';
 import type { EditImpact } from '@/feature/stats';
 import { TitlesPanel, useTitlesAvailable } from '@/feature/title';
 import { GridIcon, ListIcon } from '@/ui/Icon';
+import { countOf } from '@/utils/french';
 
 interface CataloguePanelProps {
   allItems: Item[] | undefined;
@@ -216,7 +217,7 @@ export const CataloguePanel = ({
         {isListPanel ? null : (
           <div className={styles.headerTools}>
             <span className={styles.counter} aria-live="polite">
-              {catalogueCount} éléments
+              {countOf(catalogueCount, 'élément')}
             </span>
             {densityToggle}
           </div>

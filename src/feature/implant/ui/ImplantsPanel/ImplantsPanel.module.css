@@ -93,6 +93,14 @@
 .thumb {
   width: 28px;
   height: 28px;
+  /* The game's implant art is dark: a light tile keeps it readable on the
+     dark surfaces. The light theme needs none. */
+  border-radius: var(--small-radius);
+  background: color-mix(in srgb, var(--text-primary) 78%, transparent);
+}
+
+:global(:root[data-theme='light']) .thumb {
+  background: none;
 }
 
 .name {

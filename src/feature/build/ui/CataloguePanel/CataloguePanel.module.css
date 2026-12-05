@@ -146,6 +146,15 @@
   }
 }
 
+/* Side by side, the board's own back button sits next to the kits it
+   lists: one way back is enough. On a phone the board is another view, so
+   the catalogue keeps its own. */
+@media (min-width: 901px) {
+  .kitHeader .kitBack {
+    display: none;
+  }
+}
+
 /* Kits of a slot: the way back to its equipment, then what they go on. */
 .kitHeader {
   display: flex;

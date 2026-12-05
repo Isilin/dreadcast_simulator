@@ -4,6 +4,7 @@ import { useStatChanges, useStatSheet, type StatChange } from '../../model';
 import styles from './StatSheet.module.css';
 
 import { formatStatChange, formatStatValue } from '@/domain';
+import { countOf } from '@/utils/french';
 
 interface StatSheetProps {
   /** Build on screen: opening another one is not an edit to highlight. */
@@ -153,7 +154,7 @@ export const StatSheet = ({ buildKey }: StatSheetProps) => {
                           ? 'Replier les lignes à 0'
                           : zeroCountOf(group.lines) === group.lines.length
                             ? `Aucun bonus (${group.lines.length} lignes à 0)`
-                            : `${zeroCountOf(group.lines)} autres à 0`}
+                            : `${countOf(zeroCountOf(group.lines), 'autre')} à 0`}
                       </button>
                     </td>
                   </tr>
