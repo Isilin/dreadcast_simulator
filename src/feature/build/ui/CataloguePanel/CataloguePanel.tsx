@@ -173,6 +173,33 @@ export const CataloguePanel = ({
       ? editImpact
       : null;
 
+  // Pictures to recognise an item, a line each to compare many. In the
+  // header beside the panel; in the sticky bar on a phone.
+  const densityToggle = (
+    <div className={styles.density} role="group" aria-label="Affichage">
+      <button
+        type="button"
+        className={styles.densityButton}
+        aria-pressed={density === 'grid'}
+        aria-label="Afficher en grille"
+        title="Grille"
+        onClick={() => setDensity('grid')}
+      >
+        <GridIcon />
+      </button>
+      <button
+        type="button"
+        className={styles.densityButton}
+        aria-pressed={density === 'list'}
+        aria-label="Afficher en liste"
+        title="Liste"
+        onClick={() => setDensity('list')}
+      >
+        <ListIcon />
+      </button>
+    </div>
+  );
+
   return (
     <aside
       id={CATALOGUE_ELEMENT_ID}
@@ -190,29 +217,7 @@ export const CataloguePanel = ({
             <span className={styles.counter} aria-live="polite">
               {catalogueCount} éléments
             </span>
-            {/* Pictures to recognise an item, a line each to compare many. */}
-            <div className={styles.density} role="group" aria-label="Affichage">
-              <button
-                type="button"
-                className={styles.densityButton}
-                aria-pressed={density === 'grid'}
-                aria-label="Afficher en grille"
-                title="Grille"
-                onClick={() => setDensity('grid')}
-              >
-                <GridIcon />
-              </button>
-              <button
-                type="button"
-                className={styles.densityButton}
-                aria-pressed={density === 'list'}
-                aria-label="Afficher en liste"
-                title="Liste"
-                onClick={() => setDensity('list')}
-              >
-                <ListIcon />
-              </button>
-            </div>
+            {densityToggle}
           </div>
         )}
       </div>
@@ -316,10 +321,17 @@ export const CataloguePanel = ({
                   ) : catalogueFilter === 'drugs' ? (
                     'Emplacement drogue'
                   ) : (
-                    workbenchSlotLabels[activeSpot]
+                    <>
+                      {workbenchSlotLabels[activeSpot]}
+                      <span className={styles.stackedCount}>
+                        {' '}
+                        · {catalogueCount}
+                      </span>
+                    </>
                   )}
                 </span>
               )}
+              {densityToggle}
             </div>
           )}
           {catalogueFilter === 'implants' ? (

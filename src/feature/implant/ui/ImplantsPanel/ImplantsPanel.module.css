@@ -159,8 +159,12 @@
 }
 
 .levelMax {
+  /* "/2" and "/10" take the same room: the buttons stay in one column. */
+  display: inline-block;
+  min-width: 3ch;
   color: var(--text-secondary);
   font-weight: 400;
+  text-align: left;
 }
 
 .text {
@@ -169,12 +173,12 @@
 }
 
 /* What the implant does, readable without a hover. */
+/* The effect per level is the reason to pick an implant: it wraps rather
+   than hide behind an ellipsis. */
 .effect {
-  overflow: hidden;
   color: var(--text-secondary);
   font: 400 var(--type-caption)/1.3 var(--font-data);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: pretty;
 }
 
 /* The search on its own row, the stat and "installed only" under it. */

@@ -2,6 +2,7 @@ export * from './ArrowLeft.icon';
 export * from './Check.icon';
 export * from './Close.icon';
 export * from './Copy.icon';
+export * from './ChevronRight.icon';
 export * from './ChevronUpDown.icon';
 export * from './Eye.icon';
 export * from './External.icon';

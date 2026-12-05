@@ -29,3 +29,19 @@ a,
 [hidden]:not([hidden='until-found']) {
   display: none !important;
 }
+
+/* Disclosure chevron (ChevronRightIcon): turns down when its panel opens. */
+.disclosureChevron {
+  flex: none;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.disclosureChevron[data-open='true'] {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disclosureChevron {
+    transition: none;
+  }
+}
