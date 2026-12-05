@@ -110,7 +110,9 @@
   overflow-y: auto;
 }
 
-.body > * {
+/* No specificity: a child may set its own minimum (the board never
+   shrinks below its slots). */
+:where(.body > *) {
   flex: 1;
   min-height: 0;
 }

@@ -531,6 +531,11 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
               onChange={(view) => showStackedView(view)}
               equippedCount={equippedCount}
               slotCount={ItemSpotValue.length}
+              kitSpotLabel={
+                catalogueFilter === 'kits'
+                  ? workbenchSlotLabels[activeSpot]
+                  : null
+              }
             />
             <TabsBar persistence={persistence} />
           </div>

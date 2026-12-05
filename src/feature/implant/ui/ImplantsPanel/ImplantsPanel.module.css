@@ -41,6 +41,9 @@
 }
 
 .list {
+  /* Holds the visually hidden labels: without it they escape the scroll
+     box and stretch the page. */
+  position: relative;
   display: grid;
   gap: 2px;
   min-height: 0;

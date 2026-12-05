@@ -43,6 +43,7 @@ export const DrugEquipmentSlot = ({
       data-drop-valid={isValidDrop}
       data-drop-invalid={isDragActive && !isValidDrop}
       data-drag-active={isDragActive}
+      data-empty={!drug}
       aria-label="Emplacement drogue"
       data-spot="drug"
     >

@@ -77,6 +77,7 @@ export const EquipmentSlot = ({
       data-drag-active={isDragActive}
       data-offhand={isOffhand}
       data-prerequisites-unmet={hasUnmetPrerequisites}
+      data-empty={!item}
       aria-label={`Emplacement ${spotLabel}`}
       data-spot={spot}
     >

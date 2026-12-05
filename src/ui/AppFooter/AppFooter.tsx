@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import { useLayoutEffect, useRef, type Ref } from 'react';
 
 import { GithubIcon } from '../Icon';
 import { UiImage } from '../UiImage';
@@ -102,13 +102,45 @@ const ProjectLinks = ({ className }: { className: string }) => (
   </nav>
 );
 
-export const AppFooter = ({ slotRef }: AppFooterProps) => (
-  <footer className={styles.footer}>
-    <PartnerLinks className={styles.group} />
-    <div ref={slotRef} className={styles.slot} />
-    <ProjectLinks className={`${styles.group} ${styles.end}`} />
-  </footer>
-);
+/**
+ * What floats above the footer (the undo toast) reads its height from
+ * `--app-footer-height`: on a phone it grows with the views and build tabs.
+ */
+const useFooterHeightVariable = () => {
+  const footerRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) return undefined;
+    const root = document.documentElement;
+    const publish = () =>
+      root.style.setProperty(
+        '--app-footer-height',
+        `${footer.getBoundingClientRect().height}px`,
+      );
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(footer);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--app-footer-height');
+    };
+  }, []);
+
+  return footerRef;
+};
+
+export const AppFooter = ({ slotRef }: AppFooterProps) => {
+  const footerRef = useFooterHeightVariable();
+
+  return (
+    <footer ref={footerRef} className={styles.footer}>
+      <PartnerLinks className={styles.group} />
+      <div ref={slotRef} className={styles.slot} />
+      <ProjectLinks className={`${styles.group} ${styles.end}`} />
+    </footer>
+  );
+};
 
 /**
  * Phones: the footer stays on screen for the build tabs, so the partner and
