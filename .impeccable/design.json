@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T20:28:47.716Z",
+  "generatedAt": "2026-12-05T10:47:05.452Z",
   "title": "Design System: Dreadcast Simulator",
   "extensions": {
     "colorMeta": {
@@ -442,7 +442,7 @@
       "action-primary-light": {
         "role": "primary",
         "displayName": "Cyan néon (thème clair)",
-        "canonical": "oklch(55.0% 0.098 216)",
+        "canonical": "oklch(50.2% 0.089 216)",
         "tonalRamp": [
           "#010e12",
           "#082a32",
@@ -573,6 +573,10 @@
         "displayName": "Title",
         "purpose": "Titres de section et de fenêtre, marque dans l’en-tête."
       },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "Titre d'une bulle, intertitres de l'aide et de la comparaison de builds (Chakra Petch 700, 14px)."
+      },
       "body": {
         "displayName": "Body",
         "purpose": "Texte courant des fenêtres et des pages d’erreur (--type-body)."
@@ -641,6 +645,11 @@
         "purpose": "Fond des fenêtres ; la fenêtre passe de l’échelle 0.96 à 1 en 150ms."
       },
       {
+        "name": "popover",
+        "value": "transform 150ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms cubic-bezier(0.16, 1, 0.3, 1); from scale(0.96)",
+        "purpose": "Ouverture d'une bulle depuis son point d'attache ; fondu seul quand le système demande moins de mouvement."
+      },
+      {
         "name": "value-tick",
         "value": "900ms cubic-bezier(0.16, 1, 0.3, 1)",
         "purpose": "Battement d’une valeur de statistique qui change."
@@ -667,6 +676,18 @@
       }
     ],
     "breakpoints": [
+      {
+        "name": "header-compact",
+        "value": "420px"
+      },
+      {
+        "name": "help-stack",
+        "value": "560px"
+      },
+      {
+        "name": "catalogue-sort-wrap",
+        "value": "container max-width 320px"
+      },
       {
         "name": "header-stack",
         "value": "640px"
@@ -785,11 +806,35 @@
       "description": "L'unité de l'atelier : libellé en capitales, fiche en Creux, état sélectionné en cyan avec lueur.",
       "html": "<div class=\"ds-slot\" data-active=\"true\"><span class=\"ds-slot-name\">Tête</span><div class=\"ds-slot-summary\"><div class=\"ds-slot-visual\"></div><div class=\"ds-slot-details\"><strong>Casque de combat</strong><span>Techno 4 · Intégrité 100</span></div></div></div><div class=\"ds-slot\"><span class=\"ds-slot-name\">Main gauche</span><div class=\"ds-slot-summary\" data-empty=\"true\">Vide</div></div>",
       "css": ".ds-slot { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid transparent; transition: border-color 0.12s ease, box-shadow 0.12s ease; } .ds-slot:hover { border-color: var(--action-primary); } .ds-slot[data-active='true'] { border-color: var(--action-primary); background: rgb(32 201 232 / 7%); box-shadow: var(--glow-primary); } .ds-slot-name { color: var(--text-secondary); font: 600 0.75rem/1 'IBM Plex Mono', Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; } .ds-slot[data-active='true'] .ds-slot-name { color: var(--action-primary-strong); } .ds-slot-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border-subtle); background: var(--surface-sunken); } .ds-slot-summary[data-empty='true'] { grid-template-columns: 1fr; border-style: dashed; color: var(--text-secondary); font: 400 0.75rem/1.3 'IBM Plex Mono', Consolas, monospace; } .ds-slot-visual { width: 40px; height: 40px; border: 1px solid var(--border-strong); background: var(--surface-raised); } .ds-slot-details { display: grid; gap: 4px; } .ds-slot-details strong { color: var(--text-primary); font: 600 0.8125rem/1.2 'IBM Plex Mono', Consolas, monospace; } .ds-slot-details span { color: var(--text-secondary); font: 400 0.75rem/1.3 'IBM Plex Mono', Consolas, monospace; }"
+    },
+    {
+      "name": "Bouton d'action",
+      "kind": "button",
+      "refersTo": "button-action",
+      "description": "Neutre en Creux, 40px, icône de 16px : publier, voir les builds proches. Variante principale en cyan atténué, verrouillée en pointillé.",
+      "html": "<button class=\"ds-btn-action\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 2v9M4 6l4-4 4 4M3 13h10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg>Publier</button> <button class=\"ds-btn-action ds-btn-action--primary\">Publier</button> <button class=\"ds-btn-action ds-btn-action--muted\">Publier</button>",
+      "css": ".ds-btn-action { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text-secondary); background: var(--surface-sunken); font: 700 0.75rem/1 'IBM Plex Mono', Consolas, monospace; white-space: nowrap; cursor: pointer; transition: border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease; } .ds-btn-action svg { width: 16px; height: 16px; flex: none; } .ds-btn-action:hover, .ds-btn-action:focus-visible { border-color: var(--action-primary); color: var(--action-primary-strong); } .ds-btn-action:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-btn-action--primary { border-color: var(--action-primary); color: var(--action-primary-strong); background: var(--action-primary-muted); } .ds-btn-action--primary:hover { box-shadow: var(--glow-primary); } .ds-btn-action--muted { border-style: dashed; }"
+    },
+    {
+      "name": "Bulle",
+      "kind": "custom",
+      "refersTo": "popover",
+      "description": "Information atteignable au tap, au clic et au clavier : titre en Subhead, texte en Body, deux boutons facultatifs.",
+      "html": "<div class=\"ds-popover\" role=\"dialog\" tabindex=\"-1\"><p class=\"ds-popover-title\">Prérequis manquants</p><p>AGI 50 requis, le build en a 42.</p><div class=\"ds-popover-actions\"><button class=\"ds-popover-secondary\">Fermer</button><button class=\"ds-popover-primary\">Voir</button></div></div>",
+      "css": ".ds-popover { display: grid; gap: 8px; max-width: 22rem; padding: 12px; border-radius: 4px; outline: 1px solid var(--border-strong); outline-offset: -1px; color: var(--text-primary); background: var(--surface-raised); box-shadow: var(--elevation-1); font: 400 0.875rem/1.5 'IBM Plex Mono', Consolas, monospace; } .ds-popover p { margin: 0; } .ds-popover:focus-visible { outline: 2px solid var(--focus-ring); } .ds-popover-title { font: 700 0.875rem/1.3 'Chakra Petch', 'Segoe UI', sans-serif; } .ds-popover-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; } .ds-popover-primary, .ds-popover-secondary { min-height: 40px; padding: 0 12px; border: 1px solid var(--action-primary); border-radius: 4px; font: 700 0.75rem/1 'IBM Plex Mono', Consolas, monospace; cursor: pointer; } .ds-popover-primary { color: var(--canvas); background: var(--action-primary); } .ds-popover-primary:hover { box-shadow: var(--glow-primary); } .ds-popover-secondary { border-color: var(--border-strong); color: var(--text-primary); background: var(--surface-sunken); } .ds-popover-secondary:hover { border-color: var(--action-primary); background: var(--surface-interactive); } .ds-popover-primary:focus-visible, .ds-popover-secondary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Carte du catalogue",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Objet du catalogue : l'objet porté prend le trait cyan et l'étiquette « Équipé » ; les autres dévoilent au survol ou au focus l'écart face à lui.",
+      "html": "<div class=\"ds-cat-row\"><button class=\"ds-cat-card\" data-equipped><span class=\"ds-cat-equipped\">Équipé</span><span class=\"ds-cat-img\"></span><span class=\"ds-cat-name\">Bandana Bleu</span><span class=\"ds-cat-meta\">Tech 300 · Intégrité 90</span><span class=\"ds-cat-chips\"><span class=\"ds-chip-pos\">FOR +8</span><span class=\"ds-chip-neg\">RES -5</span></span></button><button class=\"ds-cat-card\"><span class=\"ds-cat-img\"></span><span class=\"ds-cat-name\">Bandana Rouge</span><span class=\"ds-cat-meta\">Tech 300 · Intégrité 90</span><span class=\"ds-cat-chips\"><span class=\"ds-chip-pos\">FOR +8</span><span class=\"ds-chip-pos\">AGI +7</span></span><span class=\"ds-cat-compare\">Au lieu de Bandana Bleu<span><span class=\"ds-up\">AGI +7</span> <span class=\"ds-up\">RES +5</span></span></span></button></div>",
+      "css": ".ds-cat-row { display: grid; grid-template-columns: repeat(2, 150px); gap: 8px; } .ds-cat-card { position: relative; display: grid; gap: 5px; align-content: start; padding: 8px; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--text-primary); background: var(--surface-raised); text-align: left; cursor: pointer; overflow: hidden; transition: border-color 0.12s ease, box-shadow 0.12s ease; } .ds-cat-card:hover { border-color: var(--action-primary); box-shadow: var(--glow-primary); } .ds-cat-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-cat-card[data-equipped] { border-color: var(--action-primary); } .ds-cat-equipped { position: absolute; top: 8px; left: 8px; padding: 2px 4px; border-radius: 4px; color: var(--surface-base); background: var(--action-primary); font: 700 0.75rem/1.2 'IBM Plex Mono', Consolas, monospace; } .ds-cat-img { height: 56px; border-radius: 4px; background: var(--surface-sunken); } .ds-cat-name { font: 600 0.8125rem/1.2 'IBM Plex Mono', Consolas, monospace; } .ds-cat-meta { color: var(--text-secondary); font: 400 0.75rem/1.2 'IBM Plex Mono', Consolas, monospace; } .ds-cat-chips { display: flex; flex-wrap: wrap; gap: 3px; } .ds-chip-pos, .ds-chip-neg { padding: 2px 3px; border: 1px solid; border-radius: 4px; background: var(--surface-sunken); font: 600 0.75rem/1.1 'IBM Plex Mono', Consolas, monospace; font-variant-numeric: tabular-nums; } .ds-chip-pos { border-color: color-mix(in srgb, var(--status-success) 40%, transparent); color: var(--status-success); } .ds-chip-neg { border-color: color-mix(in srgb, var(--status-danger) 40%, transparent); color: var(--status-danger); } .ds-cat-compare { position: absolute; right: 0; bottom: 0; left: 0; display: none; gap: 4px; padding: 4px 8px 8px; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); background: var(--surface-interactive); font: 400 0.75rem/1.3 'IBM Plex Mono', Consolas, monospace; } .ds-cat-card:hover .ds-cat-compare, .ds-cat-card:focus-visible .ds-cat-compare { display: grid; } .ds-up { color: var(--status-success); font-weight: 600; }"
     }
   ],
   "narrative": {
     "northStar": "Le Banc d'essai",
-    "overview": "L'interface est un banc de test d'ingénieur, posé dans la nuit cyberpunk de Dreadcast. Le fond est un plan quadrillé (lignes cyan à 3 % tous les 32px sur la Nuit carbone), les panneaux sont des plateaux d'instrument aux bords francs, et chaque chiffre s'affiche en police mono, comme sur un relevé de mesure. On y pose un équipement, on lit le résultat, on recommence : le décor sert la mesure, il ne la concurrence pas.\n\nL'ambiance est technique et précise, nocturne et cyberpunk, sobre et retenue. Le néon existe, mais il est rare : le Cyan néon marque ce qui agit ou ce qui est actif, et rien d'autre. Les couleurs de statut portent un sens (gain, perte, alerte, information) et ne servent jamais d'ornement. Le thème clair reprend exactement les mêmes rôles sur un papier bleuté ; il suit la préférence du système et se bascule à la main.\n\nLes commandes sont tactiles : elles répondent nettement au survol et au clic, par une bordure qui passe au cyan, une lueur, parfois un léger soulèvement. Au repos, tout reste calme et plat. Le mouvement est bref (0,12s pour les états, 150ms pour les fenêtres) ; seules les valeurs de statistique qui changent ont droit à un battement plus long, et toute animation tombe à 1ms quand le système demande moins de mouvement.",
+    "overview": "L'interface est un banc de test d'ingénieur, posé dans la nuit cyberpunk de Dreadcast. Le fond est un plan quadrillé (lignes cyan à 3 % tous les 32px sur la Nuit carbone), les panneaux sont des plateaux d'instrument aux bords francs, et chaque chiffre s'affiche en police mono, comme sur un relevé de mesure. On y pose un équipement, on lit le résultat, on recommence : le décor sert la mesure, il ne la concurrence pas.\n\nL'ambiance est technique et précise, nocturne et cyberpunk, sobre et retenue. Le néon existe, mais il est rare : le Cyan néon marque ce qui agit ou ce qui est actif, et rien d'autre. Les couleurs de statut portent un sens (gain, perte, alerte, information) et ne servent jamais d'ornement. Le thème clair reprend exactement les mêmes rôles sur un papier bleuté ; il suit la préférence du système et se bascule à la main.\n\nLes commandes sont tactiles : elles répondent nettement au survol et au clic, par une bordure qui passe au cyan, une lueur, parfois un léger soulèvement. Au repos, tout reste calme et plat. Le mouvement est bref (0,12s pour les états, 150ms pour les fenêtres et les bulles) ; seules les valeurs de statistique qui changent ont droit à un battement plus long, et toute animation tombe à 1ms quand le système demande moins de mouvement.",
     "keyCharacteristics": [
       "Fond quadrillé façon plan, panneaux carrés bordés d'un trait de 1px.",
       "Deux voix typographiques : Chakra Petch pour les titres, IBM Plex Mono pour tout le reste, données comprises.",
@@ -847,7 +892,12 @@
       },
       {
         "name": "La Règle du pointillé",
-        "body": "Un trait pointillé signifie un emplacement vide ou indisponible. Il ne sert jamais d'ornement.",
+        "body": "Un trait pointillé signifie un emplacement vide ou indisponible (y compris une action verrouillée pour un non-abonné). Il ne sert jamais d'ornement.",
+        "section": "shapes"
+      },
+      {
+        "name": "La Règle du cadre entier",
+        "body": "Un message se signale par un cadre complet teinté, jamais par un liseré coloré sur un seul côté. Le trait gauche de 2px reste propre aux bandeaux d'en-tête de page.",
         "section": "shapes"
       }
     ],
@@ -859,7 +909,9 @@
       "Do signaler un état par la lueur cyan (`--glow-primary`) et le trait cyan, et le retirer au retour au repos.",
       "Do garder les grands panneaux de l'atelier carrés et bordés de 1px, les commandes à 4px de coin.",
       "Do dessiner en pointillé ce qui est vide ou indisponible.",
-      "Do laisser les effets et les détails céder la place avant le nom de l'objet quand l'écran manque de hauteur."
+      "Do laisser les effets et les détails céder la place avant le nom de l'objet quand l'écran manque de hauteur.",
+      "Do rendre toute information utile atteignable au tap et au clavier (Popover, focus), pas seulement au survol.",
+      "Do signaler un message par un cadre complet de 1px teinté par son sens."
     ],
     "donts": [
       "Don't utiliser le cyan ou une couleur de statut comme décoration, fond de section ou couleur de distinction neutre.",
@@ -868,7 +920,8 @@
       "Don't descendre un texte sous 12px pour gagner de la place.",
       "Don't coder une couleur en dur dans un module CSS : elle casserait le thème clair.",
       "Don't arrondir un grand panneau ou donner une forme de pilule à une commande de l'atelier : la pilule reste à la Communauté, au badge « meilleure offre », à l'interrupteur de thème et à la jauge du budget de kits.",
-      "Don't utiliser le pointillé comme ornement."
+      "Don't utiliser le pointillé comme ornement.",
+      "Don't poser un liseré coloré sur un seul côté d'un message ou d'une carte : le trait gauche de 2px reste aux bandeaux d'en-tête de page."
     ]
   }
 }
