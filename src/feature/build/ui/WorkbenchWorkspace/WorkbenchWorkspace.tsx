@@ -25,7 +25,7 @@ import {
 } from '@/feature/persistence';
 import { usePrerequisiteContext } from '@/feature/prerequisite';
 import { StatStrip } from '@/feature/stats';
-import { ArrowLeftIcon } from '@/ui/Icon';
+import { ArrowLeftIcon, RedoIcon, UndoIcon } from '@/ui/Icon';
 
 // The Communauté code stays out of the workbench chunk until the button
 // renders.
@@ -59,6 +59,8 @@ interface WorkbenchWorkspaceProps {
   onDrugClear: () => void;
   onOpenImplants: () => void;
   onOpenTitles: () => void;
+  onUndo: () => void;
+  onRedo: () => void;
   /** Out of view: phones show one panel at a time. */
   hidden?: boolean;
 }
@@ -85,6 +87,8 @@ export const WorkbenchWorkspace = ({
   onDrugClear,
   onOpenImplants,
   onOpenTitles,
+  onUndo,
+  onRedo,
   hidden = false,
 }: WorkbenchWorkspaceProps) => {
   const isKitView = catalogueFilter === 'kits';
@@ -128,6 +132,32 @@ export const WorkbenchWorkspace = ({
           </div>
         </div>
         <div className={styles.buildActions}>
+          {/* Every edit of the build, back and forth: the toast only shows
+              the costly ones, and leaves; a touch screen has no Ctrl+Z. */}
+          <div className={styles.history}>
+            <button
+              type="button"
+              className={styles.historyButton}
+              onClick={onUndo}
+              disabled={persistence.history.undoCount === 0}
+              aria-label="Annuler la dernière modification"
+              aria-keyshortcuts="Control+Z Meta+Z"
+              title="Annuler (Ctrl+Z)"
+            >
+              <UndoIcon />
+            </button>
+            <button
+              type="button"
+              className={styles.historyButton}
+              onClick={onRedo}
+              disabled={persistence.history.redoCount === 0}
+              aria-label="Rétablir la modification annulée"
+              aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
+              title="Rétablir (Ctrl+Maj+Z)"
+            >
+              <RedoIcon />
+            </button>
+          </div>
           <div className={styles.buildName}>
             <BuildNameEditor persistence={persistence} />
           </div>

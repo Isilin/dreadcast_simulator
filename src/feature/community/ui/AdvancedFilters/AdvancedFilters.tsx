@@ -8,6 +8,7 @@ import { StatValues, type Stat } from '@/domain';
 import { useDrugs } from '@/feature/drug';
 import { useImplants } from '@/feature/implant';
 import { useItems } from '@/feature/item';
+import { ChevronRightIcon } from '@/ui/Icon';
 import Routes from '@/utils/routes';
 
 interface AdvancedFiltersProps {
@@ -105,7 +106,11 @@ const SubscriberAdvancedFilters = ({
         aria-controls={`${idPrefix}-advanced`}
         onClick={() => setIsOpen((open) => !open)}
       >
-        <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+        <ChevronRightIcon
+          aria-hidden="true"
+          className="disclosureChevron"
+          data-open={isOpen}
+        />
         Filtres avancés{activeCount > 0 ? ` (${activeCount})` : ''}
       </button>
       <div

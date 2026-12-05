@@ -43,6 +43,7 @@ export const DrugEquipmentSlot = ({
       data-drop-valid={isValidDrop}
       data-drop-invalid={isDragActive && !isValidDrop}
       data-drag-active={isDragActive}
+      data-empty={!drug}
       aria-label="Emplacement drogue"
       data-spot="drug"
     >
@@ -53,8 +54,14 @@ export const DrugEquipmentSlot = ({
           onClick={onActivate}
           aria-label="Sélectionner l’emplacement drogue"
           aria-pressed={isActive}
+          aria-keyshortcuts="8"
         >
-          <span className={styles.name}>Drogue</span>
+          <span className={styles.name}>
+            <kbd className="slotShortcut" aria-hidden="true">
+              8
+            </kbd>
+            Drogue
+          </span>
           <span className={styles.summary} data-empty={!drug}>
             {drug ? (
               <img

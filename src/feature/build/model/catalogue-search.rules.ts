@@ -3,12 +3,47 @@ import { boardSlotOrder } from './workbench.types';
 import type { ItemSpot } from '@/domain';
 import { itemMatchsSpot, type Item } from '@/feature/item';
 
-/** Lower-cased, trimmed: how a typed name is compared with item names. */
-export const normalizeQuery = (query: string): string =>
-  query.trim().toLocaleLowerCase();
+/**
+ * Lower-cased, without accents: "beret" finds "Béret", as a name is typed
+ * on a phone keyboard.
+ */
+const fold = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase();
+
+/** Trimmed and folded: how a typed name is compared with item names. */
+export const normalizeQuery = (query: string): string => fold(query.trim());
 
 export const matchesQuery = (name: string, normalizedQuery: string): boolean =>
-  name.toLocaleLowerCase().includes(normalizedQuery);
+  fold(name).includes(normalizedQuery);
+
+/** The query starts a word of the name ("bot" in "Bottes de cuir"). */
+const startsAWord = (name: string, normalizedQuery: string): boolean =>
+  fold(name)
+    .split(/[\s'’-]+/)
+    .some((word) => word.startsWith(normalizedQuery));
+
+/**
+ * Names where the query starts a word come first, the others after, each
+ * group in the order it had (the chosen sort): "gants" lists "Gants" before
+ * "Bas élégants".
+ */
+export const rankByQuery = <T extends { name: string }>(
+  entries: T[],
+  normalizedQuery: string,
+): T[] => {
+  if (!normalizedQuery) return entries;
+  const first = entries.filter((entry) =>
+    startsAWord(entry.name, normalizedQuery),
+  );
+  if (first.length === 0 || first.length === entries.length) return entries;
+  return [
+    ...first,
+    ...entries.filter((entry) => !startsAWord(entry.name, normalizedQuery)),
+  ];
+};
 
 export interface SpotMatches {
   spot: ItemSpot;

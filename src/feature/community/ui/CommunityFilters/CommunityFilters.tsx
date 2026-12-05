@@ -19,6 +19,7 @@ import {
   formatRace,
   type Gender,
 } from '@/feature/profile';
+import { ChevronRightIcon } from '@/ui/Icon';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const GENDERS: Gender[] = ['male', 'female'];
@@ -157,7 +158,11 @@ export const CommunityFilters = ({
           aria-controls={`${idPrefix}-more`}
           onClick={() => setIsMoreOpen((open) => !open)}
         >
-          <span aria-hidden="true">{isMoreOpen ? '▾' : '▸'}</span>
+          <ChevronRightIcon
+            aria-hidden="true"
+            className="disclosureChevron"
+            data-open={isMoreOpen}
+          />
           Profil, armes et version
           {moreCount > 0 ? ` (${moreCount})` : ''}
         </button>

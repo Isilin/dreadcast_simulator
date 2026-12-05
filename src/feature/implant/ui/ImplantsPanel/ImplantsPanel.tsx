@@ -21,6 +21,7 @@ import styles from './ImplantsPanel.module.css';
 
 import { StatValues, type Stat } from '@/domain';
 import { MinusIcon, PlusIcon, UiImage } from '@/ui';
+import { ofName } from '@/utils/french';
 
 interface ImplantRowProps {
   implant: Implant;
@@ -56,7 +57,7 @@ const ImplantRow = ({ implant, level, cap, onChange }: ImplantRowProps) => (
       <button
         type="button"
         className={styles.step}
-        aria-label={`Retirer un niveau de ${implant.name}`}
+        aria-label={`Retirer un niveau ${ofName(implant.name)}`}
         disabled={level <= 0}
         onClick={() => onChange(level - 1)}
       >
@@ -64,7 +65,7 @@ const ImplantRow = ({ implant, level, cap, onChange }: ImplantRowProps) => (
       </button>
       {/* Straight to a level: Brute 8 was eight taps on the +. */}
       <label className={styles.level}>
-        <span className="visuallyHidden">Niveau de {implant.name}</span>
+        <span className="visuallyHidden">Niveau {ofName(implant.name)}</span>
         <select
           className={styles.levelSelect}
           value={level}
@@ -83,7 +84,7 @@ const ImplantRow = ({ implant, level, cap, onChange }: ImplantRowProps) => (
       <button
         type="button"
         className={styles.step}
-        aria-label={`Ajouter un niveau de ${implant.name}`}
+        aria-label={`Ajouter un niveau ${ofName(implant.name)}`}
         disabled={level >= cap}
         onClick={() => onChange(level + 1)}
       >

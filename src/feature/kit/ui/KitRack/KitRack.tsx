@@ -139,8 +139,8 @@ export const KitRack = ({
                   className={styles.step}
                   onClick={() => onDecrease(index)}
                   disabled={number <= 1}
-                  aria-label={`Retirer un kit ${kit.name}`}
-                  title={`Retirer un kit ${kit.name}`}
+                  aria-label={`Un kit de moins : ${kit.name}`}
+                  title={`Un kit de moins : ${kit.name}`}
                 >
                   <MinusIcon />
                 </button>
@@ -152,10 +152,10 @@ export const KitRack = ({
                   className={styles.step}
                   onClick={() => onIncrease(index)}
                   disabled={!canAffordKit(kit.tech, remaining)}
-                  aria-label={`Ajouter un kit ${kit.name}`}
+                  aria-label={`Un kit de plus : ${kit.name}`}
                   title={
                     canAffordKit(kit.tech, remaining)
-                      ? `Ajouter un kit ${kit.name}`
+                      ? `Un kit de plus : ${kit.name}`
                       : describeTechShortfall(kit.tech, remaining)
                   }
                 >
@@ -163,7 +163,7 @@ export const KitRack = ({
                 </button>
                 <RemoveButton
                   className={styles.remove}
-                  label={`Supprimer le kit ${kit.name}`}
+                  label={`Retirer le kit ${kit.name}`}
                   onClick={() => onDelete(index)}
                 />
               </div>

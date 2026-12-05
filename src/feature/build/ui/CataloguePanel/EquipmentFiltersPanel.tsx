@@ -61,6 +61,7 @@ export const EquipmentFiltersPanel = ({
               ? 'Tri : bonus filtrés ↓'
               : 'Tri : nom A→Z'}
           </option>
+          <option value="balance">Tri : bilan des points ↓</option>
           <option value="tech">Tri : tech ↓</option>
           <option value="integrity">Tri : intégrité ↓</option>
         </select>

@@ -5,19 +5,36 @@
       150px,
       1fr
     );
-  grid-template-rows: minmax(0, 1fr);
+  /* Never shorter than its slots: on a short screen the workspace scrolls
+     rather than cut a kit row or a remove button. */
+  grid-template-rows: minmax(min-content, 1fr);
   gap: var(--space-3);
   min-width: 0;
-  min-height: 0;
+  min-height: min-content;
   /* Already inside the workspace frame: no second border nor shadow. */
 }
 
+/* Equipped slots take the height, empty ones keep a place to fill: half as
+   tall, never shorter than their content. */
 .bodySlots,
 .rightBoard {
-  display: grid;
-  grid-template-rows: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
   min-height: 0;
+}
+
+.bodySlots > *,
+.rightBoard > *,
+.weaponSlots > * {
+  flex: 2 1 0;
+  min-height: min-content;
+}
+
+.bodySlots > [data-empty='true'],
+.rightBoard > [data-empty='true'],
+.weaponSlots > [data-empty='true'] {
+  flex-grow: 1;
 }
 
 .weaponSlots {
@@ -25,6 +42,8 @@
 }
 
 .centerBoard {
+  /* The silhouette fills the row, it does not size it. */
+  contain: size;
   display: grid;
   place-items: center;
   min-width: 0;
@@ -70,9 +89,10 @@
     grid-template-rows: none;
   }
 
-  .bodySlots,
-  .rightBoard {
-    grid-template-rows: none;
+  .bodySlots > *,
+  .rightBoard > *,
+  .weaponSlots > * {
+    flex: none;
   }
 
   /* The silhouette carries no information: on a phone its height goes to

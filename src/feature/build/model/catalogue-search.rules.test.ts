@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { findQueryMatchesElsewhere } from './catalogue-search.rules';
+import {
+  findQueryMatchesElsewhere,
+  matchesQuery,
+  normalizeQuery,
+  rankByQuery,
+} from './catalogue-search.rules';
 
 import type { Item } from '@/feature/item';
 
@@ -39,5 +44,38 @@ describe('findQueryMatchesElsewhere', () => {
 
   it('finds nothing for an empty search', () => {
     expect(findQueryMatchesElsewhere(items, '  ', 'head')).toEqual([]);
+  });
+});
+
+describe('matchesQuery', () => {
+  it('ignores accents and case on both sides', () => {
+    expect(matchesQuery('Béret révolutionnaire', normalizeQuery('BERET'))).toBe(
+      true,
+    );
+    expect(matchesQuery('Beret', normalizeQuery('béret'))).toBe(true);
+  });
+});
+
+describe('rankByQuery', () => {
+  it('lists names where the query starts a word first, in their order', () => {
+    const named = [
+      { name: 'Bas élégants' },
+      { name: 'Gants de cuir' },
+      { name: 'Arrogants' },
+      { name: 'Gants renforcés' },
+    ];
+
+    expect(rankByQuery(named, 'gants').map(({ name }) => name)).toEqual([
+      'Gants de cuir',
+      'Gants renforcés',
+      'Bas élégants',
+      'Arrogants',
+    ]);
+  });
+
+  it('keeps the order without a query', () => {
+    const named = [{ name: 'B' }, { name: 'A' }];
+
+    expect(rankByQuery(named, '')).toBe(named);
   });
 });
