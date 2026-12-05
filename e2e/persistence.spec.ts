@@ -166,7 +166,8 @@ test.describe('account', () => {
     await page.getByRole('button', { name: 'Nouveau build' }).click();
 
     await expect(page.getByText('Garder plusieurs builds')).toBeVisible();
-    await page.getByRole('button', { name: 'Annuler' }).click();
+    await page.getByRole('button', { name: 'Fermer', exact: true }).click();
+    await expect(page.getByText('Garder plusieurs builds')).toBeHidden();
     await expect(page).toHaveURL(/\/$/);
   });
 });
