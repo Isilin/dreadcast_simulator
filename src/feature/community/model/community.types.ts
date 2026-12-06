@@ -78,8 +78,8 @@ export interface CommunityBuildSummary {
   ratingAverage: number | null;
   publishedAt: string;
   contentUpdatedAt: string;
-  /** Dreadcast id and character name of the author. */
-  author: CommunityPlayer;
+  /** Dreadcast id and character name of the author; null for a guest. */
+  author: CommunityPlayer | null;
   /** null when the viewer is not a subscriber. */
   stats: Record<Stat, number> | null;
   isMine: boolean;
@@ -148,6 +148,24 @@ export interface GameVersion {
   label: string;
   releasedAt: string | null;
   isCurrent: boolean;
+}
+
+/** A publication of the guests' shop window: no author, no content. */
+export type CommunityShowcaseBuild = Omit<
+  CommunityBuildSummary,
+  'description' | 'author' | 'stats' | 'isMine' | 'isFavorite'
+>;
+
+/** What a guest sees of the Communauté before signing in. */
+export interface CommunityShowcase {
+  figures: {
+    builds: number;
+    authors: number;
+    /** Publications of the last 7 days. */
+    thisWeek: number;
+  };
+  /** Best rated publications, current game version first. */
+  builds: CommunityShowcaseBuild[];
 }
 
 export interface CommunityMeta {

@@ -236,10 +236,10 @@ const buildSummaryFields = {
   rating_avg: z.number().nullable(),
   published_at: z.string(),
   content_updated_at: z.string(),
-  /** Dreadcast id of the author. */
-  author_id: z.string(),
-  /** Name of the author's character. */
-  author_name: z.string(),
+  /** Dreadcast id of the author; null in a guest's preview. */
+  author_id: z.string().nullable(),
+  /** Name of the author's character; null in a guest's preview. */
+  author_name: z.string().nullable(),
   /** null when the caller cannot read the content (not a subscriber). */
   stats: StatsDto.nullable(),
   is_mine: z.boolean(),
@@ -249,6 +249,36 @@ const buildSummaryFields = {
 export const BuildSummary = z
   .object(buildSummaryFields)
   .openapi('BuildSummary');
+
+const {
+  description: _description,
+  author_id: _authorId,
+  author_name: _authorName,
+  stats: _stats,
+  is_mine: _isMine,
+  is_favorite: _isFavorite,
+  ...showcaseBuildFields
+} = buildSummaryFields;
+
+/** A publication in the guests' shop window: no author, no content. */
+export const ShowcaseBuild = z
+  .object(showcaseBuildFields)
+  .openapi('ShowcaseBuild');
+
+export const ShowcaseResponse = z
+  .object({
+    figures: z.object({
+      /** Publications. */
+      builds: z.number(),
+      /** Players who published at least one. */
+      authors: z.number(),
+      /** Publications of the last 7 days. */
+      this_week: z.number(),
+    }),
+    /** Best rated publications, current game version first. */
+    builds: z.array(ShowcaseBuild),
+  })
+  .openapi('CommunityShowcase');
 
 export const SearchResponse = z
   .object({
@@ -343,6 +373,8 @@ export const CopyResponse = z.object({ slot: z.number() });
 export const DeletedResponse = z.object({ deleted: z.boolean() });
 
 export type BuildSummary = z.infer<typeof BuildSummary>;
+export type ShowcaseBuild = z.infer<typeof ShowcaseBuild>;
+export type ShowcaseResponse = z.infer<typeof ShowcaseResponse>;
 export type Review = z.infer<typeof Review>;
 export type BuildDetail = z.infer<typeof BuildDetail>;
 export type MyPublication = z.infer<typeof MyPublication>;

@@ -64,6 +64,13 @@
       "when": 1796211419111,
       "tag": "0008_drop_review_body",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796559743655,
+      "tag": "0009_community_showcase",
+      "breakpoints": true
     }
   ]
 }

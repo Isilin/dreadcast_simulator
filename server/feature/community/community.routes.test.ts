@@ -9,7 +9,7 @@ import type {
   SearchParams,
   SearchRow,
 } from './community.rules.js';
-import { STAT_KEYS } from './community.schema.js';
+import { STAT_KEYS, type ShowcaseResponse } from './community.schema.js';
 
 const PUBLICATION_ID = '22222222-2222-4222-8222-222222222222';
 const OTHER_ID = '33333333-3333-4333-8333-333333333333';
@@ -62,6 +62,7 @@ let insertFails23505 = false;
 let favoriteError: DbError | null = null;
 let ownBuilds: BuildRow[] = [];
 let insertedSnapshot: unknown;
+let showcaseLimit: number | undefined;
 
 beforeEach(() => {
   subscriber = true;
@@ -103,6 +104,21 @@ const request = makeTestApi({
       { code: 'v15', label: 'V15', released_at: null, is_current: true },
     ],
     preview: async (id) => (id === PUBLICATION_ID ? previewRow() : null),
+    showcase: async (limit) => {
+      showcaseLimit = limit;
+      const {
+        description: _description,
+        author_id: _authorId,
+        author_name: _authorName,
+        ...row
+      } = previewRow();
+      return [row];
+    },
+    showcaseFigures: async () => ({
+      build_count: 42,
+      author_count: 17,
+      week_count: 5,
+    }),
     search: async (params) => {
       lastSearch = params;
       const rows = params.ids
@@ -173,6 +189,37 @@ describe('GET /api/community/meta', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toContain('public');
     expect(await json(response)).toMatchObject({ current_version: 'v15' });
+  });
+});
+
+describe('GET /api/community/showcase', () => {
+  it('shows guests three publications and the figures, cached', async () => {
+    const response = await request('/api/community/showcase');
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toContain('public');
+    expect(showcaseLimit).toBe(3);
+    const body = (await json(response)) as ShowcaseResponse;
+    expect(body.figures).toEqual({ builds: 42, authors: 17, this_week: 5 });
+    expect(body.builds).toEqual([
+      expect.objectContaining({
+        id: PUBLICATION_ID,
+        title: 'Tank de base',
+        key_stats: [{ stat: 'strength', value: 120.5 }],
+        rating_avg: 4.5,
+        weapon_types: [],
+      }),
+    ]);
+  });
+
+  it('never names the author', async () => {
+    const body = (await json(
+      await request('/api/community/showcase'),
+    )) as ShowcaseResponse;
+
+    expect(body.builds[0]).not.toHaveProperty('author_id');
+    expect(body.builds[0]).not.toHaveProperty('author_name');
+    expect(body.builds[0]).not.toHaveProperty('stats');
   });
 });
 
@@ -277,7 +324,13 @@ describe('GET /api/community/builds/:id (detail)', () => {
       locked: true,
       content: null,
       is_subscriber: false,
-      summary: { stats: null, is_mine: false },
+      summary: {
+        title: 'Tank de base',
+        stats: null,
+        is_mine: false,
+        author_id: null,
+        author_name: null,
+      },
     });
   });
 

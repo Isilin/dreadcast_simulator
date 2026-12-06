@@ -7,6 +7,7 @@ import {
   type CommunityReview,
   type CommunityReviewsPage,
   type CommunitySearchResult,
+  type CommunityShowcase,
   type MyPublication,
   type PublishBuildPayload,
   type ReviewPayload,
@@ -22,6 +23,7 @@ import {
   toMyPublicationDomain,
   toRecommendationsDomain,
   toReviewDomain,
+  toShowcaseDomain,
   toSummaryDomain,
 } from './community.mapper';
 import { decodeDetailSnapshot } from './community.snapshot';
@@ -85,6 +87,17 @@ export const fetchCommunityMeta = async (
       signal,
       allowGuest: true,
       fallbackMessage: 'Impossible de récupérer les versions du jeu.',
+    }),
+  );
+
+export const fetchCommunityShowcase = async (
+  signal?: AbortSignal,
+): Promise<CommunityShowcase> =>
+  toShowcaseDomain(
+    await call((client: ApiClient) => client.api.community.showcase.$get(), {
+      signal,
+      allowGuest: true,
+      fallbackMessage: 'Impossible de récupérer les builds de la Communauté.',
     }),
   );
 

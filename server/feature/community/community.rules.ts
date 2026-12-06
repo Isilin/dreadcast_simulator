@@ -6,6 +6,7 @@ import type {
   MyPublication,
   Review,
   SearchQuery,
+  ShowcaseBuild,
   SpecializationCode,
 } from './community.schema.js';
 import { TITLE_MAX_LENGTH } from './community.schema.js';
@@ -49,6 +50,19 @@ export type PreviewRow = Omit<
   SearchRow,
   'stats' | 'is_mine' | 'is_favorite' | 'total_count'
 >;
+
+/** Row of the public community_showcase RPC: no author, no content. */
+export type ShowcaseRow = Omit<
+  PreviewRow,
+  'description' | 'author_id' | 'author_name'
+>;
+
+/** Row of the public community_showcase_figures RPC. */
+export interface ShowcaseFiguresRow {
+  build_count: number;
+  author_count: number;
+  week_count: number;
+}
 
 export interface ReviewRow {
   id: string;
@@ -193,9 +207,34 @@ export const toSummaryDto = (
   is_favorite: row.is_favorite,
 });
 
+/** A publication of the guests' shop window. */
+export const toShowcaseBuildDto = (row: ShowcaseRow): ShowcaseBuild => ({
+  id: row.id,
+  title: row.title,
+  specialization: row.specialization,
+  detected_specialization: row.detected_specialization,
+  game_version: row.game_version,
+  race: row.race,
+  gender: row.gender,
+  weapon_types: row.weapon_types ?? [],
+  has_heal_weapon: row.has_heal_weapon,
+  key_stats: (row.key_stats ?? []).map((entry) => ({
+    stat: entry.stat,
+    value: Number(entry.value),
+  })),
+  rating_count: row.rating_count,
+  rating_avg: toNumberOrNull(row.rating_avg),
+  published_at: row.published_at,
+  content_updated_at: row.content_updated_at,
+});
+
 /** Locked preview of a publication (guest or non-subscriber). */
-export const toPreviewSummaryDto = (row: PreviewRow): BuildSummary =>
-  toSummaryDto({ ...row, stats: null, is_mine: false, is_favorite: false });
+export const toPreviewSummaryDto = (row: PreviewRow): BuildSummary => ({
+  ...toSummaryDto({ ...row, stats: null, is_mine: false, is_favorite: false }),
+  // A guest may come from the shop window, where no author is named.
+  author_id: null,
+  author_name: null,
+});
 
 /** Search results in the order of the similarity ranking. */
 export const orderBySimilarity = (

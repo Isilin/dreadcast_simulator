@@ -83,6 +83,7 @@ describe('setupPreviewDatabase', () => {
       '0006_subscription_plan_label',
       '0007_player',
       '0008_drop_review_body',
+      '0009_community_showcase',
     ]);
     expect(report.seeds.length).toBeGreaterThan(0);
     expect(await counts()).toMatchObject({ items: 414, kits: 222 });

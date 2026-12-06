@@ -66,6 +66,23 @@ const decodeSearchRows = decodeRows(
 
 const decodePreviewRow = decodeRows(z.object(previewFields).nullable());
 
+const {
+  description: _description,
+  author_id: _authorId,
+  author_name: _authorName,
+  ...showcaseFields
+} = previewFields;
+
+const decodeShowcaseRows = decodeRows(z.array(z.object(showcaseFields)));
+
+const decodeShowcaseFigures = decodeRows(
+  z.object({
+    build_count: z.number(),
+    author_count: z.number(),
+    week_count: z.number(),
+  }),
+);
+
 const decodePublicationRows = decodeRows(
   z.array(
     z.object({
@@ -130,6 +147,21 @@ export const makeCommunityPublicRepo = (db: Db): CommunityPublicRepo => ({
             sql`public.community_get_preview(p_id => ${id}::uuid)`,
           ),
         ),
+      ),
+    ),
+  showcase: (limit) =>
+    withAnon(db, async (tx) =>
+      decodeShowcaseRows(
+        await callRows(
+          tx,
+          sql`public.community_showcase(p_limit => ${limit}::integer)`,
+        ),
+      ),
+    ),
+  showcaseFigures: () =>
+    withAnon(db, async (tx) =>
+      decodeShowcaseFigures(
+        single(await callRows(tx, sql`public.community_showcase_figures()`)),
       ),
     ),
 });

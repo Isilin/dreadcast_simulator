@@ -261,6 +261,27 @@ describe('community repository (Postgres)', () => {
     expect(await reviews(bob).mine(publicationId)).toBeNull();
   });
 
+  it('shows visitors the shop window, without the author', async () => {
+    const publicRepo = makeCommunityPublicRepo(testDb.db);
+
+    expect(await publicRepo.showcaseFigures()).toEqual({
+      build_count: 1,
+      author_count: 1,
+      week_count: 1,
+    });
+    const [build, ...others] = await publicRepo.showcase(3);
+    expect(others).toEqual([]);
+    expect(build).toMatchObject({
+      id: publicationId,
+      race: 'Humain',
+      weapon_types: ['1handShot'],
+    });
+    expect(build).not.toHaveProperty('author_id');
+    expect(build).not.toHaveProperty('author_name');
+    expect(build).not.toHaveProperty('description');
+    expect(await publicRepo.showcase(0)).toEqual([]);
+  });
+
   it('recommends similar publications', async () => {
     const similar = await community(bob).similar({ stats: STATS }, STATS, 5);
     expect(similar).toEqual([

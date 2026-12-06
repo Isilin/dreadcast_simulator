@@ -39,6 +39,7 @@ import {
   toMyPublicationDto,
   toPreviewSummaryDto,
   toReviewDto,
+  toShowcaseBuildDto,
   toSummaryDto,
   type SimilarityRow,
 } from './community.rules.js';
@@ -59,12 +60,14 @@ import {
   ReviewsResponse,
   SearchQuery,
   SearchResponse,
+  ShowcaseResponse,
   SimilarPayload,
   UpdatePayload,
 } from './community.schema.js';
 
 const REVIEWS_PAGE_SIZE = 20;
 const RECOMMENDATIONS_LIMIT = 12;
+const SHOWCASE_LIMIT = 3;
 
 export interface CommunityDeps {
   readonly communityPublic: CommunityPublicRepo;
@@ -363,6 +366,19 @@ export const communityRoutes = (
     },
   });
 
+  const showcaseRoute = createRoute({
+    method: 'get',
+    path: '/community/showcase',
+    tags,
+    description:
+      'Shop window of the Communauté for guests: figures and the best rated publications, without author or content.',
+    middleware: middlewares(publicCache),
+    responses: {
+      200: jsonContent(ShowcaseResponse, 'Figures and publications'),
+      ...errorResponses(500),
+    },
+  });
+
   return featureRouter()
     .openapi(searchRoute, async (c) => {
       const { user } = c.var;
@@ -656,6 +672,23 @@ export const communityRoutes = (
             .slice(0, RECOMMENDATIONS_LIMIT)
             .map((row) => ({ ...toSummaryDto(row), similarity: null })),
           strategy: 'trending' as const,
+        },
+        200,
+      );
+    })
+    .openapi(showcaseRoute, async (c) => {
+      const [figures, rows] = await Promise.all([
+        deps.communityPublic.showcaseFigures(),
+        deps.communityPublic.showcase(SHOWCASE_LIMIT),
+      ]);
+      return c.json(
+        {
+          figures: {
+            builds: figures.build_count,
+            authors: figures.author_count,
+            this_week: figures.week_count,
+          },
+          builds: rows.map(toShowcaseBuildDto),
         },
         200,
       );

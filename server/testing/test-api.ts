@@ -119,6 +119,8 @@ const subscriptionAdminStub: SubscriptionAdminRepo = {
 const communityPublicStub: CommunityPublicRepo = {
   gameVersions: notFaked('gameVersions'),
   preview: notFaked('preview'),
+  showcase: notFaked('showcase'),
+  showcaseFigures: notFaked('showcaseFigures'),
 };
 
 const communityStub: CommunityRepo = {
@@ -158,10 +160,13 @@ export interface Fakes {
 }
 
 const makeDeps = async (fakes: Fakes): Promise<Deps> => {
-  const { gameVersions, preview, ...community } = fakes.community ?? {};
+  const { gameVersions, preview, showcase, showcaseFigures, ...community } =
+    fakes.community ?? {};
   const publicFakes: Partial<CommunityPublicRepo> = {
     ...(gameVersions && { gameVersions }),
     ...(preview && { preview }),
+    ...(showcase && { showcase }),
+    ...(showcaseFigures && { showcaseFigures }),
   };
 
   return {
