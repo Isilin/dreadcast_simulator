@@ -158,7 +158,11 @@ export const CommunityBuildDetail = ({ id }: CommunityBuildDetailProps) => {
         </div>
         <h1 className={styles.title}>{summary.title}</h1>
         <p className={styles.meta}>
-          par <strong>{formatPlayer(summary.author)}</strong> ·{' '}
+          {summary.author ? (
+            <>
+              par <strong>{formatPlayer(summary.author)}</strong> ·{' '}
+            </>
+          ) : null}
           {formatRace(summary.race)}{' '}
           {GENDER_LABELS[summary.gender].toLowerCase()} ·{' '}
           {describeWeapons(summary.weaponTypes, summary.hasHealWeapon)}

@@ -236,10 +236,10 @@ const buildSummaryFields = {
   rating_avg: z.number().nullable(),
   published_at: z.string(),
   content_updated_at: z.string(),
-  /** Dreadcast id of the author. */
-  author_id: z.string(),
-  /** Name of the author's character. */
-  author_name: z.string(),
+  /** Dreadcast id of the author; null in a guest's preview. */
+  author_id: z.string().nullable(),
+  /** Name of the author's character; null in a guest's preview. */
+  author_name: z.string().nullable(),
   /** null when the caller cannot read the content (not a subscriber). */
   stats: StatsDto.nullable(),
   is_mine: z.boolean(),

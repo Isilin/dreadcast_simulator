@@ -12,7 +12,7 @@ interface CommunityShowcaseProps {
 /**
  * What a guest sees of the Communauté: how many builds wait behind the
  * sign-in, and the best rated ones as they appear in the list, without the
- * author. A card opens the locked preview a shared link opens.
+ * author. A card opens the locked preview, which names no author either.
  */
 export const CommunityShowcase = ({
   showcase: { figures, builds },

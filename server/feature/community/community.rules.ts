@@ -229,8 +229,12 @@ export const toShowcaseBuildDto = (row: ShowcaseRow): ShowcaseBuild => ({
 });
 
 /** Locked preview of a publication (guest or non-subscriber). */
-export const toPreviewSummaryDto = (row: PreviewRow): BuildSummary =>
-  toSummaryDto({ ...row, stats: null, is_mine: false, is_favorite: false });
+export const toPreviewSummaryDto = (row: PreviewRow): BuildSummary => ({
+  ...toSummaryDto({ ...row, stats: null, is_mine: false, is_favorite: false }),
+  // A guest may come from the shop window, where no author is named.
+  author_id: null,
+  author_name: null,
+});
 
 /** Search results in the order of the similarity ranking. */
 export const orderBySimilarity = (

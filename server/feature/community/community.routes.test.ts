@@ -324,7 +324,13 @@ describe('GET /api/community/builds/:id (detail)', () => {
       locked: true,
       content: null,
       is_subscriber: false,
-      summary: { stats: null, is_mine: false },
+      summary: {
+        title: 'Tank de base',
+        stats: null,
+        is_mine: false,
+        author_id: null,
+        author_name: null,
+      },
     });
   });
 

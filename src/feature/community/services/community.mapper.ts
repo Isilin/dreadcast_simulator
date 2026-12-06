@@ -55,7 +55,10 @@ export const toSummaryDomain = (dto: BuildSummary): CommunityBuildSummary => ({
   ratingAverage: dto.rating_avg,
   publishedAt: dto.published_at,
   contentUpdatedAt: dto.content_updated_at,
-  author: { dreadcastId: dto.author_id, name: dto.author_name },
+  author:
+    dto.author_id !== null && dto.author_name !== null
+      ? { dreadcastId: dto.author_id, name: dto.author_name }
+      : null,
   stats: dto.stats ? toStats(dto.stats) : null,
   isMine: dto.is_mine,
   isFavorite: dto.is_favorite,

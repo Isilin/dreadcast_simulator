@@ -78,8 +78,8 @@ export interface CommunityBuildSummary {
   ratingAverage: number | null;
   publishedAt: string;
   contentUpdatedAt: string;
-  /** Dreadcast id and character name of the author. */
-  author: CommunityPlayer;
+  /** Dreadcast id and character name of the author; null for a guest. */
+  author: CommunityPlayer | null;
   /** null when the viewer is not a subscriber. */
   stats: Record<Stat, number> | null;
   isMine: boolean;
