@@ -4,6 +4,7 @@ import type {
   CommunityMeta,
   CommunityRecommendations,
   CommunityReview,
+  CommunityShowcase,
   MyPublication,
 } from '../model';
 
@@ -16,6 +17,7 @@ import type {
   MyPublication as MyPublicationDto,
   RecommendationsResponse,
   Review,
+  ShowcaseResponse,
 } from '@server/feature/community/community.schema';
 
 const STATS = Object.keys(StatValues) as Stat[];
@@ -95,6 +97,30 @@ export const toMyPublicationDomain = (
   publishedAt: dto.published_at,
   contentUpdatedAt: dto.content_updated_at,
   frozen: dto.frozen,
+});
+
+export const toShowcaseDomain = (dto: ShowcaseResponse): CommunityShowcase => ({
+  figures: {
+    builds: dto.figures.builds,
+    authors: dto.figures.authors,
+    thisWeek: dto.figures.this_week,
+  },
+  builds: dto.builds.map((build) => ({
+    id: build.id,
+    title: build.title,
+    specialization: build.specialization,
+    detectedSpecialization: build.detected_specialization,
+    gameVersion: build.game_version,
+    race: build.race,
+    gender: build.gender,
+    weaponTypes: [...build.weapon_types],
+    hasHealWeapon: build.has_heal_weapon,
+    keyStats: build.key_stats.map((entry) => ({ ...entry })),
+    ratingCount: build.rating_count,
+    ratingAverage: build.rating_avg,
+    publishedAt: build.published_at,
+    contentUpdatedAt: build.content_updated_at,
+  })),
 });
 
 export const toMetaDomain = (dto: MetaResponse): CommunityMeta => ({

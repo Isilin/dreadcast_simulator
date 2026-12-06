@@ -150,6 +150,24 @@ export interface GameVersion {
   isCurrent: boolean;
 }
 
+/** A publication of the guests' shop window: no author, no content. */
+export type CommunityShowcaseBuild = Omit<
+  CommunityBuildSummary,
+  'description' | 'author' | 'stats' | 'isMine' | 'isFavorite'
+>;
+
+/** What a guest sees of the Communauté before signing in. */
+export interface CommunityShowcase {
+  figures: {
+    builds: number;
+    authors: number;
+    /** Publications of the last 7 days. */
+    thisWeek: number;
+  };
+  /** Best rated publications, current game version first. */
+  builds: CommunityShowcaseBuild[];
+}
+
 export interface CommunityMeta {
   currentVersion: string | null;
   versions: GameVersion[];

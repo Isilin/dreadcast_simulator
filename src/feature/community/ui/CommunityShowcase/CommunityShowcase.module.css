@@ -1,0 +1,42 @@
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font: 700 18px/1.2 var(--font-display);
+}
+
+.figures {
+  margin: 0;
+  color: var(--text-secondary);
+  font: 400 var(--type-caption)/1.5 var(--font-data);
+}
+
+.figures strong {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Three cards side by side, stacked on a narrow screen. */
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  display: grid;
+}

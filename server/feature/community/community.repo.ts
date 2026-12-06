@@ -4,6 +4,8 @@ import type {
   ReviewRow,
   SearchParams,
   SearchRow,
+  ShowcaseFiguresRow,
+  ShowcaseRow,
   SimilarityRow,
 } from './community.rules.js';
 import type {
@@ -30,6 +32,9 @@ export interface CommunityPublicRepo {
   readonly gameVersions: () => Promise<ReadonlyArray<GameVersionRow>>;
   /** Preview of a publication (no content), null if unknown. */
   readonly preview: (id: string) => Promise<PreviewRow | null>;
+  /** Best rated publications for the guests' shop window, no author. */
+  readonly showcase: (limit: number) => Promise<ReadonlyArray<ShowcaseRow>>;
+  readonly showcaseFigures: () => Promise<ShowcaseFiguresRow>;
 }
 
 /** Publications, search, favorites, recommendations of one user. */

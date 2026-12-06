@@ -12,11 +12,13 @@ import {
 import {
   useCommunityMeta,
   useCommunitySearch,
+  useCommunityShowcase,
   useMyPublications,
 } from '../../services';
 import { GuestGate } from '../AccessGate';
 import { CommunityBuildCard } from '../CommunityBuildCard';
 import { CommunityFilters } from '../CommunityFilters';
+import { CommunityShowcase } from '../CommunityShowcase';
 import { ForYouSection } from '../ForYouSection';
 import styles from './CommunityPage.module.css';
 
@@ -57,6 +59,8 @@ export const CommunityPage = ({
     enabled: !isAccessLoading,
   });
   const { data: myPublications = [] } = useMyPublications();
+  const isGuest = !isAccessLoading && !isAuthenticated;
+  const { data: showcase } = useCommunityShowcase({ enabled: isGuest });
 
   const handleChange = useCallback(
     (changes: Partial<Filters>) =>
@@ -89,15 +93,24 @@ export const CommunityPage = ({
         </p>
       </header>
 
-      {!isAccessLoading && !isAuthenticated ? (
-        <GuestGate title="Connectez-vous pour explorer la Communauté">
-          <p>
-            Avec un compte, vous parcourez les builds publiés par les joueurs.
-            Avec un abonnement, vous ouvrez chaque fiche en détail, notez,
-            comparez, copiez les builds dans votre atelier et publiez les
-            vôtres. Un lien partagé s’ouvre en aperçu, même sans compte.
-          </p>
-        </GuestGate>
+      {isGuest ? (
+        <>
+          <GuestGate title="Connectez-vous pour explorer la Communauté">
+            <p>
+              Avec un compte, vous parcourez tous les builds publiés par les
+              joueurs, les triez et les filtrez par spécialisation, et gardez
+              plusieurs builds dans votre atelier. Avec un abonnement, vous
+              ouvrez chaque fiche en détail, notez, comparez, copiez les builds
+              dans votre atelier et publiez les vôtres.
+            </p>
+          </GuestGate>
+          {showcase ? (
+            <CommunityShowcase
+              showcase={showcase}
+              currentVersion={meta?.currentVersion}
+            />
+          ) : null}
+        </>
       ) : null}
 
       {isAuthenticated ? (

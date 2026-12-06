@@ -17,6 +17,7 @@ import {
   fetchCommunityBuild,
   fetchCommunityMeta,
   fetchCommunityReviews,
+  fetchCommunityShowcase,
   fetchForYou,
   fetchMyPublications,
   fetchSimilarBuilds,
@@ -44,6 +45,7 @@ const communityQueryKeys = {
     ['community', 'reviews', id, page] as const,
   mine: ['community', 'mine'] as const,
   meta: ['community-meta'] as const,
+  showcase: ['community-showcase'] as const,
   similar: (stats: Record<Stat, number> | null) =>
     ['community', 'similar', stats] as const,
   forYou: ['community', 'for-you'] as const,
@@ -56,6 +58,15 @@ export const useCommunityMeta = () =>
     queryKey: communityQueryKeys.meta,
     queryFn: ({ signal }) => fetchCommunityMeta(signal),
     staleTime: META_STALE_TIME_MS,
+  });
+
+/** Guests' shop window: figures and three publications, no author. */
+export const useCommunityShowcase = ({ enabled }: { enabled: boolean }) =>
+  useQuery({
+    queryKey: communityQueryKeys.showcase,
+    queryFn: ({ signal }) => fetchCommunityShowcase(signal),
+    staleTime: META_STALE_TIME_MS,
+    enabled,
   });
 
 export const useCommunitySearch = (
