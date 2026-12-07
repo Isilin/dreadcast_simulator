@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.7.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.6.0...v1.7.0) (2026-12-07)
+
+
+### Features
+
+* guests see the best rated Communauté builds and its figures before signing in ([#144](https://github.com/Isilin/dreadcast_simulator/issues/144)) ([35c0bea](https://github.com/Isilin/dreadcast_simulator/commit/35c0beae31fe3eea5e88e01935576fdd281d4f43))
+
+
+### Bug Fixes
+
+* atelier critique fixes for phone, search, feedback and wording ([#140](https://github.com/Isilin/dreadcast_simulator/issues/140)) ([e6502c8](https://github.com/Isilin/dreadcast_simulator/commit/e6502c8690b4b245af836df061e77a5035cc26b7))
+* board never clipped, undo history, accent-free search and phone catalogue ([#143](https://github.com/Isilin/dreadcast_simulator/issues/143)) ([10a83b3](https://github.com/Isilin/dreadcast_simulator/commit/10a83b32e70efdff92e0ff0eca61ec568367fe5a))
+* phone views, search across slots, French stat tags and implant search ([#142](https://github.com/Isilin/dreadcast_simulator/issues/142)) ([cb1a1f0](https://github.com/Isilin/dreadcast_simulator/commit/cb1a1f0f5f8ea354570167ebf527ac5201286165))
+
 ## [1.6.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.5.0...v1.6.0) (2026-12-04)
 
 
