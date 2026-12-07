@@ -2,6 +2,7 @@ import { memorySessionStore } from '@isilin/dc-auth-client';
 import { createHash } from 'node:crypto';
 
 import { createApp } from '../app.js';
+import { TEST_ACCOUNTS } from '../db/test-accounts.js';
 import type { Deps } from '../deps.js';
 import type { BuildRepo } from '../feature/build/build.repo.js';
 import type { CatalogRepo } from '../feature/catalog/catalog.repo.js';
@@ -46,8 +47,13 @@ const sha256 = (token: string) =>
  */
 const makeTestAuth = async () => {
   const sessions = memorySessionStore();
-  const players = new Map(
-    [TEST_USER, TEST_ADMIN].map((user) => [user.dreadcastId, user]),
+  const players = new Map<string, User>(
+    [TEST_USER, TEST_ADMIN, ...TEST_ACCOUNTS].map(
+      ({ dreadcastId, name, role }) => [
+        dreadcastId,
+        { dreadcastId, name, role },
+      ],
+    ),
   );
   for (const [token, user] of [
     [VALID_TOKEN, TEST_USER],
@@ -60,7 +66,11 @@ const makeTestAuth = async () => {
       expiresAt: new Date(Date.now() + 3_600_000),
     });
   }
-  return makeDcAuth({
+  const playerRepo = {
+    signedIn: () => Promise.reject(new Error('signedIn is not faked')),
+    find: async (dreadcastId: string) => players.get(dreadcastId) ?? null,
+  };
+  const auth = makeDcAuth({
     config: {
       issuer: 'https://dc-auth.test/api/auth',
       clientId: 'test-client',
@@ -69,11 +79,9 @@ const makeTestAuth = async () => {
       origin: undefined,
     },
     sessions,
-    players: {
-      signedIn: () => Promise.reject(new Error('signedIn is not faked')),
-      find: async (dreadcastId) => players.get(dreadcastId) ?? null,
-    },
+    players: playerRepo,
   });
+  return { auth, sessions, players: playerRepo };
 };
 
 const catalogStub: CatalogRepo = {
@@ -157,6 +165,8 @@ export interface Fakes {
   community?: Partial<CommunityPublicRepo & CommunityRepo>;
   reviews?: Partial<ReviewRepo>;
   checkDatabase?: () => Promise<void>;
+  /** Turns the account switcher's routes on, as on a preview. */
+  testAccounts?: boolean;
 }
 
 const makeDeps = async (fakes: Fakes): Promise<Deps> => {
@@ -169,8 +179,11 @@ const makeDeps = async (fakes: Fakes): Promise<Deps> => {
     ...(showcaseFigures && { showcaseFigures }),
   };
 
+  const { auth, sessions, players } = await makeTestAuth();
+
   return {
-    auth: await makeTestAuth(),
+    auth,
+    ...(fakes.testAccounts && { testAccounts: { sessions, players } }),
     catalog: { ...catalogStub, ...fakes.catalog },
     communityPublic: { ...communityPublicStub, ...publicFakes },
     community: () => ({ ...communityStub, ...community }),

@@ -14,7 +14,8 @@ server/db/
   migrate.ts      Applique les migrations en attente (une transaction, verrou)
   migrations/     Migrations drizzle-kit, appliquees dans l'ordre du journal
   seeds/          Catalogue du jeu (drogues, races, implants, items, kits, plans)
-  preview.ts      Preparation d'une base de preview (migrations, seeds, compte)
+  preview.ts      Preparation d'une base de preview (migrations, seeds, admin)
+  test-accounts.ts Comptes de test des previews et de l'API locale
   testing/        makeTestDb(): base PGlite migree et remplie pour les tests
 ```
 

@@ -12,6 +12,7 @@ import { isDbError } from './platform/db-error.js';
 import { healthRoutes } from './platform/health.js';
 import { isHttpError } from './platform/http-errors.js';
 import { unreadableBodyError } from './platform/request-validation.js';
+import { testAccountRoutes } from './platform/test-accounts.js';
 
 /**
  * HTTP API under /api, over the given services (real ones in production,
@@ -29,8 +30,14 @@ export const createApp = (deps: Deps) => {
     .route('/', communityRoutes(deps, auth))
     .route('/', healthRoutes(deps.checkDatabase));
 
+  // The account switcher's routes go first: they take over the sign-out of
+  // a test session (platform/test-accounts.ts).
+  const base = new OpenAPIHono();
+  if (deps.testAccounts) {
+    base.route('/', testAccountRoutes(deps.testAccounts));
+  }
   // dc-auth's routes carry their full path (/api/auth/login...).
-  const app = new OpenAPIHono().route('/', auth.routes).route('/api', api);
+  const app = base.route('/', auth.routes).route('/api', api);
   registerDocs(app);
 
   app.onError((error, c) => {

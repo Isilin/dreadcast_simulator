@@ -39,8 +39,9 @@ API_PROXY_TARGET=http://localhost:3001 pnpm dev # front branche dessus
 ```
 
 Sans base a disposition, `pnpm dev:api:local` lance l'API sur un Postgres en
-memoire (PGlite, migre et seede au demarrage, perdu a l'arret) avec le compte
-de test `joueur@dreadcast.test` / `local-test-password`.
+memoire (PGlite, migre et seede au demarrage, perdu a l'arret), avec les
+comptes de test (voir plus bas) ; « Connexion » ouvre la session de
+l'admin de test.
 
 `.env.local` (`vercel env pull`) vise la base Neon de developpement, jamais
 la production. La reference de l'API est servie sur `/api/docs`.
@@ -63,7 +64,8 @@ dans libpq (chiffre, certificat non verifie).
   propre branche de base (`preview/<branche>`) et injecte `DATABASE_URL` /
   `DATABASE_URL_UNPOOLED`. Le build (`pnpm db:preview-setup`, avant
   `pnpm build`) la migre, rejoue les seeds du catalogue (`server/db/seeds`,
-  rejouables). Hors preview, l'etape ne fait rien. L'integration ne supprime jamais ces
+  rejouables) et remet a neuf les comptes de test. Hors preview, l'etape ne
+  fait rien. L'integration ne supprime jamais ces
   branches : le workflow `neon-cleanup.yml` supprime celle d'une branche Git
   des sa suppression, plus un balayage le lundi (secret `NEON_API_KEY`,
   variable `NEON_PROJECT_ID`). Sinon, le projet Neon finit plein et chaque
@@ -97,7 +99,31 @@ le cookie de connexion), `APP_ORIGIN` (prod :
 `https://dc-simulator.isilinbn.fr` ; absent sur les previews, qui prennent
 l'origine de chaque requete) et `DC_AUTH_ISSUER` (facultatif, dc-auth de prod
 par defaut). L'API locale (`pnpm dev:api:local`) ne contacte pas dc-auth : la
-connexion y ouvre directement une session pour un joueur admin local.
+connexion y ouvre directement une session pour l'admin de test.
+
+### Comptes de test (previews et API locale)
+
+Chaque build de preview (et chaque demarrage de l'API locale) remet a neuf un
+jeu fixe de comptes, avec leurs builds, abonnements et publications
+(`server/db/test-accounts.ts`) :
+
+| Id    | Compte          | Profil                                              |
+| ----- | --------------- | --------------------------------------------------- |
+| 00001 | Admin test      | admin, sans abonnement, 1 build                     |
+| 00002 | Inscrit gratuit | sans abonnement, 5 builds (limite atteinte)         |
+| 00003 | Abonne 1 an     | `annual_1` en cours, 1 build publie, avis et favori |
+| 00004 | Abonne illimite | `lifetime`, 1 build publie (note et en favori)      |
+| 00005 | Abonne expire   | `annual_1` termine la veille du build, auteur gele  |
+| 00006 | Expire bientot  | `annual_1` qui finit 2 jours apres le build         |
+
+Le bouton « Test » de l'en-tete (pointille orange) ouvre la liste : un clic
+ouvre la session du compte sans passer par dc-auth, « Visiteur » deconnecte.
+Les dates sont relatives au build : sur une preview ancienne, « Expire
+bientot » a pu expirer, un nouveau build le remet. Les routes
+(`GET /api/auth/test-accounts`, `POST /api/auth/test-accounts/{id}/session`,
+`server/platform/test-accounts.ts`) n'existent que si `VERCEL_ENV=preview` et
+sans `APP_ORIGIN` : la prod (forge) n'a ni les routes, ni les comptes, ni le
+bouton. Pelagia (76113) reste admin des previews par la vraie connexion.
 
 Le schema, les migrations, les seeds et les regles d'acces de la base sont
 decrits dans [server/db/README.md](server/db/README.md).
@@ -208,8 +234,8 @@ ouvre un slot precis, par exemple apres une copie depuis la Communaute.
 L'authentification expose une facade dans `auth.service.ts`. `auth.api.ts`
 appelle `/api/auth/login`, `/me` et `/logout` (la session voyage dans le cookie
 HttpOnly, invisible au JS); `auth.session.ts` lit la session au demarrage et
-oublie l'utilisateur sur un 401; `auth.credentials.ts` porte connexion et
-deconnexion.
+oublie l'utilisateur sur un 401; `auth.navigation.ts` porte connexion et
+deconnexion (pages de dc-auth).
 
 ## Communaute
 

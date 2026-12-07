@@ -39,7 +39,7 @@ export const signIn = async (page: Page, { token }: Account) => {
     },
   ]);
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Compte' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Compte de / })).toBeVisible();
 };
 
 export const openWorkbench = async (page: Page) => {
