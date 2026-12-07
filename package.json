@@ -52,10 +52,10 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@tanstack/eslint-plugin-query": "^5.108.4",
     "@tanstack/react-query-devtools": "5.108.4",
-    "@tanstack/router-plugin": "^1.169.0",
+    "@tanstack/router-plugin": "^1.170.0",
     "@types/node": "^26.6.4",
     "@types/pg": "8.23.1",
     "@types/react": "^19.3.3",
