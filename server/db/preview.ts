@@ -1,55 +1,76 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { seedDevData, type DevDataReport } from './dev-data/index.js';
 import { migrate, type MigrationConnection } from './migrate.js';
-import { seedTestAccounts, TEST_ACCOUNTS } from './test-accounts.js';
 
 /** Admin of the simulator (Pelagia), as in production. */
 export const PREVIEW_ADMIN = { dreadcastId: '76113', name: 'Pelagia' };
 
 export interface PreviewSetupReport {
+  readonly reset: boolean;
   readonly applied: ReadonlyArray<string>;
   readonly seeds: ReadonlyArray<string>;
-  /** Test accounts put back (test-accounts.ts). */
-  readonly testAccounts: number;
+  readonly devData: DevDataReport;
 }
 
+/** Same key as migrate.ts: one setup or migration at a time. */
+const LOCK_KEY = 4_727_201;
+
 /**
- * Database of a preview deployment: migrated and seeded with the catalogue.
- * Players sign in through dc-auth (its development client): each one is
- * created at their first sign-in, except the admin of the simulator, made
- * admin here so the admin pages can be checked on every preview. The test
- * accounts (one per profile, signed in from the account switcher) are put
- * back afresh on every build.
+ * Database of a preview deployment (or of development), rebuilt from
+ * scratch: `reset` wipes it (reset.ts, Neon only), the migrations recreate
+ * the schema, the seeds the catalogue as they define it, then come the
+ * admin of the simulator (Pelagia, so the admin pages can be checked), the
+ * test accounts and the demo data (dev-data/). Whatever was made by hand on
+ * the previous deployment is gone; a real player is created again at their
+ * next sign-in through dc-auth.
  *
- * The seeds run on every build: they are replayable (ON CONFLICT), so a new
- * database branch gets the whole catalogue and an interrupted run completes
- * on the next build. Each file runs on its own, since some manage their own
- * transaction.
+ * Without `reset` (a database known to be empty), the same steps run on
+ * the database as it is. Each seed file runs on its own, since some manage
+ * their own transaction.
  */
 export const setupPreviewDatabase = async (
   connection: MigrationConnection,
-  { migrationsDir, seedsDir }: { migrationsDir: string; seedsDir: string },
+  {
+    migrationsDir,
+    seedsDir,
+    reset,
+  }: {
+    migrationsDir: string;
+    seedsDir: string;
+    reset?: (connection: MigrationConnection) => Promise<void>;
+  },
 ): Promise<PreviewSetupReport> => {
-  const applied = await migrate(connection, migrationsDir);
+  // Two builds of one branch must not rebuild the same database at once.
+  await connection.query('SELECT pg_advisory_lock($1)', [LOCK_KEY]);
+  try {
+    if (reset) {
+      await reset(connection);
+    }
 
-  const seeds = (await readdir(seedsDir))
-    .filter((file) => file.endsWith('.sql'))
-    .sort();
-  for (const file of seeds) {
-    await connection.exec(await readFile(join(seedsDir, file), 'utf8'));
+    const applied = await migrate(connection, migrationsDir);
+
+    const seeds = (await readdir(seedsDir))
+      .filter((file) => file.endsWith('.sql'))
+      .sort();
+    for (const file of seeds) {
+      await connection.exec(await readFile(join(seedsDir, file), 'utf8'));
+    }
+
+    // Production gets its admin from migration 0007; a preview database
+    // starts without players.
+    await connection.query(
+      `INSERT INTO public.player (dreadcast_id, name, role)
+       VALUES ($1, $2, 'admin')
+       ON CONFLICT (dreadcast_id) DO UPDATE SET role = 'admin'`,
+      [PREVIEW_ADMIN.dreadcastId, PREVIEW_ADMIN.name],
+    );
+
+    const devData = await seedDevData(connection);
+
+    return { reset: Boolean(reset), applied, seeds, devData };
+  } finally {
+    await connection.query('SELECT pg_advisory_unlock($1)', [LOCK_KEY]);
   }
-
-  // Production gets its admin from migration 0007; a preview database
-  // starts without players.
-  await connection.query(
-    `INSERT INTO public.player (dreadcast_id, name, role)
-     VALUES ($1, $2, 'admin')
-     ON CONFLICT (dreadcast_id) DO UPDATE SET role = 'admin'`,
-    [PREVIEW_ADMIN.dreadcastId, PREVIEW_ADMIN.name],
-  );
-
-  await seedTestAccounts(connection);
-
-  return { applied, seeds, testAccounts: TEST_ACCOUNTS.length };
 };

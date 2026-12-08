@@ -30,6 +30,7 @@
     "start": "node dist-server/index.js",
     "api:diff": "vpx scripts/api-diff.ts",
     "db:preview-setup": "vpx server/db/preview-setup.ts",
+    "db:reset": "vpx --env-file=.env.local server/db/reset-dev.ts",
     "prepare": "vp config"
   },
   "dependencies": {

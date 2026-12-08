@@ -15,7 +15,8 @@ server/db/
   migrations/     Migrations drizzle-kit, appliquees dans l'ordre du journal
   seeds/          Catalogue du jeu (drogues, races, implants, items, kits, plans)
   preview.ts      Preparation d'une base de preview (migrations, seeds, admin)
-  test-accounts.ts Comptes de test des previews et de l'API locale
+  reset.ts        Efface les schemas d'une base Neon (refuse tout autre hote)
+  dev-data/       Comptes de test et donnees de demo (previews, API locale, dev)
   testing/        makeTestDb(): base PGlite migree et remplie pour les tests
 ```
 
@@ -58,7 +59,8 @@ Elles s'appliquent:
 
 - en prod, au demarrage du conteneur (`DB_MIGRATE=1`, par defaut dans
   l'image);
-- sur chaque preview Vercel, pendant le build (`yarn db:preview-setup`);
+- sur chaque preview Vercel, pendant le build (`pnpm db:preview-setup`),
+  depuis zero: la base de la preview est effacee juste avant (`reset.ts`);
 - dans les tests, a chaque `makeTestDb()`.
 
 Le migrateur refuse une base qui a des tables sans historique de migrations
@@ -67,9 +69,10 @@ la baseline.
 
 ## Seeds
 
-`seeds/` contient le catalogue du jeu. Les fichiers sont rejoues dans l'ordre
-a chaque build de preview et dans les tests: ils doivent rester rejouables
-(`ON CONFLICT`). La prod ne les rejoue pas: son catalogue vient des donnees
+`seeds/` contient le catalogue du jeu. Les fichiers sont joues dans l'ordre
+a chaque build de preview (sur une base videe) et dans les tests: ils doivent
+rester rejouables (`ON CONFLICT`), car une base deja remplie peut les
+recevoir de nouveau. La prod ne les rejoue pas: son catalogue vient des donnees
 migrees depuis Supabase.
 
 Une mise a jour d'equilibrage du jeu s'ecrit dans un nouveau seed

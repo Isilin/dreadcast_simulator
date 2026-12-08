@@ -2,7 +2,7 @@ import { memorySessionStore } from '@isilin/dc-auth-client';
 import { createHash } from 'node:crypto';
 
 import { createApp } from '../app.js';
-import { TEST_ACCOUNTS } from '../db/test-accounts.js';
+import { TEST_ACCOUNTS } from '../db/dev-data/test-accounts.js';
 import type { Deps } from '../deps.js';
 import type { BuildRepo } from '../feature/build/build.repo.js';
 import type { CatalogRepo } from '../feature/catalog/catalog.repo.js';

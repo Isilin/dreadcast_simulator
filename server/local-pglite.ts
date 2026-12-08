@@ -7,7 +7,8 @@ import { randomBytes, randomInt } from 'node:crypto';
 
 import { createApp } from './app.js';
 import { withAnon } from './db/client.js';
-import { seedTestAccounts, TEST_ADMIN_ID } from './db/test-accounts.js';
+import { seedDevData } from './db/dev-data/index.js';
+import { TEST_ADMIN_ID } from './db/dev-data/test-accounts.js';
 import {
   createPlan,
   createPlayer,
@@ -41,9 +42,9 @@ import {
  *
  * dc-auth is never reached: signing in (`/api/auth/login`) opens a session
  * for the test admin (00001) at once, signing out closes it. The test
- * accounts (db/test-accounts.ts) are seeded, and the account switcher signs
- * in as any of them, as on the previews. Routes of this server only, never
- * in the deployed API:
+ * accounts and the demo data (db/dev-data/) are seeded, and the account
+ * switcher signs in as any test account, as on the previews. Routes of
+ * this server only, never in the deployed API:
  * - `POST /__local/accounts` creates a fresh player with a session
  *   (`?subscriber=1` for a running subscription), for tests that must not
  *   share builds.
@@ -54,7 +55,7 @@ const SESSION_COOKIE = 'dc_session';
 const testDb = await makeTestDb();
 const { db, admin } = testDb;
 await createPlan(testDb);
-await seedTestAccounts({
+await seedDevData({
   query: (text, params) => admin.query(text, params as Array<unknown>),
   exec: (text) => admin.exec(text),
 });
