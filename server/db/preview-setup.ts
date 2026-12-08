@@ -52,6 +52,7 @@ if (process.env.VERCEL_ENV !== 'preview') {
         : 'database up to date',
     );
     log(`seeds replayed: ${report.seeds.length}`);
+    log(`test accounts: ${report.testAccounts}`);
   } finally {
     await client.end();
   }

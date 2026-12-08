@@ -19,6 +19,7 @@ import {
 } from './feature/subscription/subscription.repo.postgres.js';
 import { readDatabaseConfig, readDcAuthConfig } from './platform/config.js';
 import { makeDcAuth } from './platform/dc-auth.js';
+import { testAccountsEnabled } from './platform/test-accounts.js';
 
 /** Production services, configured from the environment. */
 export const makeLiveDeps = (
@@ -26,14 +27,13 @@ export const makeLiveDeps = (
 ): Deps => {
   const { url, poolMax } = readDatabaseConfig(env);
   const { db, pool } = makeNodeDb(url, poolMax);
+  // Sessions are read by the server's own role (private.session).
+  const sessions = pgSessionStore(pool, { table: 'private.session' });
+  const players = makePlayerRepo(db);
 
   return {
-    // Sessions are read by the server's own role (private.session).
-    auth: makeDcAuth({
-      config: readDcAuthConfig(env),
-      sessions: pgSessionStore(pool, { table: 'private.session' }),
-      players: makePlayerRepo(db),
-    }),
+    auth: makeDcAuth({ config: readDcAuthConfig(env), sessions, players }),
+    ...(testAccountsEnabled(env) && { testAccounts: { sessions, players } }),
     catalog: makeCatalogRepo(db),
     communityPublic: makeCommunityPublicRepo(db),
     community: makeCommunityRepo(db),

@@ -2,11 +2,12 @@ import { serve } from '@hono/node-server';
 import { pgSessionStore } from '@isilin/dc-auth-client/pg';
 import { sql } from 'drizzle-orm';
 import { Hono, type Context } from 'hono';
-import { deleteCookie, setCookie } from 'hono/cookie';
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { deleteCookie } from 'hono/cookie';
+import { randomBytes, randomInt } from 'node:crypto';
 
 import { createApp } from './app.js';
 import { withAnon } from './db/client.js';
+import { seedTestAccounts, TEST_ADMIN_ID } from './db/test-accounts.js';
 import {
   createPlan,
   createPlayer,
@@ -28,6 +29,10 @@ import {
   makeSubscriptionRepo,
 } from './feature/subscription/subscription.repo.postgres.js';
 import { makeDcAuth } from './platform/dc-auth.js';
+import {
+  createTestSession,
+  openTestSession,
+} from './platform/test-accounts.js';
 
 /**
  * API on an in-memory Postgres (PGlite), migrated and seeded at startup: no
@@ -35,26 +40,27 @@ import { makeDcAuth } from './platform/dc-auth.js';
  * (`pnpm dev:api:local`) and the end-to-end tests, never for real data.
  *
  * dc-auth is never reached: signing in (`/api/auth/login`) opens a session
- * for the local admin player at once, signing out closes it. Routes of this
- * server only, never in the deployed API:
+ * for the test admin (00001) at once, signing out closes it. The test
+ * accounts (db/test-accounts.ts) are seeded, and the account switcher signs
+ * in as any of them, as on the previews. Routes of this server only, never
+ * in the deployed API:
  * - `POST /__local/accounts` creates a fresh player with a session
  *   (`?subscriber=1` for a running subscription), for tests that must not
  *   share builds.
  */
 const PORT = Number(process.env.PORT ?? 3001);
-const LOCAL_PLAYER = { dreadcastId: '00001', name: 'Joueur local' };
 const SESSION_COOKIE = 'dc_session';
-const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const testDb = await makeTestDb();
 const { db, admin } = testDb;
 await createPlan(testDb);
-await createPlayer(testDb, LOCAL_PLAYER.dreadcastId, {
-  name: LOCAL_PLAYER.name,
-  role: 'admin',
+await seedTestAccounts({
+  query: (text, params) => admin.query(text, params as Array<unknown>),
+  exec: (text) => admin.exec(text),
 });
 
 const sessions = pgSessionStore(admin, { table: 'private.session' });
+const players = makePlayerRepo(db);
 
 const deps: Deps = {
   auth: makeDcAuth({
@@ -66,8 +72,9 @@ const deps: Deps = {
       origin: undefined,
     },
     sessions,
-    players: makePlayerRepo(db),
+    players,
   }),
+  testAccounts: { sessions, players },
   catalog: makeCatalogRepo(db),
   communityPublic: makeCommunityPublicRepo(db),
   community: makeCommunityRepo(db),
@@ -90,18 +97,6 @@ const cookieOptions = {
   sameSite: 'Lax',
 } as const;
 
-/** A session as dc-auth's client opens one; returns its cookie token. */
-const openSession = async (dreadcastId: string) => {
-  const token = randomBytes(32).toString('base64url');
-  await sessions.create(createHash('sha256').update(token).digest('hex'), {
-    userId: dreadcastId,
-    subject: `local-${dreadcastId}`,
-    idToken: null,
-    expiresAt: new Date(Date.now() + SESSION_TTL_MS),
-  });
-  return token;
-};
-
 /** A path of the app, never another origin. */
 const localPath = (value: string | undefined) =>
   value?.startsWith('/') && !value.startsWith('//') ? value : '/';
@@ -109,12 +104,7 @@ const localPath = (value: string | undefined) =>
 const app = new Hono();
 
 app.get('/api/auth/login', async (c: Context) => {
-  setCookie(
-    c,
-    SESSION_COOKIE,
-    await openSession(LOCAL_PLAYER.dreadcastId),
-    cookieOptions,
-  );
+  await openTestSession(c, sessions, TEST_ADMIN_ID);
   return c.redirect(localPath(c.req.query('return')), 303);
 });
 
@@ -123,7 +113,8 @@ app.post('/api/auth/logout', (c) => {
   return c.json({ endSessionUrl: '/' }, 200);
 });
 
-const takenIds = new Set([LOCAL_PLAYER.dreadcastId]);
+// Five digits from 10000: never one of the test accounts (0000x).
+const takenIds = new Set<string>();
 
 app.post('/__local/accounts', async (c) => {
   let dreadcastId: string;
@@ -137,10 +128,9 @@ app.post('/__local/accounts', async (c) => {
   if (c.req.query('subscriber') === '1') {
     await subscribe(testDb, dreadcastId);
   }
-  return c.json(
-    { dreadcastId, name, token: await openSession(dreadcastId) },
-    201,
-  );
+  // The token only: the caller decides which browser signs in.
+  const token = await createTestSession(sessions, dreadcastId);
+  return c.json({ dreadcastId, name, token }, 201);
 });
 
 app.route('/', createApp(deps));

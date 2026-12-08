@@ -1,6 +1,10 @@
 import { Outlet, createRootRoute } from '@tanstack/react-router';
 
-import { AuthAccessButton, AuthBootstrap } from '@/feature/auth';
+import {
+  AuthAccessButton,
+  AuthBootstrap,
+  TestAccountSwitcher,
+} from '@/feature/auth';
 import { HelpButton } from '@/feature/help';
 import { ThemeProvider } from '@/feature/theme';
 import {
@@ -26,6 +30,7 @@ export const Route = createRootRoute({
           nav={NAV_LINKS}
           actions={
             <>
+              <TestAccountSwitcher />
               <ThemeToggle />
               <HelpButton />
               <AuthAccessButton />

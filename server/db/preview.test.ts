@@ -88,9 +88,13 @@ describe('setupPreviewDatabase', () => {
     expect(report.seeds.length).toBeGreaterThan(0);
     expect(await counts()).toMatchObject({ items: 414, kits: 222 });
     const { rows } = await client.query(
-      'SELECT dreadcast_id, role FROM public.player',
+      "SELECT dreadcast_id, role FROM public.player WHERE role = 'admin' ORDER BY dreadcast_id",
     );
-    expect(rows).toEqual([{ dreadcast_id: '76113', role: 'admin' }]);
+    expect(rows).toEqual([
+      { dreadcast_id: '00001', role: 'admin' },
+      { dreadcast_id: '76113', role: 'admin' },
+    ]);
+    expect(report.testAccounts).toBe(6);
   }, 60_000);
 
   it('replays on the next build without duplicates', async () => {
@@ -100,6 +104,10 @@ describe('setupPreviewDatabase', () => {
 
     expect(report.applied).toEqual([]);
     expect(await counts()).toEqual(before);
+    const { rows } = await client.query(
+      'SELECT count(*)::int AS n FROM public.build',
+    );
+    expect(rows).toEqual([{ n: 12 }]);
   }, 60_000);
 
   // Every build of a branch replays the seeds on the same Neon database: a
