@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.7.0...v1.8.0) (2026-12-08)
+
+
+### Features
+
+* add test accounts and an account switcher on previews and the local API ([#149](https://github.com/Isilin/dreadcast_simulator/issues/149)) ([6b99b5b](https://github.com/Isilin/dreadcast_simulator/commit/6b99b5b7923080064bc51b5e1d64addf39760565))
+* rebuild preview databases from scratch on every build, with demo data ([#151](https://github.com/Isilin/dreadcast_simulator/issues/151)) ([4a173ab](https://github.com/Isilin/dreadcast_simulator/commit/4a173abfde3cc9527334a6a93280938368b540af))
+
 ## [1.7.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.6.0...v1.7.0) (2026-12-07)
 
 
