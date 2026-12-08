@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
+import { makeTestDb, type TestDb } from '../testing/test-db.js';
 import { seedTestAccounts, TEST_ACCOUNTS } from './test-accounts.js';
-import { makeTestDb, type TestDb } from './testing/test-db.js';
 
 let testDb: TestDb;
 
@@ -109,9 +109,17 @@ describe('seedTestAccounts', () => {
     expect(snapshot.profile).toEqual({ race: 'Elfe', gender: 'female' });
     expect(Object.keys(snapshot.items ?? {})).toHaveLength(7);
     expect(snapshot.items?.rightArm).toEqual({ id: expect.any(String) });
-    expect(Object.values(snapshot.kits ?? {})).toEqual(
-      Array.from({ length: 7 }, () => []),
-    );
+    const kits = Object.values(snapshot.kits ?? {}) as Array<
+      Array<{ id: string; number: number }>
+    >;
+    expect(kits).toHaveLength(7);
+    expect(kits.flat().length).toBeGreaterThan(0);
+    const kitIds = kits.flat().map((kit) => kit.id);
+    expect(
+      await rows(
+        `SELECT count(*)::int AS n FROM public.kit WHERE id = ANY('{${kitIds.join(',')}}'::text[])`,
+      ),
+    ).toEqual([{ n: new Set(kitIds).size }]);
   });
 
   it('publishes builds, reviewed and liked by the yearly subscriber', async () => {

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { setupPreviewDatabase } from './preview.js';
+import { wipeSchemas } from './reset.js';
 
 const MIGRATIONS_DIR = fileURLToPath(new URL('./migrations', import.meta.url));
 const SEEDS_DIR = fileURLToPath(new URL('./seeds', import.meta.url));
@@ -22,10 +23,19 @@ const connection = () => ({
   exec: (text: string) => client.exec(text),
 });
 
+/** Setup on the database as it is. */
 const setup = () =>
   setupPreviewDatabase(connection(), {
     migrationsDir: MIGRATIONS_DIR,
     seedsDir: SEEDS_DIR,
+  });
+
+/** Setup after a reset, as every preview build does. */
+const rebuild = () =>
+  setupPreviewDatabase(connection(), {
+    migrationsDir: MIGRATIONS_DIR,
+    seedsDir: SEEDS_DIR,
+    reset: wipeSchemas,
   });
 
 const counts = async () => {
@@ -55,13 +65,17 @@ const CATALOGUE_TABLES = [
 
 /** One fingerprint per table: every row, in a stable order. The upserts
  *  refresh created_at / updated_at, which are not catalogue values. */
-const fingerprints = async () => {
+const fingerprints = async ({
+  withoutIds = false,
+}: { withoutIds?: boolean } = {}) => {
   const entries = await Promise.all(
     CATALOGUE_TABLES.map(async (table) => {
       const { rows } = await client.query<{ hash: string | null }>(
         `SELECT md5(string_agg(r, '|' ORDER BY r)) AS hash
-           FROM (SELECT (to_jsonb(t) - 'created_at' - 'updated_at')::text AS r
+           FROM (SELECT (to_jsonb(t) - 'created_at' - 'updated_at'
+                             - $1::text)::text AS r
                    FROM public.${table} t) rows`,
+        [withoutIds ? 'id' : ''],
       );
       return [table, rows[0]?.hash] as const;
     }),
@@ -94,7 +108,7 @@ describe('setupPreviewDatabase', () => {
       { dreadcast_id: '00001', role: 'admin' },
       { dreadcast_id: '76113', role: 'admin' },
     ]);
-    expect(report.testAccounts).toBe(6);
+    expect(report.devData).toMatchObject({ testAccounts: 6, players: 16 });
   }, 60_000);
 
   it('replays on the next build without duplicates', async () => {
@@ -107,7 +121,7 @@ describe('setupPreviewDatabase', () => {
     const { rows } = await client.query(
       'SELECT count(*)::int AS n FROM public.build',
     );
-    expect(rows).toEqual([{ n: 12 }]);
+    expect(rows).toEqual([{ n: 12 + report.devData.builds }]);
   }, 60_000);
 
   // Every build of a branch replays the seeds on the same Neon database: a
@@ -130,4 +144,62 @@ describe('setupPreviewDatabase', () => {
     expect(rows).toContainEqual({ type: 'Humain', health: 480 });
     expect(rows).toContainEqual({ type: 'Nain', health: 495 });
   }, 60_000);
+});
+
+/**
+ * What a build leaves in the database, without the generated ids and the
+ * dates: the same on every rebuild.
+ */
+const state = async () => {
+  const read = async (text: string) => (await client.query(text)).rows;
+  return {
+    // Generated uuids (effects, implant values) differ from one build to the
+    // next.
+    catalogue: await fingerprints({ withoutIds: true }),
+    players: await read(
+      'SELECT dreadcast_id, name, role FROM public.player ORDER BY dreadcast_id',
+    ),
+    builds: await read(
+      'SELECT user_id, snapshot FROM public.build ORDER BY user_id, created_at',
+    ),
+    subscriptions: await read(
+      'SELECT user_id, plan_code, granted_by FROM public.subscription ORDER BY user_id, starts_at',
+    ),
+    publications: await read(
+      `SELECT author_id, title, specialization, race::text, rating_count, rating_sum
+         FROM public.community_build ORDER BY author_id, title`,
+    ),
+    reviews: await read(
+      `SELECT cb.title, r.reviewer_id, r.stars
+         FROM public.community_review r
+         JOIN public.community_build cb ON cb.id = r.publication_id
+        ORDER BY cb.title, r.reviewer_id`,
+    ),
+    favorites: await read(
+      `SELECT cb.title, f.user_id
+         FROM public.community_favorite f
+         JOIN public.community_build cb ON cb.id = f.publication_id
+        ORDER BY cb.title, f.user_id`,
+    ),
+  };
+};
+
+describe('setupPreviewDatabase with a reset (every preview build)', () => {
+  it('builds the same database from scratch, whatever was broken', async () => {
+    await rebuild();
+    const fresh = await state();
+
+    await client.exec(`
+      DROP TABLE public.community_favorite CASCADE;
+      UPDATE public.item SET tech = tech + 100;
+      DELETE FROM public.kit WHERE id IN (SELECT id FROM public.kit LIMIT 5);
+      INSERT INTO public.player (dreadcast_id, name, role) VALUES ('99999', 'Réel', 'user');
+      UPDATE public.subscription SET ends_at = now() + interval '50 years' WHERE user_id = '00005';
+    `);
+    const report = await rebuild();
+
+    expect(report.reset).toBe(true);
+    expect(report.applied).toHaveLength(10);
+    expect(await state()).toEqual(fresh);
+  }, 120_000);
 });

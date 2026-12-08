@@ -3,7 +3,10 @@ import { Hono, type Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { createHash, randomBytes } from 'node:crypto';
 
-import { isTestAccountId, TEST_ACCOUNTS } from '../db/test-accounts.js';
+import {
+  isTestAccountId,
+  TEST_ACCOUNTS,
+} from '../db/dev-data/test-accounts.js';
 import type { PlayerRepo } from '../feature/player/player.repo.js';
 
 type Env = Readonly<Record<string, string | undefined>>;

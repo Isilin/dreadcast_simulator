@@ -63,17 +63,20 @@ dans libpq (chiffre, certificat non verifie).
 - **Previews Vercel** : l'integration Neon donne a chaque branche Git sa
   propre branche de base (`preview/<branche>`) et injecte `DATABASE_URL` /
   `DATABASE_URL_UNPOOLED`. Le build (`pnpm db:preview-setup`, avant
-  `pnpm build`) la migre, rejoue les seeds du catalogue (`server/db/seeds`,
-  rejouables) et remet a neuf les comptes de test. Hors preview, l'etape ne
-  fait rien. L'integration ne supprime jamais ces
+  `pnpm build`) **efface puis reconstruit** cette base a chaque deploiement :
+  schemas supprimes, migrations depuis zero, seeds du catalogue tels que
+  definis, Pelagia admin, comptes de test et donnees de demo (voir plus
+  bas). Tout ce qui a ete fait a la main sur une preview disparait au build
+  suivant (un joueur reel est recree a sa prochaine connexion). Le reset
+  refuse tout hote qui n'est pas Neon (`server/db/reset.ts`). Hors preview,
+  l'etape ne fait rien. L'integration ne supprime jamais ces
   branches : le workflow `neon-cleanup.yml` supprime celle d'une branche Git
   des sa suppression, plus un balayage le lundi (secret `NEON_API_KEY`,
   variable `NEON_PROJECT_ID`). Sinon, le projet Neon finit plein et chaque
   nouvelle preview echoue sur « Resource provisioning failed ».
 - **Local** : `.env.local` (`vercel env pull .env.local`, environnement
-  Development) vise la branche principale de Neon. Pour la preparer de la
-  meme facon :
-  `VERCEL_ENV=preview pnpm vpx --env-file=.env.local server/db/preview-setup.ts`.
+  Development) vise la branche principale de Neon. `pnpm db:reset --yes`
+  l'efface et la reconstruit comme une preview (Neon seulement).
 
 ### Connexion (dc-auth)
 
@@ -101,11 +104,13 @@ l'origine de chaque requete) et `DC_AUTH_ISSUER` (facultatif, dc-auth de prod
 par defaut). L'API locale (`pnpm dev:api:local`) ne contacte pas dc-auth : la
 connexion y ouvre directement une session pour l'admin de test.
 
-### Comptes de test (previews et API locale)
+### Comptes de test et donnees de demo (previews, API locale, dev)
 
-Chaque build de preview (et chaque demarrage de l'API locale) remet a neuf un
-jeu fixe de comptes, avec leurs builds, abonnements et publications
-(`server/db/test-accounts.ts`) :
+Chaque build de preview, chaque demarrage de l'API locale et `pnpm db:reset`
+posent les memes donnees (`server/db/dev-data/`, identiques d'une fois sur
+l'autre, dates relatives au moment du build) :
+
+- **Comptes de test** (`test-accounts.ts`), un par profil, dans le selecteur :
 
 | Id    | Compte          | Profil                                              |
 | ----- | --------------- | --------------------------------------------------- |
@@ -115,6 +120,13 @@ jeu fixe de comptes, avec leurs builds, abonnements et publications
 | 00004 | Abonne illimite | `lifetime`, 1 build publie (note et en favori)      |
 | 00005 | Abonne expire   | `annual_1` termine la veille du build, auteur gele  |
 | 00006 | Expire bientot  | `annual_1` qui finit 2 jours apres le build         |
+
+- **Donnees de demo** (`demo.ts`) : 16 auteurs (00010 a 00025, hors
+  selecteur), une quarantaine de builds avec kits et drogues, une vingtaine
+  de publications couvrant les 9 specialisations et etalees sur 8 semaines,
+  des avis notes de 1 a 5 et des favoris, un historique d'abonnements
+  (passes, en cours, un renouvellement a venir), tous accordes par
+  Admin test.
 
 Le bouton « Test » de l'en-tete (pointille orange) ouvre la liste : un clic
 ouvre la session du compte sans passer par dc-auth, « Visiteur » deconnecte.
