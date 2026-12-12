@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.8.0...v1.8.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* in-roleplay wording and a dearer lifetime plan ([#152](https://github.com/Isilin/dreadcast_simulator/issues/152)) ([1d12bb4](https://github.com/Isilin/dreadcast_simulator/commit/1d12bb4036a74ea4f9a50a72415b3740a764a075))
+
 ## [1.8.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.7.0...v1.8.0) (2026-12-08)
 
 
