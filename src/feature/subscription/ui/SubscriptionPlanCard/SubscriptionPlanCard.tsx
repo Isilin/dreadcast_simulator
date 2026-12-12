@@ -1,16 +1,12 @@
 import { pricePerYear, type SubscriptionPlan } from '../../model';
 import styles from '../SubscriptionPage/SubscriptionPage.module.css';
-import {
-  describePlanDuration,
-  describeRealDuration,
-  formatPrice,
-} from '../SubscriptionPageUtils';
+import { describePlanDuration, formatPrice } from '../SubscriptionPageUtils';
 
 import { Card, ExternalIcon } from '@/ui';
 
 interface SubscriptionPlanCardProps {
   plan: SubscriptionPlan;
-  /** The plan whose year in game costs least. */
+  /** The plan whose year costs least. */
   isBestYearly?: boolean;
 }
 
@@ -20,7 +16,6 @@ export const SubscriptionPlanCard = ({
   isBestYearly = false,
 }: SubscriptionPlanCardProps) => {
   const perYear = pricePerYear(plan);
-  const realDuration = describeRealDuration(plan.durationIngameYears);
   return (
     <Card
       className={
@@ -31,17 +26,11 @@ export const SubscriptionPlanCard = ({
       <p className={styles.cardPrice}>{formatPrice(plan.priceCents)}</p>
       <p className={styles.cardMeta}>
         {describePlanDuration(plan.durationIngameYears)}
-        {realDuration ? (
-          <>
-            <br />
-            {realDuration}
-          </>
-        ) : null}
         {/* The plans compare on what a year costs, whatever their length. */}
         {perYear !== null && (plan.durationIngameYears ?? 0) > 1 ? (
           <>
             <br />
-            {formatPrice(perYear)} par an en jeu
+            {formatPrice(perYear)} par an
           </>
         ) : null}
       </p>

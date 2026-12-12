@@ -57,7 +57,7 @@ export const SubscriptionPage = () => {
         <ol className={styles.stepList}>
           <li>
             <strong>Achetez la durée choisie</strong> sur K-Link, avec vos
-            crédits en jeu.
+            crédits.
           </li>
           <li>
             <strong>Un administrateur active l’abonnement</strong> sur votre
@@ -70,7 +70,7 @@ export const SubscriptionPage = () => {
           </li>
         </ol>
         <p className={styles.stepsContact}>
-          Une question ou un retard ? Écrivez à Pelagia en jeu.
+          Une question ou un retard ? Écrivez à Pelagia.
         </p>
       </section>
 

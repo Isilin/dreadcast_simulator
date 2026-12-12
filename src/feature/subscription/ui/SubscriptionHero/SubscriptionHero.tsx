@@ -28,8 +28,7 @@ export const SubscriptionHero = ({ adminLink }: SubscriptionHeroProps) => {
       </div>
       <p className={styles.subtitle}>
         Achetez la durée de votre choix sur K-Link : un administrateur active
-        ensuite l’abonnement sur votre personnage. 1 an en jeu correspond à 1
-        mois réel.
+        ensuite l’abonnement sur votre personnage.
       </p>
       <h2 className={styles.benefitsTitle}>Ce que l’abonnement débloque</h2>
       <ul className={styles.benefits}>
