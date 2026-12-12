@@ -123,7 +123,7 @@ const GrantForm = ({ plans }: { plans: ReadonlyArray<AdminPlan> }) => {
         </label>
         {isNewPlayer ? (
           <label className={styles.field}>
-            <span>Nom du personnage</span>
+            <span>Nom</span>
             <input
               className={styles.input}
               value={name}

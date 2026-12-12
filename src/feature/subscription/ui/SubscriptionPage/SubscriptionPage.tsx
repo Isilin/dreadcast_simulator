@@ -61,7 +61,7 @@ export const SubscriptionPage = () => {
           </li>
           <li>
             <strong>Un administrateur active l’abonnement</strong> sur votre
-            personnage, dans les délais annoncés par K-Link.
+            compte, dans les délais annoncés par K-Link.
           </li>
           <li>
             <strong>L’abonnement apparaît ici</strong>

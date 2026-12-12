@@ -42,7 +42,7 @@ const GLOSSARY: GlossaryEntry[] = [
   {
     term: 'Base, Bonus, Total',
     definition:
-      'Base : race et implants. Bonus : équipement, kits et drogue. Total : la somme, celle du personnage en jeu.',
+      'Base : race et implants. Bonus : équipement, kits et drogue. Total : la somme, votre valeur effective.',
   },
   {
     term: 'Effet non simulé',

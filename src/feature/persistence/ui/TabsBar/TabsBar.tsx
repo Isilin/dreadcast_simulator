@@ -161,7 +161,7 @@ export const TabsBar = ({ persistence }: TabsBarProps) => {
               <p>
                 Sans compte, ce navigateur garde un seul build : en commencer un
                 autre remplacerait celui-ci. Connectez-vous avec votre
-                personnage Dreadcast, comme sur les autres outils Dreadcast,
+                identifiant matriciel, comme sur les autres outils Dreadcast,
                 pour en garder jusqu’à 5, synchronisés entre vos appareils ;
                 celui-ci rejoindra votre compte.
               </p>

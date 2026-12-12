@@ -196,7 +196,7 @@ export const subscriptionRoutes = (
       if (!(await admin.player(dreadcastId))) {
         if (!name) {
           throw badRequest(
-            'Ce joueur ne s’est jamais connecté : indiquez le nom de son personnage.',
+            'Cette personne ne s’est jamais connectée : indiquez son nom.',
           );
         }
         try {
