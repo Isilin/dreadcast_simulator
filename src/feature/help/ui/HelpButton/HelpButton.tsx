@@ -32,7 +32,7 @@ const GLOSSARY: GlossaryEntry[] = [
   {
     term: 'Intégrité',
     definition:
-      'La solidité de l’objet en jeu. Elle est affichée pour choisir, sans entrer dans les statistiques.',
+      'La solidité de l’objet. Elle est affichée pour choisir, sans entrer dans les statistiques.',
   },
   {
     term: 'Prérequis',

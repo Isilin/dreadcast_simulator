@@ -27,7 +27,7 @@ const errors = (
 export const fetchPlayers = (signal?: AbortSignal): Promise<Player[]> =>
   callApi((client) => client.api.admin.players.$get(), {
     signal,
-    ...errors('Impossible de récupérer les joueurs.'),
+    ...errors('Impossible de récupérer les comptes.'),
   });
 
 export const fetchAllSubscriptions = (

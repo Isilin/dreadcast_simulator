@@ -255,7 +255,7 @@ export const CommunityFilters = ({
 
           <div className={styles.group}>
             <label htmlFor={`${idPrefix}-version`} className={styles.label}>
-              Version du jeu
+              Version du catalogue
             </label>
             <select
               id={`${idPrefix}-version`}

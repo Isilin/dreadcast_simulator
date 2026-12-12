@@ -28,8 +28,8 @@ export const TitlesPanel = () => {
         // An empty tab says why, and that nothing is missing from the build.
         <p className={styles.message}>
           Aucun titre n’est référencé pour l’instant : aucun équipement ni kit
-          du catalogue n’en demande. Les titres exigés par le jeu apparaîtront
-          ici, à cocher, dès que le catalogue en contiendra.
+          du catalogue n’en demande. Les titres exigés apparaîtront ici, à
+          cocher, dès que le catalogue en contiendra.
         </p>
       ) : null}
       <ul className={styles.list}>

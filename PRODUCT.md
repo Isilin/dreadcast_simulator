@@ -68,7 +68,8 @@ C'est un projet communautaire, non officiel, créé par des joueurs.
 - **Voix** : vouvoiement partout, métadonnées de partage comprises.
 - **Statut non officiel** : le produit se présente comme un outil communautaire sans lien avec l'administration de Dreadcast ; les données du jeu appartiennent à leurs propriétaires.
 - **Partenaires durables** : Kessler Industries, Vertigo et Nomura Incorporated, organisations du jeu. Leurs logos et liens restent visibles (aujourd'hui dans le pied de page, `src/ui/AppFooter`). Le lien de Nomura renvoie volontairement au sujet de forum de Kessler Industries : ne pas le « corriger ».
-- **Soutien et contact** : étoile GitHub, Ko-fi, don en jeu à Pelagia ; contact via Discord, GitHub (@Isilin) et Dreadcast (Pelagia).
+- **Soutien et contact** : étoile GitHub, Ko-fi, don à Pelagia Nomura ; contact via GitHub (@Isilin) et Dreadcast (Pelagia Nomura), pas via Discord.
+- **Voix iRP** : l'interface parle depuis l'univers. Pas de « jeu », « joueur », « personnage », « en jeu » ni de durée réelle (« Valable 1 an », jamais « soit 1 mois réel ») ; on dit compte, ID matriciel, personne. L'administrateur est un rôle méta, absent des textes visibles par les membres : on fait une demande d'abonnement sur K-Link, ou on contacte Pelagia Nomura. Seuls les liens du pied de page (GitHub, Ko-fi, partenaires) restent hors univers.
 
 ## Evidence on Hand
 

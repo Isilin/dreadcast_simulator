@@ -86,7 +86,7 @@ export const fetchCommunityMeta = async (
     await call((client: ApiClient) => client.api.community.meta.$get(), {
       signal,
       allowGuest: true,
-      fallbackMessage: 'Impossible de récupérer les versions du jeu.',
+      fallbackMessage: 'Impossible de récupérer les versions du catalogue.',
     }),
   );
 

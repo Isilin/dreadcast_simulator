@@ -27,8 +27,8 @@ export const SubscriptionHero = ({ adminLink }: SubscriptionHeroProps) => {
         {adminLink}
       </div>
       <p className={styles.subtitle}>
-        Achetez la durée de votre choix sur K-Link : un administrateur active
-        ensuite l’abonnement sur votre compte.
+        Faites votre demande sur K-Link, pour la durée de votre choix :
+        l’abonnement est ensuite activé sur votre compte.
       </p>
       <h2 className={styles.benefitsTitle}>Ce que l’abonnement débloque</h2>
       <ul className={styles.benefits}>

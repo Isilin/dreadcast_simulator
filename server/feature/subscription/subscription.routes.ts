@@ -213,7 +213,7 @@ export const subscriptionRoutes = (
         ? new Date(startsAt)
         : defaultSubscriptionStart(await admin.endsOf(dreadcastId), new Date());
       if (!start) {
-        throw conflict('Ce joueur a déjà un abonnement illimité.');
+        throw conflict('Cette personne a déjà un abonnement illimité.');
       }
 
       const granted = await admin.grant(

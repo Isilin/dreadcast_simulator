@@ -66,13 +66,12 @@ Ouvrez une [issue sur GitHub](https://github.com/Isilin/dreadcast_simulator/issu
 
 - ⭐ Mettez une étoile au projet sur GitHub
 - ☕ Offrez un café sur [Ko-fi](https://ko-fi.com/isilin)
-- 🎮 Faites un don en jeu à Pelagia sur Dreadcast
+- 🎮 Faites un don à Pelagia Nomura sur Dreadcast
 
 ## Contact
 
-- **Discord** : isilinbn
 - **GitHub** : [@Isilin](https://github.com/Isilin)
-- **Dreadcast** : Pelagia
+- **Dreadcast** : Pelagia Nomura
 
 Vous voulez contribuer au code ? Le guide technique est dans [FRONTEND_README.md](FRONTEND_README.md).
 

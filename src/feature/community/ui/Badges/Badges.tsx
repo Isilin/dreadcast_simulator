@@ -47,7 +47,7 @@ export const VersionBadge = ({
       title={
         isOutdated
           ? `Publié pour la ${version}, version actuelle : ${currentVersion}`
-          : `Version du jeu ${version}`
+          : `Version du catalogue ${version}`
       }
     >
       {isOutdated ? `Ancienne version · ${version}` : version}

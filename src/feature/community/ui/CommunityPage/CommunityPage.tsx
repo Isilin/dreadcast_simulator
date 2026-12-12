@@ -97,8 +97,8 @@ export const CommunityPage = ({
         <>
           <GuestGate title="Connectez-vous pour explorer la Communauté">
             <p>
-              Avec un compte, vous parcourez tous les builds publiés par les
-              joueurs, les triez et les filtrez par spécialisation, et gardez
+              Avec un compte, vous parcourez tous les builds publiés dans la
+              Communauté, les triez et les filtrez par spécialisation, et gardez
               plusieurs builds dans votre atelier. Avec un abonnement, vous
               ouvrez chaque fiche en détail, notez, comparez, copiez les builds
               dans votre atelier et publiez les vôtres.

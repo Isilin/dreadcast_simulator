@@ -87,7 +87,7 @@ const GrantForm = ({ plans }: { plans: ReadonlyArray<AdminPlan> }) => {
       </p>
       <div className={styles.fields}>
         <label className={styles.field}>
-          <span>Id Dreadcast</span>
+          <span>ID matriciel</span>
           <input
             className={styles.input}
             value={dreadcastId}
@@ -113,7 +113,7 @@ const GrantForm = ({ plans }: { plans: ReadonlyArray<AdminPlan> }) => {
             id={`${id}-id-note`}
           >
             {isMalformed
-              ? 'L’id Dreadcast compte 5 chiffres, sans lettre.'
+              ? 'L’ID matriciel compte 5 chiffres, sans lettre.'
               : known
                 ? known.name
                 : isNewPlayer
@@ -224,7 +224,7 @@ const SubscriptionsTable = () => {
           className={styles.input}
           type="search"
           placeholder="Nom ou id"
-          aria-label="Chercher un joueur"
+          aria-label="Chercher une personne"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -319,8 +319,8 @@ const SubscriptionsTable = () => {
                   {toRevoke.ends_at.startsWith('9999')
                     ? 'sans date de fin'
                     : `jusqu’au ${formatDate(toRevoke.ends_at)}`}
-                  . Le joueur perd l’accès aussitôt ; pour le lui rendre, il
-                  faudra l’accorder de nouveau.
+                  . Cette personne perd l’accès aussitôt ; pour le lui rendre,
+                  il faudra l’accorder de nouveau.
                 </p>
                 {revoke.isError ? (
                   <p className={styles.error} role="alert">

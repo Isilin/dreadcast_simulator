@@ -31,7 +31,7 @@ export const CommunityShowcase = ({
         <p className={styles.figures}>
           <strong>{countOf(figures.builds, 'build')}</strong>{' '}
           {figures.builds > 1 ? 'publiés' : 'publié'} par{' '}
-          <strong>{countOf(figures.authors, 'joueur')}</strong>
+          <strong>{countOf(figures.authors, 'personne')}</strong>
           {figures.thisWeek > 0 ? (
             <>
               , dont <strong>{figures.thisWeek}</strong> cette semaine
