@@ -31,7 +31,7 @@ export const makeDcAuth = ({
     sessions,
     onLogin: async ({ dreadcastId, name }) => {
       if (!DREADCAST_ID.test(dreadcastId) || name.trim() === '') {
-        throw badRequest('Compte dc-auth sans personnage Dreadcast.');
+        throw badRequest('Compte dc-auth sans ID matriciel.');
       }
       return (await players.signedIn({ dreadcastId, name: name.trim() }))
         .dreadcastId;

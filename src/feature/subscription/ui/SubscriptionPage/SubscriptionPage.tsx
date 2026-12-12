@@ -56,12 +56,12 @@ export const SubscriptionPage = () => {
         </h2>
         <ol className={styles.stepList}>
           <li>
-            <strong>Achetez la durée choisie</strong> sur K-Link, avec vos
-            crédits en jeu.
+            <strong>Faites votre demande d’abonnement</strong> sur K-Link, pour
+            la durée choisie.
           </li>
           <li>
-            <strong>Un administrateur active l’abonnement</strong> sur votre
-            personnage, dans les délais annoncés par K-Link.
+            <strong>L’abonnement est activé</strong> sur votre compte, dans les
+            délais annoncés par K-Link.
           </li>
           <li>
             <strong>L’abonnement apparaît ici</strong>
@@ -70,7 +70,7 @@ export const SubscriptionPage = () => {
           </li>
         </ol>
         <p className={styles.stepsContact}>
-          Une question ou un retard ? Écrivez à Pelagia en jeu.
+          Une question ou un retard ? Écrivez à Pelagia Nomura.
         </p>
       </section>
 
@@ -85,8 +85,7 @@ export const SubscriptionPage = () => {
             Se connecter
           </Link>
           <p className={styles.requestHint}>
-            Pas encore de compte ? L’administrateur des outils Dreadcast les
-            crée : demandez le vôtre sur Discord (isilinbn) ou en jeu à Pelagia.
+            Pas encore de compte ? Demandez le vôtre à Pelagia Nomura.
           </p>
         </section>
       ) : null}

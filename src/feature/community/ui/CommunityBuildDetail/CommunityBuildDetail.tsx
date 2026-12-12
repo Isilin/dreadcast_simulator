@@ -256,8 +256,8 @@ export const CommunityBuildDetail = ({ id }: CommunityBuildDetailProps) => {
 
           {isCopyConfirmVisible ? (
             <p className={styles.warning} role="alert">
-              Ce build a été publié pour une autre version du jeu : les objets
-              qui n'existent plus seront ignorés dans la copie.
+              Ce build a été publié pour une autre version du catalogue : les
+              objets qui n'existent plus seront ignorés dans la copie.
             </p>
           ) : null}
           {copyBuild.isError ? (
@@ -284,7 +284,7 @@ export const CommunityBuildDetail = ({ id }: CommunityBuildDetailProps) => {
 
           {isCatalogError ? (
             <p className={styles.error} role="alert">
-              Impossible de charger les données du jeu.
+              Impossible de charger le catalogue.
             </p>
           ) : null}
           {catalogs && stats ? (
