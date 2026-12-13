@@ -14,7 +14,7 @@ import {
   title,
 } from '../../db/schema.js';
 import type { CatalogRepo } from './catalog.repo.js';
-import { Implant, Item, Kit, Race } from './catalog.schema.js';
+import { Drug, Implant, Item, Kit, Race } from './catalog.schema.js';
 
 // Implant names are plain text in the database: validate them (and the
 // bounds) against the contract. Parsing also drops the join columns the
@@ -23,6 +23,9 @@ const decodeItems = decodeRows(z.array(Item));
 const decodeKits = decodeRows(z.array(Kit));
 const decodeImplants = decodeRows(z.array(Implant));
 const decodeRaces = decodeRows(z.array(Race));
+// The stat_property enum also holds internal stats (protection), which no
+// drug may carry: the contract checks it.
+const decodeDrugs = decodeRows(z.array(Drug));
 
 // Every nested list has an explicit order: without ORDER BY, Postgres returns
 // rows in whatever order the plan reads them, which differs from one database
@@ -155,13 +158,20 @@ export const makeCatalogRepo = (db: Db): CatalogRepo => ({
         .orderBy(asc(title.name)),
     ),
   drugs: () =>
-    withAnon(db, (tx) =>
-      tx.query.drug.findMany({ ...DRUG_QUERY, orderBy: asc(drug.id) }),
+    withAnon(db, async (tx) =>
+      decodeDrugs(
+        await tx.query.drug.findMany({ ...DRUG_QUERY, orderBy: asc(drug.id) }),
+      ),
     ),
   drug: (id) =>
     withAnon(db, async (tx) =>
       single(
-        await tx.query.drug.findMany({ ...DRUG_QUERY, where: eq(drug.id, id) }),
+        decodeDrugs(
+          await tx.query.drug.findMany({
+            ...DRUG_QUERY,
+            where: eq(drug.id, id),
+          }),
+        ),
       ),
     ),
 });
