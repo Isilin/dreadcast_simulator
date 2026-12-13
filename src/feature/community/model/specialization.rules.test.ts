@@ -8,7 +8,6 @@ import {
 import { StatValues, type Stat } from '@/domain';
 import type { ItemType } from '@/feature/item';
 
-const BASE_HEALTH = 116;
 const raceBase = {
   strength: 100,
   agility: 100,
@@ -28,8 +27,7 @@ const createStats = (
     Object.keys(StatValues).map((stat) => [stat, 0]),
   ) as Record<Stat, number>),
   ...raceBase,
-  health: raceBase.health + BASE_HEALTH,
-  stamina: 100 + BASE_HEALTH,
+  stamina: 216,
   ...overrides,
 });
 
@@ -41,7 +39,6 @@ const detect = (
   const input: DetectSpecializationInput = {
     stats: createStats(overrides),
     raceBase,
-    baseHealth: BASE_HEALTH,
     weapons: { types: weaponTypes, hasHealWeapon },
   };
   return detectSpecialization(input).code;
@@ -63,9 +60,7 @@ describe('detectSpecialization', () => {
   });
 
   it('detects a tank from robustness and health', () => {
-    expect(detect({ robustness: 190, health: 480 + BASE_HEALTH + 600 })).toBe(
-      'tank',
-    );
+    expect(detect({ robustness: 190, health: 480 + 600 })).toBe('tank');
   });
 
   it('detects fighters according to their weapon', () => {

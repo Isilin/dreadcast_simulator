@@ -23,7 +23,7 @@ import { ItemSpotValue } from '@/domain';
 import { useItemsState } from '@/feature/item';
 import type { useBuildPersistence } from '@/feature/persistence';
 import { useRaceStats } from '@/feature/profile';
-import { BASE_HEALTH_STAMINA, useSuitSelector } from '@/feature/suit';
+import { useSuitSelector } from '@/feature/suit';
 import { Modal } from '@/ui';
 import Routes from '@/utils/routes';
 
@@ -97,7 +97,6 @@ const PublishBuildForm = ({
       detectSpecialization({
         stats,
         raceBase: raceStats,
-        baseHealth: BASE_HEALTH_STAMINA,
         weapons: getWeaponSummary(items),
       }).code,
     [items, raceStats, stats],

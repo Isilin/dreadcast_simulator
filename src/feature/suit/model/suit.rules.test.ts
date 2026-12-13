@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import {
-  BASE_HEALTH_STAMINA,
-  BASE_SPEED,
-  computeSuitStats,
-} from './suit.rules';
+import { BASE_SPEED, BASE_STAMINA, computeSuitStats } from './suit.rules';
 
 import { ItemSpotValue, type ItemSpot } from '@/domain';
 import type { Drug } from '@/feature/drug';
@@ -49,13 +45,14 @@ const baseInput = () => ({
 });
 
 describe('computeSuitStats', () => {
-  it('adds the base health and stamina to the race stats', () => {
+  it('adds the base stamina to the race stats, not to the health', () => {
     const stats = computeSuitStats(baseInput());
 
     expect(stats.strength).toBe(100);
     expect(stats.medicine).toBe(150);
-    expect(stats.health).toBe(480 + BASE_HEALTH_STAMINA);
-    expect(stats.stamina).toBe(100 + BASE_HEALTH_STAMINA);
+    // The race health (480) already includes the base bonus.
+    expect(stats.health).toBe(480);
+    expect(stats.stamina).toBe(100 + BASE_STAMINA);
     expect(stats.teamHeal).toBe(0);
   });
 
