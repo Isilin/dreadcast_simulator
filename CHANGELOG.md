@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.9.0...v1.10.0) (2026-12-13)
+
+
+### Features
+
+* December patch (protection score, drug boost, base speed, kit reach and integrity) ([#156](https://github.com/Isilin/dreadcast_simulator/issues/156)) ([88010ed](https://github.com/Isilin/dreadcast_simulator/commit/88010edfef1a4d7fb2e999821e6e4add6165583a))
+
 ## [1.9.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.8.1...v1.9.0) (2026-12-13)
 
 
