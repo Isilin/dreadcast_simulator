@@ -22,6 +22,20 @@ const connection = () => ({
   exec: (text: string) => client.exec(text),
 });
 
+/** The migrations up to `lastTag`, in a directory of their own. */
+const migrationsUpTo = async (lastTag: string) => {
+  const dir = await mkdtemp(join(tmpdir(), 'migrations-'));
+  await cp(MIGRATIONS_DIR, dir, { recursive: true });
+  const journalPath = join(dir, 'meta', '_journal.json');
+  const journal = JSON.parse(await readFile(journalPath, 'utf8')) as {
+    entries: Array<{ tag: string }>;
+  };
+  const last = journal.entries.findIndex(({ tag }) => tag === lastTag);
+  journal.entries = journal.entries.slice(0, last + 1);
+  await writeFile(journalPath, JSON.stringify(journal));
+  return dir;
+};
+
 describe('migrations', () => {
   it('let a non-superuser owner that creates the roles switch to them (Neon)', async () => {
     // Neon: the database belongs to a CREATEROLE role that is not superuser,
@@ -50,20 +64,6 @@ describe('migrations', () => {
   }, 60_000);
 
   describe('0007_player (sign-in through dc-auth)', () => {
-    /** The migrations up to `lastTag`, in a directory of their own. */
-    const migrationsUpTo = async (lastTag: string) => {
-      const dir = await mkdtemp(join(tmpdir(), 'migrations-'));
-      await cp(MIGRATIONS_DIR, dir, { recursive: true });
-      const journalPath = join(dir, 'meta', '_journal.json');
-      const journal = JSON.parse(await readFile(journalPath, 'utf8')) as {
-        entries: Array<{ tag: string }>;
-      };
-      const last = journal.entries.findIndex(({ tag }) => tag === lastTag);
-      journal.entries = journal.entries.slice(0, last + 1);
-      await writeFile(journalPath, JSON.stringify(journal));
-      return dir;
-    };
-
     const oldAccount = async (email: string) => {
       const { rows } = await client.query<{ id: string }>(
         'INSERT INTO auth.users (email) VALUES ($1) RETURNING id',
@@ -138,6 +138,103 @@ describe('migrations', () => {
       await expect(migrate(connection(), MIGRATIONS_DIR)).rejects.toThrow(
         /inconnu@imperium\.dc/,
       );
+    }, 60_000);
+  });
+
+  describe('0012_community_health_fix', () => {
+    const STAT_KEYS = [
+      'strength',
+      'agility',
+      'robustness',
+      'perception',
+      'stealth',
+      'computing',
+      'medicine',
+      'engineering',
+      'health',
+      'stamina',
+      'integrity',
+      'speed',
+      'initiative',
+      'raceDamage',
+      'hitRating',
+      'teamHeal',
+      'cacDamage',
+      'criticalCacChance',
+      'criticalCacDamage',
+      'hitDamages',
+      'criticalHitDamage',
+    ];
+
+    let before: string;
+
+    beforeEach(async () => {
+      before = await migrationsUpTo('0011_december_patch');
+      await migrate(connection(), before);
+    }, 60_000);
+
+    afterEach(() => rm(before, { recursive: true, force: true }));
+
+    it('takes the base 116 back from the published health', async () => {
+      // Kobold (480) published with the base +116 the app used to add, and
+      // 2 kits x 20 health.
+      const stats = {
+        ...Object.fromEntries(STAT_KEYS.map((key) => [key, 0])),
+        robustness: 180,
+        health: 636,
+        stamina: 216,
+      };
+      await client.exec(`
+        INSERT INTO public.player (dreadcast_id, name) VALUES ('10001', 'Alice');
+        INSERT INTO public.game_version (code, label) VALUES ('test', 'Test');
+      `);
+      const { rows } = await client.query<{ id: string }>(
+        `INSERT INTO public.community_build
+           (author_id, title, specialization, detected_specialization,
+            game_version, race, gender, key_stats)
+         VALUES ('10001', 'Kobold tank', 'tank', 'tank', 'test', 'Kobold',
+                 'female', private.community_key_stats('tank', $1::jsonb))
+         RETURNING id`,
+        [JSON.stringify(stats)],
+      );
+      const id = rows[0]!.id;
+      await client.query(
+        `INSERT INTO public.community_build_content
+           (publication_id, author_id, snapshot, stats, stat_vec)
+         VALUES ($1, '10001', '{}', $2::jsonb,
+                 private.community_stats_to_vec($2::jsonb))`,
+        [id, JSON.stringify(stats)],
+      );
+
+      await migrate(connection(), MIGRATIONS_DIR);
+
+      const content = await client.query<{
+        stats: Record<string, number>;
+        stat_vec: number[];
+      }>(
+        'SELECT stats, stat_vec FROM public.community_build_content WHERE publication_id = $1',
+        [id],
+      );
+      const { stats: fixed, stat_vec: vec } = content.rows[0]!;
+      expect(Number(fixed.health)).toBe(520);
+      expect(Number(fixed.stamina)).toBe(216);
+      expect(vec[STAT_KEYS.indexOf('health')]).toBe(520);
+      expect(vec[STAT_KEYS.indexOf('stamina')]).toBe(216);
+
+      const build = await client.query<{
+        key_stats: Array<{ stat: string; value: number }>;
+      }>('SELECT key_stats FROM public.community_build WHERE id = $1', [id]);
+      expect(
+        build.rows[0]!.key_stats.map(({ stat, value }) => [
+          stat,
+          Number(value),
+        ]),
+      ).toEqual([
+        ['robustness', 180],
+        ['health', 520],
+        ['integrity', 0],
+        ['stamina', 216],
+      ]);
     }, 60_000);
   });
 });
