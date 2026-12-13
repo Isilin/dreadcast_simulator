@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.8.1...v1.9.0) (2026-12-13)
+
+
+### Features
+
+* initiative stat, Flash Gordon at 10 levels, Monsieur Clone at 5, 9-level implants at 10 ([#154](https://github.com/Isilin/dreadcast_simulator/issues/154)) ([1e355f7](https://github.com/Isilin/dreadcast_simulator/commit/1e355f7d995ac6f990b30c6fe6b86a0b33f4c8e8))
+
 ## [1.8.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.8.0...v1.8.1) (2026-12-12)
 
 
