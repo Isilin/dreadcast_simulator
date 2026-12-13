@@ -1,6 +1,6 @@
 export {
-  BASE_HEALTH_STAMINA,
   BASE_SPEED,
+  BASE_STAMINA,
   computeSuitStats,
 } from './suit.rules';
 export * from './suit.selectors';

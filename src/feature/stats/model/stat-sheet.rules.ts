@@ -82,13 +82,13 @@ export interface StatSheetGroup {
 }
 
 /**
- * Base value of every stat: race and implants, plus the base health and
- * stamina every character starts with.
+ * Base value of every stat: race and implants, plus the base stamina and
+ * speed every character starts with.
  */
 export const computeBaseStats = (
   raceStats: Partial<Record<Stat, number>> | undefined,
   implantsEffects: Partial<Record<Stat, number>>,
-  baseHealthStamina: number,
+  baseStamina: number,
   baseSpeed = 0,
 ): Record<Stat, number> =>
   Object.fromEntries(
@@ -96,7 +96,7 @@ export const computeBaseStats = (
       stat,
       (raceStats?.[stat] ?? 0) +
         (implantsEffects[stat] ?? 0) +
-        (stat === 'health' || stat === 'stamina' ? baseHealthStamina : 0) +
+        (stat === 'stamina' ? baseStamina : 0) +
         (stat === 'speed' ? baseSpeed : 0),
     ]),
   ) as Record<Stat, number>;

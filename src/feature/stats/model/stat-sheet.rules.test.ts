@@ -25,7 +25,7 @@ describe('STAT_GROUPS', () => {
 });
 
 describe('computeBaseStats', () => {
-  it('adds race and implants, and the base health and stamina', () => {
+  it('adds race and implants, and the base stamina only', () => {
     const bases = computeBaseStats(
       { strength: 100, health: 480 },
       { strength: 6, perception: 4 },
@@ -34,7 +34,7 @@ describe('computeBaseStats', () => {
 
     expect(bases.strength).toBe(106);
     expect(bases.perception).toBe(4);
-    expect(bases.health).toBe(596);
+    expect(bases.health).toBe(480);
     expect(bases.stamina).toBe(116);
     expect(bases.hitDamages).toBe(0);
   });

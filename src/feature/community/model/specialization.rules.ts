@@ -26,8 +26,6 @@ export interface DetectSpecializationInput {
   stats: Record<Stat, number>;
   /** Race base values (skills and health), used to measure the build gains. */
   raceBase: Partial<Record<Stat, number>> | undefined;
-  /** Base health added to every character (see BASE_HEALTH_STAMINA). */
-  baseHealth: number;
   weapons: SpecializationWeapons;
 }
 
@@ -58,7 +56,6 @@ const weaponFactor = (weapons: ItemType[], expected: readonly ItemType[]) => {
 export const detectSpecialization = ({
   stats,
   raceBase,
-  baseHealth,
   weapons,
 }: DetectSpecializationInput): SpecializationDetection => {
   const gain = Object.fromEntries(
@@ -68,9 +65,7 @@ export const detectSpecialization = ({
     ]),
   ) as Record<Skill, number>;
 
-  const healthGain = positive(
-    stats.health - (raceBase?.health ?? 0) - baseHealth,
-  );
+  const healthGain = positive(stats.health - (raceBase?.health ?? 0));
 
   const scores: SpecializationDetection['scores'] = {
     medecin: gain.medicine,

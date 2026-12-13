@@ -177,8 +177,8 @@ describe('snapshot stats', () => {
 
     // race 100 + implant level 2 (20) + staff once (5)
     expect(stats.medicine).toBe(125);
-    // race 480 + base 116 + 2 kits x 20
-    expect(stats.health).toBe(636);
+    // race 480 (base bonus included) + 2 kits x 20
+    expect(stats.health).toBe(520);
     // race 100 + base 116 - drug 10
     expect(stats.stamina).toBe(206);
   });

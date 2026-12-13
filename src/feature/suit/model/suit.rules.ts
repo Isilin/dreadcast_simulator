@@ -50,9 +50,10 @@ export const computeStat = (
 };
 
 /**
- * Base health and stamina of every character, added on top of the race.
+ * Base stamina of every character, added on top of the race. Health has no
+ * such bonus: the race health in the catalog already includes it (+380).
  */
-export const BASE_HEALTH_STAMINA = 116;
+export const BASE_STAMINA = 116;
 
 /**
  * Base speed of every character: +3 (it was +1 before the December patch).
@@ -96,8 +97,8 @@ export const computeSuitStats = ({
         kitsEffects,
         drugEffects,
       );
-      if (stat === 'health' || stat === 'stamina') {
-        acc[stat] += BASE_HEALTH_STAMINA;
+      if (stat === 'stamina') {
+        acc[stat] += BASE_STAMINA;
       }
       if (stat === 'speed') {
         acc[stat] += BASE_SPEED;
