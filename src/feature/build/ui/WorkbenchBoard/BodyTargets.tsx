@@ -3,11 +3,11 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 import {
   SLOT_BODY_PART,
   containBox,
-  framePath,
   leaderPath,
   pointInBox,
   reticlePath,
   sideBracketsPath,
+  sparklesPath,
   type Box,
 } from '../../model/body-targets.rules';
 import styles from './WorkbenchBoard.module.css';
@@ -22,10 +22,12 @@ const RETICLE_MIN = 10;
 const RETICLE_MAX = 22;
 /** Height of a line's start below the top of its slot card (its title). */
 const SLOT_TITLE_OFFSET = 16;
-/** Room between the body and the drug's corners, then the secondary's
- * brackets, a little further out: both read when both are there. */
-const DRUG_FRAME_PADDING = 10;
+/** Room between the body and the drug's sparkles, beside the head, and
+ * the secondary's brackets around the body. */
+const DRUG_ICON_GAP = 14;
 const SECONDARY_FRAME_PADDING = 20;
+/** The drug's sparkles: a little larger than a reticle. */
+const DRUG_ICON_SCALE = 1.2;
 
 interface BodyTargetsProps {
   boardRef: RefObject<HTMLDivElement | null>;
@@ -45,9 +47,9 @@ interface BodyTargetsProps {
  * for the race and gender of the silhouette. A slot is targeted once it is
  * selected, even empty, and stays so while it holds an item. Cyan when
  * equipped, red when the item misses prerequisites, stronger for the
- * selected slot. The drug and the secondary act on the whole character:
- * their lines lead to frames around the body, corners for the drug,
- * side brackets for the secondary. Decorative: the slot cards carry the
+ * selected slot. The drug and the secondary act on the whole character: the
+ * drug's line leads to sparkles beside the head, the secondary's to side
+ * brackets around the body. Decorative: the slot cards carry the
  * information.
  */
 export const BodyTargets = ({
@@ -165,14 +167,16 @@ export const BodyTargets = ({
 
       const drugSlot = board.querySelector('[data-spot="drug"]');
       if ((hasDrug || isDrugSelected) && drugSlot) {
-        const frame = frameAround(DRUG_FRAME_PADDING);
-        // To the near side, a little under the top corner.
+        // A mark beside the head, on the near side: a frame around the whole
+        // body crowded the other targets.
+        const frame = frameAround(DRUG_ICON_GAP);
         const { from, to } = frameTarget(drugSlot, frame, 0.06);
+        const icon = size * DRUG_ICON_SCALE;
         parts.push(
           `<g class="${isDrugSelected ? styles.targetActive : styles.targetOn}">` +
             dot(from.x, from.y, 2.5) +
-            `<path class="${styles.targetLine}" d="${leaderPath(from, to, 0)}"/>` +
-            `<path class="${styles.targetReticle}" d="${framePath(frame)}"/>` +
+            `<path class="${styles.targetLine}" d="${leaderPath(from, to, icon)}"/>` +
+            `<path class="${styles.targetIcon}" d="${sparklesPath(to, icon)}"/>` +
             '</g>',
         );
       }

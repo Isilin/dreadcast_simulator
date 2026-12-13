@@ -166,6 +166,12 @@
   fill: currentColor;
 }
 
+/* The drug's sparkles: filled, a mark rather than a target. */
+.targetIcon {
+  fill: currentColor;
+  stroke: none;
+}
+
 /* The slot the catalogue equips: its line and reticle stand out. */
 .targetActive .targetLine {
   stroke-opacity: 1;

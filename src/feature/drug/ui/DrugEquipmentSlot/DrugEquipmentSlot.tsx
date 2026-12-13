@@ -107,7 +107,7 @@ export const DrugEquipmentSlot = ({
         ) : null}
         {drug && isBoostable ? (
           <label className={styles.boost}>
-            <span>Bonus</span>
+            <span className="visuallyHidden">Bonus de {drug.name}</span>
             <select
               value={boost}
               onChange={(event) => {

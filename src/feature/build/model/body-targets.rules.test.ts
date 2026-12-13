@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import {
   containBox,
-  framePath,
   leaderPath,
   pointInBox,
   reticlePath,
   sideBracketsPath,
+  sparklesPath,
 } from './body-targets.rules';
 
 describe('body targets geometry', () => {
@@ -38,10 +38,11 @@ describe('body targets geometry', () => {
     expect(reticlePath({ x: 0, y: 0 }, 10).split('M')).toHaveLength(5);
   });
 
-  it('frames a box with four corners', () => {
-    expect(
-      framePath({ left: 0, top: 0, width: 100, height: 200 }).split('M'),
-    ).toHaveLength(5);
+  it('draws two closed sparkles, the small one up and to the right', () => {
+    const path = sparklesPath({ x: 50, y: 50 }, 20);
+    expect(path.match(/Z/g)).toHaveLength(2);
+    expect(path.startsWith('M50 40 ')).toBe(true);
+    expect(path).toContain('M59 36.5 ');
   });
 
   it('brackets the sides of a box around its middle', () => {

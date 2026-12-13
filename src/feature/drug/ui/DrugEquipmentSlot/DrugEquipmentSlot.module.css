@@ -154,24 +154,19 @@
   align-self: center;
 }
 
-/* Bonus of a boostable drug, beside the remove button. */
+/* Bonus of a boostable drug, beside the remove button and no taller: the
+   card keeps its height. */
 .boost {
   grid-row: 2;
   grid-column: 2;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 4px;
-  min-height: 0;
-  padding: 0 6px;
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  background: var(--surface-sunken);
-  font: 600 var(--type-caption)/1 var(--font-data);
+  align-self: center;
+  display: flex;
 }
 
 .boost select {
-  min-height: 28px;
+  height: var(--remove-button-size, 26px);
+  min-height: 0;
+  padding: 0 4px;
   border: 1px solid var(--border-strong);
   border-radius: var(--small-radius);
   color: var(--text-primary);

@@ -58,24 +58,32 @@ export const leaderPath = (
   return `M${round(from.x)} ${round(from.y)} H${round(knee)} L${round(end)} ${round(to.y)}`;
 };
 
-/** Four large corners around a box: the drug, which acts on the whole body. */
-export const framePath = (box: Box): string => {
-  const arm = Math.min(box.width, box.height) * 0.18;
-  const right = box.left + box.width;
-  const bottom = box.top + box.height;
-  const corner = (x: number, y: number, sx: number, sy: number) =>
-    `M${round(x)} ${round(y + sy * arm)} V${round(y)} H${round(x + sx * arm)}`;
-  return [
-    corner(box.left, box.top, 1, 1),
-    corner(right, box.top, -1, 1),
-    corner(box.left, bottom, 1, -1),
-    corner(right, bottom, -1, -1),
-  ].join(' ');
+/**
+ * Two four-pointed stars, a large one and a small one above it: the drug,
+ * beside the body rather than around it. `size` is the large star's width.
+ */
+export const sparklesPath = (
+  { x, y }: { x: number; y: number },
+  size: number,
+): string => {
+  const star = (cx: number, cy: number, r: number) => {
+    // Each side bends towards the centre: a sparkle, not a diamond.
+    const k = r * 0.18;
+    return (
+      `M${round(cx)} ${round(cy - r)} ` +
+      `Q${round(cx + k)} ${round(cy - k)} ${round(cx + r)} ${round(cy)} ` +
+      `Q${round(cx + k)} ${round(cy + k)} ${round(cx)} ${round(cy + r)} ` +
+      `Q${round(cx - k)} ${round(cy + k)} ${round(cx - r)} ${round(cy)} ` +
+      `Q${round(cx - k)} ${round(cy - k)} ${round(cx)} ${round(cy - r)} Z`
+    );
+  };
+  const r = size / 2;
+  return [star(x, y, r), star(x + r * 0.9, y - r * 0.9, r * 0.45)].join(' ');
 };
 
 /**
  * Two tall brackets on the sides of a box, around its middle: the secondary.
- * Unlike the drug's corners, so a glance tells drug, secondary or both.
+ * Unlike the drug's sparkles, so a glance tells drug, secondary or both.
  */
 export const sideBracketsPath = (box: Box): string => {
   const span = box.height * 0.6;
