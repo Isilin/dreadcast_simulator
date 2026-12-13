@@ -9,7 +9,7 @@ import {
 import { areBuildsEqual } from './persistence.selectors';
 
 import {
-  initialBoost as drugBoostInitialState,
+  initialBoost as initialDrugBoost,
   initialState as drugsInitialState,
   useDrugStore,
 } from '@/feature/drug/model/drug.store';
@@ -42,7 +42,7 @@ export interface BuildStoreState {
   items: typeof itemsInitialState;
   kits: typeof kitsInitialState;
   drug: typeof drugsInitialState;
-  drugBoost: typeof drugBoostInitialState;
+  drugBoost: typeof initialDrugBoost;
   titles: typeof titlesInitialState;
 }
 
@@ -57,8 +57,8 @@ export const readBuildStoreState = (): BuildStoreState => ({
 });
 
 /** The boost is saved only when the drug is boosted (not at +20). */
-const serializeDrugBoost = (boost: typeof drugBoostInitialState) =>
-  boost === drugBoostInitialState ? {} : { drugBoost: boost };
+const serializeDrugBoost = (boost: typeof initialDrugBoost) =>
+  boost === initialDrugBoost ? {} : { drugBoost: boost };
 
 /**
  * Build of the stores, with the name of the slot's build. `savedAt` stays
@@ -86,7 +86,7 @@ const initialStoreState: BuildStoreState = {
   items: itemsInitialState,
   kits: kitsInitialState,
   drug: drugsInitialState,
-  drugBoost: drugBoostInitialState,
+  drugBoost: initialDrugBoost,
   titles: titlesInitialState,
 };
 
@@ -104,9 +104,7 @@ export const restoreBuildToStores = (
   useItemStore.getState().replaceItems(restoreItems(build.items, allItems));
   useKitStore.getState().replaceKits(restoreKits(build.kits, allKits));
   useDrugStore.getState().replaceDrug(build.drug ?? drugsInitialState);
-  useDrugStore.getState().replaceBoost(
-    build.drugBoost ?? drugBoostInitialState,
-  );
+  useDrugStore.getState().replaceBoost(build.drugBoost ?? initialDrugBoost);
   useTitleStore.getState().replaceTitles(build.titles ?? titlesInitialState);
 };
 
@@ -116,7 +114,7 @@ export const resetBuildStores = (): void => {
   useItemStore.getState().replaceItems(itemsInitialState);
   useKitStore.getState().replaceKits(kitsInitialState);
   useDrugStore.getState().replaceDrug(drugsInitialState);
-  useDrugStore.getState().replaceBoost(drugBoostInitialState);
+  useDrugStore.getState().replaceBoost(initialDrugBoost);
   useTitleStore.getState().replaceTitles(titlesInitialState);
 };
 
