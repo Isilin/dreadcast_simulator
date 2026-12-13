@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { BASE_HEALTH_STAMINA, computeSuitStats } from './suit.rules';
+import {
+  BASE_HEALTH_STAMINA,
+  BASE_SPEED,
+  computeSuitStats,
+} from './suit.rules';
 
 import { ItemSpotValue, type ItemSpot } from '@/domain';
 import type { Drug } from '@/feature/drug';
@@ -55,6 +59,11 @@ describe('computeSuitStats', () => {
     expect(stats.teamHeal).toBe(0);
   });
 
+  it('starts every character at +3 speed', () => {
+    expect(BASE_SPEED).toBe(3);
+    expect(computeSuitStats(baseInput()).speed).toBe(3);
+  });
+
   it('counts a two-handed weapon once although it fills both arms', () => {
     const sword = createItem({
       id: 'sword',
@@ -78,6 +87,8 @@ describe('computeSuitStats', () => {
       tech: 10,
       type: 'head',
       damageBonus: 0,
+      integrityBonus: 0,
+      reachBonus: 0,
       effects: [{ property: 'agility', value: 3 }],
     };
     const kits: KitsState = { ...emptyKits(), head: [{ kit, number: 2 }] };

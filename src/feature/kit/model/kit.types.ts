@@ -9,6 +9,10 @@ export interface Kit {
   type: ItemType;
   /** Flat damage added to the weapon, 0 for most kits. */
   damageBonus: number;
+  /** Integrity (durability) added to the item, 0 for most kits. */
+  integrityBonus: number;
+  /** Reach added to the weapon, 0 for most kits. */
+  reachBonus: number;
   effects: StatModifier[];
   prerequisites?: Prerequisite[];
 }

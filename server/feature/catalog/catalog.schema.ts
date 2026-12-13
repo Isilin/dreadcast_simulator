@@ -18,6 +18,7 @@ export const STAT_KEYS = [
   'integrity',
   'speed',
   'initiative',
+  'armor',
   'raceDamage',
   'hitRating',
   'teamHeal',
@@ -149,6 +150,12 @@ export const Kit = z
     type: ItemType,
     damage_bonus: z.number().int().min(-10).max(10).openapi({
       description: 'Flat damage the kit adds to its weapon (can be negative).',
+    }),
+    integrity_bonus: z.number().int().min(-100).max(100).openapi({
+      description: 'Integrity (durability) the kit adds to its item.',
+    }),
+    reach_bonus: z.number().int().min(-5).max(5).openapi({
+      description: 'Reach the kit adds to its weapon.',
     }),
     kit_effect: z.array(StatModifier),
     kit_prerequisite: z.array(StatModifier),

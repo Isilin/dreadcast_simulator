@@ -1,5 +1,5 @@
 import { ItemSpotValue, type ItemSpot } from '@/domain';
-import type { DrugsState } from '@/feature/drug';
+import type { DrugBoost, DrugsState } from '@/feature/drug';
 import type { ImplantsState } from '@/feature/implant';
 import type { DamageBonusType, Item, ItemsState } from '@/feature/item';
 import type { Kit, KitSelection, KitsState } from '@/feature/kit';
@@ -71,6 +71,8 @@ export interface BuildSnapshot {
   items: SerializedItemsSnapshot;
   kits: SerializedKitsSnapshot;
   drug: DrugsState;
+  /** Bonus of a boosted drug. Absent when +20, as sold. */
+  drugBoost?: DrugBoost;
   /** Unlocked title ids. Absent from builds saved before the titles. */
   titles?: TitlesState;
   savedAt?: number;

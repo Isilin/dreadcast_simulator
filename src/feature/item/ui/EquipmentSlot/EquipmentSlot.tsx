@@ -34,6 +34,10 @@ interface EquipmentSlotProps {
   isOffhand?: boolean;
   /** Flat damage added by the installed weapon kits. */
   kitDamageBonus?: number;
+  /** Integrity added by the installed kits. */
+  kitIntegrityBonus?: number;
+  /** Reach added by the installed weapon kits. */
+  kitReachBonus?: number;
   isActive: boolean;
   /** Key that selects the slot (1 to 7), shown while the keyboard is used. */
   shortcut?: string;
@@ -51,6 +55,8 @@ export const EquipmentSlot = ({
   effects = [],
   isOffhand = false,
   kitDamageBonus = 0,
+  kitIntegrityBonus = 0,
+  kitReachBonus = 0,
   isActive,
   shortcut,
   draggedItem,
@@ -125,7 +131,26 @@ export const EquipmentSlot = ({
                 // Two pieces that wrap instead of an ellipsis in a narrow slot.
                 <span className={styles.meta}>
                   <span>Tech {item.tech}</span>
-                  <span>Intégrité {item.integrity}</span>
+                  <span
+                    title={
+                      kitIntegrityBonus !== 0
+                        ? `Dont ${kitIntegrityBonus} des kits`
+                        : undefined
+                    }
+                  >
+                    Intégrité {item.integrity + kitIntegrityBonus}
+                  </span>
+                  {isWeaponType(item.type) && item.reach !== undefined ? (
+                    <span
+                      title={
+                        kitReachBonus !== 0
+                          ? `Dont ${kitReachBonus} des kits`
+                          : undefined
+                      }
+                    >
+                      Portée {item.reach + kitReachBonus}
+                    </span>
+                  ) : null}
                 </span>
               ) : null}
             </span>

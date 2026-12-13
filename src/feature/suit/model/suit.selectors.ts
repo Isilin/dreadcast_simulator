@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { BASE_HEALTH_STAMINA, computeStat } from './suit.rules';
+import { BASE_HEALTH_STAMINA, BASE_SPEED, computeStat } from './suit.rules';
 
 import { StatValues, type Stat } from '@/domain';
 import { useDrugEffects } from '@/feature/drug';
@@ -33,6 +33,9 @@ export const useSuitSelector = () => {
           );
           if (stat === 'health' || stat === 'stamina') {
             acc[stat] += BASE_HEALTH_STAMINA;
+          }
+          if (stat === 'speed') {
+            acc[stat] += BASE_SPEED;
           }
           return acc;
         },

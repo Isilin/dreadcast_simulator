@@ -16,6 +16,7 @@ export const StatValues = {
   integrity: { tag: 'ÉTAT', label: 'État max' },
   speed: { tag: 'VIT', label: 'Vitesse' },
   initiative: { tag: 'INIT', label: 'Initiative' },
+  armor: { tag: 'ARM', label: 'Armure' },
   raceDamage: { tag: 'RACES', label: 'Dégâts aux autres races' },
   hitRating: { tag: 'TOUCHER', label: 'Score de toucher' },
   teamHeal: { tag: 'SOIN', label: 'Soin équipe' },

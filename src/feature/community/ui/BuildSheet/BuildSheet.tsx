@@ -75,7 +75,12 @@ export const BuildSheet = ({ snapshot, catalogs, stats }: BuildSheetProps) => {
           </div>
           <div>
             <dt>Drogue</dt>
-            <dd>{restored.drug?.name ?? 'Aucune'}</dd>
+            <dd>
+              {restored.drug?.name ?? 'Aucune'}
+              {restored.drug && snapshot.drugBoost
+                ? ` (boostée +${snapshot.drugBoost})`
+                : null}
+            </dd>
           </div>
           <div className={styles.factWide}>
             <dt>Implants</dt>

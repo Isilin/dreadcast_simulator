@@ -32,6 +32,7 @@ const STAT_KEYS = [
   'integrity',
   'speed',
   'initiative',
+  'armor',
   'raceDamage',
   'hitRating',
   'teamHeal',

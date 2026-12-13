@@ -28,7 +28,14 @@ export const STAT_GROUPS = [
     id: 'vitality',
     // Not "Vitalité": its Vitesse line read as VIT for vitalité.
     label: 'Condition',
-    stats: ['health', 'stamina', 'integrity', 'speed', 'initiative'],
+    stats: [
+      'health',
+      'stamina',
+      'integrity',
+      'speed',
+      'initiative',
+      'armor',
+    ],
   },
   {
     id: 'combat',
@@ -89,13 +96,15 @@ export const computeBaseStats = (
   raceStats: Partial<Record<Stat, number>> | undefined,
   implantsEffects: Partial<Record<Stat, number>>,
   baseHealthStamina: number,
+  baseSpeed = 0,
 ): Record<Stat, number> =>
   Object.fromEntries(
     (Object.keys(StatValues) as Stat[]).map((stat) => [
       stat,
       (raceStats?.[stat] ?? 0) +
         (implantsEffects[stat] ?? 0) +
-        (stat === 'health' || stat === 'stamina' ? baseHealthStamina : 0),
+        (stat === 'health' || stat === 'stamina' ? baseHealthStamina : 0) +
+        (stat === 'speed' ? baseSpeed : 0),
     ]),
   ) as Record<Stat, number>;
 

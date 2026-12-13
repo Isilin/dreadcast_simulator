@@ -1,4 +1,4 @@
-import { type KitSelection } from './kit.types';
+import { type Kit, type KitSelection } from './kit.types';
 
 import {
   ItemSpotValue,
@@ -24,9 +24,35 @@ export const computeSpotTechCost = (kits: KitSelection[]): number => {
 export const computeKitsDamageBonus = (kits: KitSelection[]): number =>
   kits.reduce((acc, { kit, number }) => acc + kit.damageBonus * number, 0);
 
+/**
+ * Integrity the kits add to their item (every copy counts).
+ */
+export const computeKitsIntegrityBonus = (kits: KitSelection[]): number =>
+  kits.reduce((acc, { kit, number }) => acc + kit.integrityBonus * number, 0);
+
+/**
+ * Reach the kits add to their weapon (every copy counts).
+ */
+export const computeKitsReachBonus = (kits: KitSelection[]): number =>
+  kits.reduce((acc, { kit, number }) => acc + kit.reachBonus * number, 0);
+
 /** Signed damage bonus, e.g. "+2" or "−1" (typographic minus). */
 export const formatDamageBonus = (bonus: number): string =>
   bonus < 0 ? `−${-bonus}` : `+${bonus}`;
+
+/** What a kit adds to its item besides stats: "Dégâts +2", "Portée +1"… */
+export const describeKitBonuses = (
+  kit: Pick<Kit, 'damageBonus' | 'integrityBonus' | 'reachBonus'>,
+): string[] => {
+  const bonuses: Array<[string, number]> = [
+    ['Dégâts', kit.damageBonus],
+    ['Intégrité', kit.integrityBonus],
+    ['Portée', kit.reachBonus],
+  ];
+  return bonuses
+    .filter(([, bonus]) => bonus !== 0)
+    .map(([label, bonus]) => `${label} ${formatDamageBonus(bonus)}`);
+};
 
 /**
  * Accumulates effects from kits into a stats object

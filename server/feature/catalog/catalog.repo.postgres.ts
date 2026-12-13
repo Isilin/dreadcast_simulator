@@ -93,6 +93,8 @@ export const makeCatalogRepo = (db: Db): CatalogRepo => ({
             tech: true,
             type: true,
             damage_bonus: true,
+            integrity_bonus: true,
+            reach_bonus: true,
           },
           with: {
             kit_effect: PROPERTY_VALUE,

@@ -48,6 +48,8 @@ const kit = (id: string, overrides: Partial<Kit> = {}): Kit => ({
   tech: 50,
   type: 'head',
   damageBonus: 0,
+  integrityBonus: 0,
+  reachBonus: 0,
   effects: [],
   ...overrides,
 });
