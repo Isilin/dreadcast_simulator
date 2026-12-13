@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.10.0...v1.10.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* race health already holds the base bonus, stop adding +116 ([#158](https://github.com/Isilin/dreadcast_simulator/issues/158)) ([8aa0975](https://github.com/Isilin/dreadcast_simulator/commit/8aa0975206fa8b3a9a6beb671092450d54c9432d))
+
 ## [1.10.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.9.0...v1.10.0) (2026-12-13)
 
 
