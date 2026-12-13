@@ -151,4 +151,52 @@ describe('catalog repository (Postgres, seeded)', () => {
     ]);
     expect(kits.get('516')?.damage_bonus).toBe(0);
   });
+
+  it('carries the December patch', async () => {
+    const catalog = makeCatalogRepo(testDb.db);
+    const items = new Map(
+      (await catalog.items()).map((item) => [item.id, item]),
+    );
+    const kits = new Map((await catalog.kits()).map((kit) => [kit.id, kit]));
+    const implants = new Map(
+      (await catalog.implants()).map((implant) => [implant.name, implant]),
+    );
+    const penalties = (await catalog.drugs()).flatMap(({ stat_modifier }) =>
+      stat_modifier.filter(({ value }) => value < 0).map(({ value }) => value),
+    );
+
+    for (const name of [
+      'Ninja',
+      'Polyvalent',
+      "Tireur d'élite",
+      'Oeil de lynx',
+      'Enragé',
+    ] as const) {
+      expect(implants.get(name)?.level_max).toBe(9);
+      expect(implants.get(name)?.implant_value).toHaveLength(9);
+    }
+    const steelSkin = implants.get("Peau d'acier");
+    expect(steelSkin?.implant_attribute).toEqual([{ attribute: 'protection' }]);
+    expect(steelSkin?.implant_value.at(-1)).toEqual({ level: 10, value: 20 });
+
+    expect(items.get('525')?.integrity).toBe(320);
+    const sword = items.get('525')?.item_effect ?? [];
+    expect(sword.filter(({ value }) => value < 0)).toEqual([]);
+    expect(items.get('327')?.item_effect).toContainEqual({
+      property: 'agility',
+      value: 5,
+    });
+    expect(items.get('512')).toMatchObject({ type: '1handMelee', hands: 1 });
+
+    expect(kits.get('523')?.tech).toBe(200);
+    expect(kits.get('520')?.damage_bonus).toBe(2);
+    expect(kits.get('521')).toMatchObject({ damage_bonus: -1, kit_effect: [] });
+    expect(kits.get('527')?.integrity_bonus).toBe(25);
+    expect(kits.get('526')).toMatchObject({ damage_bonus: 2, reach_bonus: 1 });
+    expect(kits.get('514')?.tech).toBe(125);
+    expect(kits.get('515')?.tech).toBe(180);
+
+    expect(penalties).not.toHaveLength(0);
+    expect(new Set(penalties)).toEqual(new Set([-30]));
+  });
 });

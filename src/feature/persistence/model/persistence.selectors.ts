@@ -8,6 +8,8 @@ import {
   getDefaultBuildName,
 } from '../services/persistence.service';
 
+import { DEFAULT_DRUG_BOOST } from '@/feature/drug/model/drug.types';
+
 /**
  * Normalizes a slot coming from the URL or sessionStorage.
  */
@@ -98,6 +100,7 @@ const buildContent = (build: BuildSnapshot) =>
     items: build.items,
     kits: build.kits,
     drug: build.drug ?? null,
+    drugBoost: build.drugBoost ?? DEFAULT_DRUG_BOOST,
     titles: build.titles ?? [],
   });
 

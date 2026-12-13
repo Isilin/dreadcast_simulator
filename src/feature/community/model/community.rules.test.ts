@@ -74,6 +74,8 @@ const catalogs: BuildCatalogs = {
       tech: 10,
       type: 'head',
       damageBonus: 0,
+      integrityBonus: 0,
+      reachBonus: 0,
       effects: [{ property: 'health', value: 20 }],
     },
   ],

@@ -12,7 +12,7 @@ import { BuildExtras } from './BuildExtras';
 import styles from './WorkbenchWorkspace.module.css';
 
 import type { ItemSpot } from '@/domain';
-import type { Drug } from '@/feature/drug';
+import type { Drug, DrugBoost } from '@/feature/drug';
 import {
   type DamageBonusType,
   type Item,
@@ -47,6 +47,7 @@ interface WorkbenchWorkspaceProps {
   kitsBySpot: KitsState;
   draggedData: WorkbenchDragData | null;
   selectedDrug: Drug | null;
+  drugBoost: DrugBoost;
   onActivateSpot: (spot: ItemSpot) => void;
   onKitOpen: (spot: ItemSpot) => void;
   onKitClose: () => void;
@@ -57,6 +58,7 @@ interface WorkbenchWorkspaceProps {
   onKitDelete: (index: number) => void;
   onDrugActivate: () => void;
   onDrugClear: () => void;
+  onDrugBoostChange: (boost: DrugBoost) => void;
   onOpenImplants: () => void;
   onOpenTitles: () => void;
   onUndo: () => void;
@@ -75,6 +77,7 @@ export const WorkbenchWorkspace = ({
   kitsBySpot,
   draggedData,
   selectedDrug,
+  drugBoost,
   onActivateSpot,
   onKitOpen,
   onKitClose,
@@ -85,6 +88,7 @@ export const WorkbenchWorkspace = ({
   onKitDelete,
   onDrugActivate,
   onDrugClear,
+  onDrugBoostChange,
   onOpenImplants,
   onOpenTitles,
   onUndo,
@@ -207,6 +211,7 @@ export const WorkbenchWorkspace = ({
             activeSpot={activeSpot}
             draggedData={draggedData}
             selectedDrug={selectedDrug}
+            drugBoost={drugBoost}
             catalogueFilter={catalogueFilter}
             onActivateSpot={onActivateSpot}
             onKitOpen={onKitOpen}
@@ -214,6 +219,7 @@ export const WorkbenchWorkspace = ({
             onItemRemove={onItemRemove}
             onDrugActivate={onDrugActivate}
             onDrugClear={onDrugClear}
+            onDrugBoostChange={onDrugBoostChange}
           />
         )}
         {isKitView ? null : (

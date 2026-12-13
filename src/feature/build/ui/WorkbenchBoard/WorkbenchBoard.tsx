@@ -15,7 +15,7 @@ import { BodyTargets } from './BodyTargets';
 import styles from './WorkbenchBoard.module.css';
 
 import type { ItemSpot } from '@/domain';
-import { DrugEquipmentSlot, type Drug } from '@/feature/drug';
+import { DrugEquipmentSlot, type Drug, type DrugBoost } from '@/feature/drug';
 import {
   type DamageBonusType,
   type ItemsState,
@@ -25,6 +25,8 @@ import {
 import {
   KitBudgetButton,
   computeKitsDamageBonus,
+  computeKitsIntegrityBonus,
+  computeKitsReachBonus,
   type KitsState,
 } from '@/feature/kit';
 import { usePrerequisiteContext } from '@/feature/prerequisite';
@@ -36,6 +38,7 @@ interface WorkbenchBoardProps {
   activeSpot: ItemSpot;
   draggedData: WorkbenchDragData | null;
   selectedDrug: Drug | null;
+  drugBoost: DrugBoost;
   catalogueFilter: CatalogueFilter;
   onActivateSpot: (spot: ItemSpot) => void;
   onKitOpen: (spot: ItemSpot) => void;
@@ -43,6 +46,7 @@ interface WorkbenchBoardProps {
   onItemRemove: (spot: ItemSpot) => void;
   onDrugActivate: () => void;
   onDrugClear: () => void;
+  onDrugBoostChange: (boost: DrugBoost) => void;
 }
 
 export const WorkbenchBoard = ({
@@ -51,6 +55,7 @@ export const WorkbenchBoard = ({
   activeSpot,
   draggedData,
   selectedDrug,
+  drugBoost,
   catalogueFilter,
   onActivateSpot,
   onKitOpen,
@@ -58,6 +63,7 @@ export const WorkbenchBoard = ({
   onItemRemove,
   onDrugActivate,
   onDrugClear,
+  onDrugBoostChange,
 }: WorkbenchBoardProps) => {
   const boardRef = useRef<HTMLDivElement>(null);
   const prerequisiteContext = usePrerequisiteContext();
@@ -96,6 +102,8 @@ export const WorkbenchBoard = ({
         effects={isOffhand ? [] : computeSlotEffects(item, kitsBySpot[spot])}
         isOffhand={isOffhand}
         kitDamageBonus={computeKitsDamageBonus(kitsBySpot[spot])}
+        kitIntegrityBonus={computeKitsIntegrityBonus(kitsBySpot[spot])}
+        kitReachBonus={computeKitsReachBonus(kitsBySpot[spot])}
         isActive={targetsEquipmentSlot(catalogueFilter) && activeSpot === spot}
         shortcut={String(boardSlotOrder.indexOf(spot) + 1)}
         draggedItem={draggedData?.kind === 'item' ? draggedData.item : null}
@@ -119,10 +127,12 @@ export const WorkbenchBoard = ({
       <div className={styles.rightBoard}>
         <DrugEquipmentSlot
           drug={selectedDrug}
+          boost={drugBoost}
           isActive={catalogueFilter === 'drugs'}
           draggedData={draggedData}
           onActivate={onDrugActivate}
           onClear={onDrugClear}
+          onBoostChange={onDrugBoostChange}
         />
         <div className={styles.weaponSlots}>
           {weaponSlots.map(renderEquipmentSlot)}

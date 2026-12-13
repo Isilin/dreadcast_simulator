@@ -10,6 +10,8 @@ const dto: KitDto = {
   tech: 122,
   type: '2handsMelee',
   damage_bonus: 3,
+  integrity_bonus: 0,
+  reach_bonus: 0,
   kit_effect: [{ property: 'strength', value: 15 }],
   kit_prerequisite: [],
   kit_prerequisite_title: [],

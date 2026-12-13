@@ -150,8 +150,28 @@
 
 .remove {
   grid-row: 2;
+  grid-column: 3;
+  align-self: center;
+}
+
+/* Bonus of a boostable drug, beside the remove button and no taller: the
+   card keeps its height. */
+.boost {
+  grid-row: 2;
   grid-column: 2;
   align-self: center;
+  display: flex;
+}
+
+.boost select {
+  height: var(--remove-button-size, 26px);
+  min-height: 0;
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--small-radius);
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  font: 600 var(--type-caption)/1 var(--font-data);
 }
 
 /* Same steps as the equipment slots. */

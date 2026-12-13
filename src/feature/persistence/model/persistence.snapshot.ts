@@ -9,6 +9,7 @@ import {
 import { areBuildsEqual } from './persistence.selectors';
 
 import {
+  initialBoost as initialDrugBoost,
   initialState as drugsInitialState,
   useDrugStore,
 } from '@/feature/drug/model/drug.store';
@@ -41,6 +42,7 @@ export interface BuildStoreState {
   items: typeof itemsInitialState;
   kits: typeof kitsInitialState;
   drug: typeof drugsInitialState;
+  drugBoost: typeof initialDrugBoost;
   titles: typeof titlesInitialState;
 }
 
@@ -50,8 +52,13 @@ export const readBuildStoreState = (): BuildStoreState => ({
   items: useItemStore.getState().items,
   kits: useKitStore.getState().kits,
   drug: useDrugStore.getState().drug,
+  drugBoost: useDrugStore.getState().boost,
   titles: useTitleStore.getState().titles,
 });
+
+/** The boost is saved only when the drug is boosted (not at +20). */
+const serializeDrugBoost = (boost: typeof initialDrugBoost) =>
+  boost === initialDrugBoost ? {} : { drugBoost: boost };
 
 /**
  * Build of the stores, with the name of the slot's build. `savedAt` stays
@@ -67,6 +74,7 @@ export const createBuildSnapshot = (
   items: serializeItems(state.items),
   kits: serializeKits(state.kits),
   drug: state.drug,
+  ...serializeDrugBoost(state.drugBoost),
   titles: state.titles,
   name: previousBuild?.name ?? getDefaultBuildName(slot),
   savedAt: previousBuild?.savedAt,
@@ -78,6 +86,7 @@ const initialStoreState: BuildStoreState = {
   items: itemsInitialState,
   kits: kitsInitialState,
   drug: drugsInitialState,
+  drugBoost: initialDrugBoost,
   titles: titlesInitialState,
 };
 
@@ -95,6 +104,7 @@ export const restoreBuildToStores = (
   useItemStore.getState().replaceItems(restoreItems(build.items, allItems));
   useKitStore.getState().replaceKits(restoreKits(build.kits, allKits));
   useDrugStore.getState().replaceDrug(build.drug ?? drugsInitialState);
+  useDrugStore.getState().replaceBoost(build.drugBoost ?? initialDrugBoost);
   useTitleStore.getState().replaceTitles(build.titles ?? titlesInitialState);
 };
 
@@ -104,6 +114,7 @@ export const resetBuildStores = (): void => {
   useItemStore.getState().replaceItems(itemsInitialState);
   useKitStore.getState().replaceKits(kitsInitialState);
   useDrugStore.getState().replaceDrug(drugsInitialState);
+  useDrugStore.getState().replaceBoost(initialDrugBoost);
   useTitleStore.getState().replaceTitles(titlesInitialState);
 };
 
@@ -114,6 +125,7 @@ export const writeBuildStoreState = (state: BuildStoreState): void => {
   useItemStore.getState().replaceItems(state.items);
   useKitStore.getState().replaceKits(state.kits);
   useDrugStore.getState().replaceDrug(state.drug);
+  useDrugStore.getState().replaceBoost(state.drugBoost);
   useTitleStore.getState().replaceTitles(state.titles);
 };
 
@@ -127,4 +139,5 @@ export const isSameStoreState = (
   a.items === b.items &&
   a.kits === b.kits &&
   a.drug === b.drug &&
+  a.drugBoost === b.drugBoost &&
   a.titles === b.titles;

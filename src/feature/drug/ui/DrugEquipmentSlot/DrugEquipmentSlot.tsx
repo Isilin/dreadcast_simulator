@@ -1,6 +1,16 @@
 import { useDroppable } from '@dnd-kit/core';
 
-import type { Drug } from '../../model/drug.types';
+import {
+  boostDrug,
+  isBoostableDrug,
+  isDrugBoost,
+} from '../../model/drug.rules';
+import {
+  DEFAULT_DRUG_BOOST,
+  DRUG_BOOSTS,
+  type Drug,
+  type DrugBoost,
+} from '../../model/drug.types';
 import styles from './DrugEquipmentSlot.module.css';
 
 import { StatValues } from '@/domain';
@@ -13,19 +23,30 @@ interface DraggedData {
 
 interface DrugEquipmentSlotProps {
   drug: Drug | null;
+  /** Bonus of a boostable drug: +20 as sold, +25 or +30 boosted. */
+  boost: DrugBoost;
   isActive: boolean;
   draggedData: DraggedData | null;
   onActivate: () => void;
   onClear: () => void;
+  onBoostChange: (boost: DrugBoost) => void;
 }
 
 export const DrugEquipmentSlot = ({
   drug,
+  boost,
   isActive,
   draggedData,
   onActivate,
   onClear,
+  onBoostChange,
 }: DrugEquipmentSlotProps) => {
+  const isBoostable = isBoostableDrug(drug);
+  const effects = drug ? boostDrug(drug, boost).sideEffects : [];
+  const status =
+    isBoostable && boost !== DEFAULT_DRUG_BOOST
+      ? `Boostée +${boost}`
+      : 'Substance active';
   const { setNodeRef: setDropNodeRef, isOver } = useDroppable({
     id: 'drug-slot',
     data: { kind: 'drug-slot' },
@@ -73,7 +94,7 @@ export const DrugEquipmentSlot = ({
             ) : null}
             <span className={styles.details}>
               <strong>{drug?.name ?? 'Aucune drogue active'}</strong>
-              {drug ? <span>Substance active</span> : null}
+              {drug ? <span>{status}</span> : null}
             </span>
           </span>
         </button>
@@ -84,18 +105,36 @@ export const DrugEquipmentSlot = ({
             onClick={onClear}
           />
         ) : null}
+        {drug && isBoostable ? (
+          <label className={styles.boost}>
+            <span className="visuallyHidden">Bonus de {drug.name}</span>
+            <select
+              value={boost}
+              onChange={(event) => {
+                const next = Number(event.target.value);
+                if (isDrugBoost(next)) onBoostChange(next);
+              }}
+            >
+              {DRUG_BOOSTS.map((value) => (
+                <option key={value} value={value}>
+                  +{value}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
       </div>
-      {drug && drug.sideEffects.length > 0 ? (
+      {drug && effects.length > 0 ? (
         <div
           className={styles.effects}
-          title={`Effets de la drogue : ${drug.sideEffects
+          title={`Effets de la drogue : ${effects
             .map(
               ({ property, value }) =>
                 `${StatValues[property].tag} ${value > 0 ? '+' : ''}${value}`,
             )
             .join(', ')}`}
         >
-          <StatEffects effects={drug.sideEffects} />
+          <StatEffects effects={effects} />
         </div>
       ) : null}
     </section>

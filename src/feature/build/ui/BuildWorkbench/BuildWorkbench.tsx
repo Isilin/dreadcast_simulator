@@ -19,7 +19,13 @@ import { WorkbenchWorkspace } from '../WorkbenchWorkspace';
 import styles from './BuildWorkbench.module.css';
 
 import { ItemSpotValue, type ItemSpot } from '@/domain';
-import { type Drug, useDrugActions, useDrugId, useDrugs } from '@/feature/drug';
+import {
+  type Drug,
+  useDrugActions,
+  useDrugBoost,
+  useDrugId,
+  useDrugs,
+} from '@/feature/drug';
 import {
   type DamageBonusType,
   type Item,
@@ -104,7 +110,8 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
   const kits = kitsBySpot[activeSpot];
   const { addKit, deleteKit, resetKits, setKitNumber } = useKitsActions();
   const selectedDrugId = useDrugId();
-  const { setDrug } = useDrugActions();
+  const drugBoost = useDrugBoost();
+  const { setDrug, setBoost } = useDrugActions();
   const selectedDrug = selectedDrugId
     ? (allDrugs.find((drug) => drug.id === selectedDrugId) ?? {
         id: selectedDrugId,
@@ -467,6 +474,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           kitsBySpot={kitsBySpot}
           draggedData={draggedData}
           selectedDrug={selectedDrug}
+          drugBoost={drugBoost}
           onActivateSpot={activateSpot}
           onKitOpen={openKitPanel}
           onKitClose={() => setCatalogueFilter('equipment')}
@@ -479,6 +487,7 @@ export const BuildWorkbench = ({ initialSlot }: BuildWorkbenchProps = {}) => {
           onKitDelete={removeKit}
           onDrugActivate={openDrugCatalogue}
           onDrugClear={clearDrug}
+          onDrugBoostChange={setBoost}
           onOpenImplants={() => openCatalogueTab('implants')}
           onOpenTitles={() => openCatalogueTab('titles')}
           onUndo={undoLastEdit}

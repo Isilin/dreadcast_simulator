@@ -1,7 +1,7 @@
 import type { SpecializationWeapons } from './specialization.rules';
 
 import { ItemSpotValue, type Stat } from '@/domain';
-import type { Drug } from '@/feature/drug';
+import { boostDrug, DEFAULT_DRUG_BOOST, type Drug } from '@/feature/drug';
 import type { Implant } from '@/feature/implant';
 import { isHealWeapon, type Item, type ItemsState } from '@/feature/item';
 import type { Kit, KitsState } from '@/feature/kit';
@@ -59,7 +59,9 @@ export const computeSnapshotStats = (
     kits: restored.kits,
     implants: snapshot.implants,
     allImplants: catalogs.implants,
-    drug: restored.drug,
+    drug:
+      restored.drug &&
+      boostDrug(restored.drug, snapshot.drugBoost ?? DEFAULT_DRUG_BOOST),
   });
 };
 

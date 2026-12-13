@@ -26,6 +26,8 @@ const kits: KitSelection[] = [
       tech: 60,
       type: 'head',
       damageBonus: 0,
+      integrityBonus: 0,
+      reachBonus: 0,
       effects: [
         { property: 'perception', value: 4 },
         { property: 'robustness', value: -1 },

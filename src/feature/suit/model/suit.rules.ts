@@ -54,6 +54,11 @@ export const computeStat = (
  */
 export const BASE_HEALTH_STAMINA = 116;
 
+/**
+ * Base speed of every character: +3 (it was +1 before the December patch).
+ */
+export const BASE_SPEED = 3;
+
 export interface SuitStatsInput {
   raceStats: Partial<Record<Stat, number>> | undefined;
   items: ItemsState;
@@ -93,6 +98,9 @@ export const computeSuitStats = ({
       );
       if (stat === 'health' || stat === 'stamina') {
         acc[stat] += BASE_HEALTH_STAMINA;
+      }
+      if (stat === 'speed') {
+        acc[stat] += BASE_SPEED;
       }
       return acc;
     },

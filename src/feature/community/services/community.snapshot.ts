@@ -1,6 +1,11 @@
 import type { DecodedBuildDetail } from './community.mapper';
 
 import { ItemSpotValue } from '@/domain';
+import {
+  DEFAULT_DRUG_BOOST,
+  isDrugBoost,
+  type DrugBoost,
+} from '@/feature/drug';
 import { ImplantNameValues } from '@/feature/implant';
 import type { BuildSnapshot } from '@/feature/persistence';
 import { RaceTypeValues } from '@/feature/profile';
@@ -14,6 +19,7 @@ interface PublishedSnapshot {
   items?: Record<string, { id: string; damageBonus?: number } | null>;
   kits?: Record<string, Array<{ id: string; number: number }>>;
   drug?: string | null;
+  drugBoost?: DrugBoost;
   titles?: string[];
 }
 
@@ -74,7 +80,7 @@ const parseNumber = (value: unknown) =>
 
 const parsePublished = (value: unknown): PublishedSnapshot | null => {
   if (!isRecord(value)) return null;
-  const { name, profile, drug, titles } = value;
+  const { name, profile, drug, drugBoost, titles } = value;
 
   if (name !== undefined && typeof name !== 'string') return null;
   if (
@@ -87,6 +93,7 @@ const parsePublished = (value: unknown): PublishedSnapshot | null => {
   if (drug !== undefined && drug !== null && typeof drug !== 'string') {
     return null;
   }
+  if (drugBoost !== undefined && !isDrugBoost(drugBoost)) return null;
   if (
     titles !== undefined &&
     !(
@@ -112,6 +119,7 @@ const parsePublished = (value: unknown): PublishedSnapshot | null => {
     items,
     kits,
     drug: drug as string | null | undefined,
+    drugBoost: drugBoost as DrugBoost | undefined,
     titles: titles as string[] | undefined,
   };
 };
@@ -124,6 +132,7 @@ const parsePublished = (value: unknown): PublishedSnapshot | null => {
 export const toBuildSnapshot = (snapshot: unknown): BuildSnapshot | null => {
   const published = parsePublished(snapshot);
   if (!published) return null;
+  const { drugBoost } = published;
 
   return {
     name: published.name,
@@ -138,6 +147,7 @@ export const toBuildSnapshot = (snapshot: unknown): BuildSnapshot | null => {
       ItemSpotValue.map((spot) => [spot, published.kits?.[spot] ?? []]),
     ) as BuildSnapshot['kits'],
     drug: published.drug ?? null,
+    ...(drugBoost && drugBoost !== DEFAULT_DRUG_BOOST ? { drugBoost } : {}),
     titles: [...new Set(published.titles ?? [])].sort(),
   };
 };

@@ -8,7 +8,11 @@ import {
 
 import { useImplantsEffects } from '@/feature/implant';
 import { useRaceStats } from '@/feature/profile';
-import { BASE_HEALTH_STAMINA, useSuitSelector } from '@/feature/suit';
+import {
+  BASE_HEALTH_STAMINA,
+  BASE_SPEED,
+  useSuitSelector,
+} from '@/feature/suit';
 
 /** Grouped stats of the current build, with base and bonus per line. */
 export const useStatSheet = (): StatSheetGroup[] => {
@@ -20,7 +24,12 @@ export const useStatSheet = (): StatSheetGroup[] => {
     () =>
       buildStatSheet(
         totals,
-        computeBaseStats(raceStats, implantsEffects, BASE_HEALTH_STAMINA),
+        computeBaseStats(
+          raceStats,
+          implantsEffects,
+          BASE_HEALTH_STAMINA,
+          BASE_SPEED,
+        ),
       ),
     [implantsEffects, raceStats, totals],
   );

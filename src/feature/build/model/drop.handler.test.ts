@@ -25,6 +25,8 @@ const kit: Kit = {
   tech: 3,
   type: 'head',
   damageBonus: 0,
+  integrityBonus: 0,
+  reachBonus: 0,
   effects: [],
 };
 

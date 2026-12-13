@@ -30,6 +30,15 @@ export const STAT_KEYS = [
 
 export const StatProperty = z.enum(STAT_KEYS);
 
+/**
+ * Stats stored for later and not shown: the end of the stat_property enum.
+ * Only implant attributes carry them for now (Peau d'acier: protection).
+ */
+export const INTERNAL_STAT_KEYS = ['protection'] as const;
+
+/** An implant attribute: a shown stat or an internal one. */
+export const ImplantAttribute = z.enum([...STAT_KEYS, ...INTERNAL_STAT_KEYS]);
+
 /** Mirrors the item_type enum. */
 export const ITEM_TYPES = [
   'head',
@@ -150,6 +159,12 @@ export const Kit = z
     damage_bonus: z.number().int().min(-10).max(10).openapi({
       description: 'Flat damage the kit adds to its weapon (can be negative).',
     }),
+    integrity_bonus: z.number().int().min(-100).max(100).openapi({
+      description: 'Integrity (durability) the kit adds to its item.',
+    }),
+    reach_bonus: z.number().int().min(-5).max(5).openapi({
+      description: 'Reach the kit adds to its weapon.',
+    }),
     kit_effect: z.array(StatModifier),
     kit_prerequisite: z.array(StatModifier),
     kit_prerequisite_title: z.array(TitlePrerequisite),
@@ -165,7 +180,7 @@ export const Implant = z
     id: z.number().int().min(0),
     name: ImplantName,
     level_max: PositiveInt,
-    implant_attribute: z.array(z.object({ attribute: StatProperty })),
+    implant_attribute: z.array(z.object({ attribute: ImplantAttribute })),
     implant_value: z.array(z.object({ level: PositiveInt, value: z.number() })),
   })
   .openapi('Implant');

@@ -74,6 +74,8 @@ export const stat_property = pgEnum('stat_property', [
   'criticalCacDamage',
   'hitDamages',
   'criticalHitDamage',
+  // Internal: stored, neither shown nor used by the app yet.
+  'protection',
 ]);
 
 /**
@@ -464,6 +466,10 @@ export const kit = pgTable(
     updated_at: timestamptz().default(sql`CURRENT_TIMESTAMP`),
     // Flat damage added to the weapon by a weapon kit (can be negative).
     damage_bonus: integer().default(0).notNull(),
+    // Integrity (durability) added to the item by the kit.
+    integrity_bonus: integer().default(0).notNull(),
+    // Reach added to the weapon by a weapon kit.
+    reach_bonus: integer().default(0).notNull(),
   },
   (table) => [
     index('idx_kit_tech').using(
@@ -484,6 +490,14 @@ export const kit = pgTable(
     check(
       'valid_kit_damage_bonus',
       sql`(damage_bonus >= '-10'::integer) AND (damage_bonus <= 10)`,
+    ),
+    check(
+      'valid_kit_integrity_bonus',
+      sql`(integrity_bonus >= '-100'::integer) AND (integrity_bonus <= 100)`,
+    ),
+    check(
+      'valid_kit_reach_bonus',
+      sql`(reach_bonus >= '-5'::integer) AND (reach_bonus <= 5)`,
     ),
   ],
 );
