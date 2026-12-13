@@ -161,6 +161,9 @@ describe('catalog repository (Postgres, seeded)', () => {
     const implants = new Map(
       (await catalog.implants()).map((implant) => [implant.name, implant]),
     );
+    const penalties = (await catalog.drugs()).flatMap(({ stat_modifier }) =>
+      stat_modifier.filter(({ value }) => value < 0).map(({ value }) => value),
+    );
 
     for (const name of [
       'Ninja',
@@ -192,5 +195,8 @@ describe('catalog repository (Postgres, seeded)', () => {
     expect(kits.get('526')).toMatchObject({ damage_bonus: 2, reach_bonus: 1 });
     expect(kits.get('514')?.tech).toBe(125);
     expect(kits.get('515')?.tech).toBe(180);
+
+    expect(penalties).not.toHaveLength(0);
+    expect(new Set(penalties)).toEqual(new Set([-30]));
   });
 });
