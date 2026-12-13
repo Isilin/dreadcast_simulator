@@ -223,6 +223,7 @@ const BASE_STATS: Record<string, number> = {
   stamina: 300,
   integrity: 120,
   speed: 100,
+  initiative: 0,
   raceDamage: 0,
   hitRating: 0,
   teamHeal: 0,

@@ -65,6 +65,7 @@ export const stat_property = pgEnum('stat_property', [
   'stamina',
   'integrity',
   'speed',
+  'initiative',
   'raceDamage',
   'hitRating',
   'teamHeal',
@@ -977,7 +978,7 @@ export const community_build_content = pgTable(
     }),
     check(
       'valid_community_build_content_stat_vec',
-      sql`array_length(stat_vec, 1) = 20`,
+      sql`array_length(stat_vec, 1) = 21`,
     ),
   ],
 );

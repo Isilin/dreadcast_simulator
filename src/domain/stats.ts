@@ -15,6 +15,7 @@ export const StatValues = {
   stamina: { tag: 'FORM', label: 'Forme' },
   integrity: { tag: 'ÉTAT', label: 'État max' },
   speed: { tag: 'VIT', label: 'Vitesse' },
+  initiative: { tag: 'INIT', label: 'Initiative' },
   raceDamage: { tag: 'RACES', label: 'Dégâts aux autres races' },
   hitRating: { tag: 'TOUCHER', label: 'Score de toucher' },
   teamHeal: { tag: 'SOIN', label: 'Soin équipe' },

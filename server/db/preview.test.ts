@@ -98,6 +98,7 @@ describe('setupPreviewDatabase', () => {
       '0007_player',
       '0008_drop_review_body',
       '0009_community_showcase',
+      '0010_initiative_stat',
     ]);
     expect(report.seeds.length).toBeGreaterThan(0);
     expect(await counts()).toMatchObject({ items: 414, kits: 222 });
@@ -199,7 +200,7 @@ describe('setupPreviewDatabase with a reset (every preview build)', () => {
     const report = await rebuild();
 
     expect(report.reset).toBe(true);
-    expect(report.applied).toHaveLength(10);
+    expect(report.applied).toHaveLength(11);
     expect(await state()).toEqual(fresh);
   }, 120_000);
 });
