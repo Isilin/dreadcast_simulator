@@ -1,6 +1,6 @@
--- December patch: implants, items and weapon kits. The armor stat and the
--- kit integrity and reach bonuses come from migration 0011; the base speed
--- of +3 and the drug boost are computed by the app.
+-- December patch: implants, items and weapon kits. The protection score (an
+-- internal stat) and the kit integrity and reach bonuses come from migration
+-- 0011; the base speed of +3 and the drug boost are computed by the app.
 --
 -- Replayable: plain UPDATEs, effects upserted, removed effects deleted. The
 -- production database does not replay seeds: run this file once there, in a
@@ -16,12 +16,13 @@ UPDATE implant SET level_max = 9 WHERE id IN (25, 26, 27, 28, 29);
 DELETE FROM implant_value
 WHERE implant_id IN (25, 26, 27, 28, 29) AND level = 10;
 
--- Peau d'acier: 2 armor per level instead of health.
+-- Peau d'acier: 2 protection score per level instead of health. Internal
+-- stat: stored, neither shown nor used by the app yet.
 DELETE FROM implant_attribute
 WHERE implant_id = 16 AND attribute = 'health'::stat_property;
 
 INSERT INTO implant_attribute (implant_id, attribute)
-VALUES (16, 'armor'::stat_property)
+VALUES (16, 'protection'::stat_property)
 ON CONFLICT (implant_id, attribute) DO NOTHING;
 
 INSERT INTO implant_value (implant_id, level, value) VALUES

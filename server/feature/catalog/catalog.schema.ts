@@ -18,7 +18,6 @@ export const STAT_KEYS = [
   'integrity',
   'speed',
   'initiative',
-  'armor',
   'raceDamage',
   'hitRating',
   'teamHeal',
@@ -30,6 +29,15 @@ export const STAT_KEYS = [
 ] as const;
 
 export const StatProperty = z.enum(STAT_KEYS);
+
+/**
+ * Stats stored for later and not shown: the end of the stat_property enum.
+ * Only implant attributes carry them for now (Peau d'acier: protection).
+ */
+export const INTERNAL_STAT_KEYS = ['protection'] as const;
+
+/** An implant attribute: a shown stat or an internal one. */
+export const ImplantAttribute = z.enum([...STAT_KEYS, ...INTERNAL_STAT_KEYS]);
 
 /** Mirrors the item_type enum. */
 export const ITEM_TYPES = [
@@ -172,7 +180,7 @@ export const Implant = z
     id: z.number().int().min(0),
     name: ImplantName,
     level_max: PositiveInt,
-    implant_attribute: z.array(z.object({ attribute: StatProperty })),
+    implant_attribute: z.array(z.object({ attribute: ImplantAttribute })),
     implant_value: z.array(z.object({ level: PositiveInt, value: z.number() })),
   })
   .openapi('Implant');

@@ -56,6 +56,10 @@ export const readBuildStoreState = (): BuildStoreState => ({
   titles: useTitleStore.getState().titles,
 });
 
+/** The boost is saved only when the drug is boosted (not at +20). */
+const serializeDrugBoost = (boost: typeof drugBoostInitialState) =>
+  boost === drugBoostInitialState ? {} : { drugBoost: boost };
+
 /**
  * Build of the stores, with the name of the slot's build. `savedAt` stays
  * the date of the last save until this one is saved.
@@ -70,9 +74,7 @@ export const createBuildSnapshot = (
   items: serializeItems(state.items),
   kits: serializeKits(state.kits),
   drug: state.drug,
-  ...(state.drugBoost === drugBoostInitialState
-    ? {}
-    : { drugBoost: state.drugBoost }),
+  ...serializeDrugBoost(state.drugBoost),
   titles: state.titles,
   name: previousBuild?.name ?? getDefaultBuildName(slot),
   savedAt: previousBuild?.savedAt,

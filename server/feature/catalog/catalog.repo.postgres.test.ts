@@ -173,7 +173,7 @@ describe('catalog repository (Postgres, seeded)', () => {
       expect(implants.get(name)?.implant_value).toHaveLength(9);
     }
     const steelSkin = implants.get("Peau d'acier");
-    expect(steelSkin?.implant_attribute).toEqual([{ attribute: 'armor' }]);
+    expect(steelSkin?.implant_attribute).toEqual([{ attribute: 'protection' }]);
     expect(steelSkin?.implant_value.at(-1)).toEqual({ level: 10, value: 20 });
 
     expect(items.get('525')?.integrity).toBe(320);

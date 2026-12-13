@@ -28,14 +28,7 @@ export const STAT_GROUPS = [
     id: 'vitality',
     // Not "Vitalité": its Vitesse line read as VIT for vitalité.
     label: 'Condition',
-    stats: [
-      'health',
-      'stamina',
-      'integrity',
-      'speed',
-      'initiative',
-      'armor',
-    ],
+    stats: ['health', 'stamina', 'integrity', 'speed', 'initiative'],
   },
   {
     id: 'combat',

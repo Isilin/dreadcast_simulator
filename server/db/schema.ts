@@ -66,7 +66,6 @@ export const stat_property = pgEnum('stat_property', [
   'integrity',
   'speed',
   'initiative',
-  'armor',
   'raceDamage',
   'hitRating',
   'teamHeal',
@@ -75,6 +74,8 @@ export const stat_property = pgEnum('stat_property', [
   'criticalCacDamage',
   'hitDamages',
   'criticalHitDamage',
+  // Internal: stored, neither shown nor used by the app yet.
+  'protection',
 ]);
 
 /**
@@ -991,7 +992,7 @@ export const community_build_content = pgTable(
     }),
     check(
       'valid_community_build_content_stat_vec',
-      sql`array_length(stat_vec, 1) = 22`,
+      sql`array_length(stat_vec, 1) = 21`,
     ),
   ],
 );

@@ -672,7 +672,7 @@
       "checkConstraints": {
         "valid_community_build_content_stat_vec": {
           "name": "valid_community_build_content_stat_vec",
-          "value": "array_length(stat_vec, 1) = 22"
+          "value": "array_length(stat_vec, 1) = 21"
         }
       },
       "isRLSEnabled": false
@@ -3521,7 +3521,6 @@
         "integrity",
         "speed",
         "initiative",
-        "armor",
         "raceDamage",
         "hitRating",
         "teamHeal",
@@ -3529,7 +3528,8 @@
         "criticalCacChance",
         "criticalCacDamage",
         "hitDamages",
-        "criticalHitDamage"
+        "criticalHitDamage",
+        "protection"
       ]
     }
   },

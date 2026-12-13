@@ -14,7 +14,7 @@ export const DESCRIPTION_MAX_LENGTH = 1000;
 const STAT_KEYS = Object.keys(StatValues) as Stat[];
 
 /**
- * All 22 stats, rounded to 2 decimals (implant values are decimals).
+ * All 21 stats, rounded to 2 decimals (implant values are decimals).
  */
 export const roundStats = (
   stats: Partial<Record<Stat, number>>,

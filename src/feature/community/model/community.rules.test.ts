@@ -100,7 +100,7 @@ const catalogs: BuildCatalogs = {
 };
 
 describe('publication payload', () => {
-  it('trims texts and rounds the 22 stats', () => {
+  it('trims texts and rounds the 21 stats', () => {
     const payload = buildPublishPayload('3', {
       title: '  Médecin de guerre  ',
       description: '   ',
@@ -113,7 +113,7 @@ describe('publication payload', () => {
     expect(payload.title).toBe('Médecin de guerre');
     expect(payload.description).toBeNull();
     expect(payload.stats.medicine).toBe(212.35);
-    expect(Object.keys(payload.stats)).toHaveLength(22);
+    expect(Object.keys(payload.stats)).toHaveLength(21);
     expect(payload.stats.health).toBe(0);
   });
 
@@ -223,7 +223,7 @@ describe('stat comparison', () => {
       { ...zeroStats(), medicine: 200 },
     );
 
-    expect(rows).toHaveLength(22);
+    expect(rows).toHaveLength(21);
     expect(rows.find((row) => row.stat === 'medicine')).toMatchObject({
       tag: 'MED',
       published: 250,
