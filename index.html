@@ -68,46 +68,53 @@
     <link rel="stylesheet" href="/src/boot/boot.css" />
   </head>
   <body>
+    <!-- Grid connection screen: src/boot (styles, sequence, rain). -->
     <div id="boot" class="boot" aria-hidden="true">
-      <div class="boot__screen">
-        <div class="boot__readout">
-          <span class="boot__mark">DS</span>
-          <ol class="boot__lines">
-            <li class="boot__line" style="--line: 0">
-              <span class="boot__addr">0x7E2A</span>
-              <span class="boot__label">Connexion à la grille impériale</span>
-              <span class="boot__leader"></span>
-              <span class="boot__status">OK</span>
-            </li>
-            <li class="boot__line" style="--line: 1">
-              <span class="boot__addr">0x7E31</span>
-              <span class="boot__label">GLACE active</span>
-              <span class="boot__leader"></span>
-              <span class="boot__status boot__status--warn">Contournée</span>
-            </li>
-            <li class="boot__line" style="--line: 2">
-              <span class="boot__addr">0x7E4F</span>
-              <span class="boot__label"
-                >Préparation des données matricielles</span
-              >
-              <span class="boot__leader"></span>
-              <span class="boot__status">OK</span>
-            </li>
-            <li class="boot__line" style="--line: 3">
-              <span class="boot__addr">0x7E63</span>
-              <span class="boot__label"
-                >Espace matriciel en cours de chargement</span
-              >
-              <span class="boot__leader"></span>
-              <span class="boot__status boot__status--pct"></span>
-            </li>
-          </ol>
-          <div class="boot__bar"><span></span></div>
+      <div class="boot__grade"></div>
+      <div class="boot__field"><canvas class="boot__rain"></canvas></div>
+      <div class="boot__readout">
+        <div class="boot__hud">
+          <span>Terminal DS</span>
+          <span class="boot__timecode">00:00:00:00</span>
         </div>
+        <ol class="boot__lines">
+          <li class="boot__line">
+            <span class="boot__addr">0x7E2A</span>
+            <span class="boot__label">Connexion à la grille impériale</span>
+            <span class="boot__leader"></span>
+            <span class="boot__status">OK</span>
+          </li>
+          <li class="boot__line">
+            <span class="boot__addr">0x7E31</span>
+            <span class="boot__label">GLACE active</span>
+            <span class="boot__leader"></span>
+            <span class="boot__status boot__status--warn">Contournée</span>
+          </li>
+          <li class="boot__line">
+            <span class="boot__addr">0x7E4F</span>
+            <span class="boot__label"
+              >Préparation des données matricielles</span
+            >
+            <span class="boot__leader"></span>
+            <span class="boot__status">OK</span>
+          </li>
+          <li class="boot__line">
+            <span class="boot__addr">0x7E63</span>
+            <span class="boot__label"
+              >Espace matriciel en cours de chargement</span
+            >
+            <span class="boot__leader"></span>
+            <span class="boot__status boot__status--pct">0 %</span>
+          </li>
+        </ol>
+        <div class="boot__bar"><span></span></div>
       </div>
-      <span class="boot__scan"></span>
+      <div class="boot__grain"></div>
     </div>
     <div id="root"></div>
+    <!-- Its own entry, ahead of the app's: the sequence starts as soon as
+         this small chunk arrives, without waiting for the app bundle. -->
+    <script type="module" src="/src/boot/boot.ts"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

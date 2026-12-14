@@ -488,6 +488,10 @@ Le bouton « ? » ouvre une fenêtre : les étapes de l'atelier en liste numéro
 
 Une fenêtre en sections (intertitre en Subhead et compteur gris). Les colonnes de valeurs s'alignent à droite en chiffres tabulaires ; ce que les deux builds partagent passe en gris secondaire, ce qui diffère reste en texte clair et en 600.
 
+### Écran de connexion (signature)
+
+À l'ouverture du site, une fois par onglet, un terminal façon Avalon × Matrix (`src/boot/`). C'est le seul endroit qui garde sa propre palette dans les deux thèmes : un noir de pellicule et une encre sépia (`--boot-*`, définis dans `boot.css`). Derrière, une pluie de katakana inversés vert phosphore tombe sur trois plans, à 24 images par seconde ; par-dessus, le grain et des lignes de balayage. Un viseur à repères d'angle encadre le relevé. En tête, « Terminal DS » et un timecode de film, puis quatre lignes en IBM Plex Mono qui se déchiffrent l'une après l'autre : OK en phosphore, CONTOURNÉE en ambre, et un pourcentage de chargement qui s'arrête à 90 % tant que l'app n'est pas montée. En sortie, le terminal s'efface et l'atelier apparaît d'abord en sépia, puis sa couleur revient (1 s environ). Un clic ou une touche fait passer l'écran. Quand le système demande moins de mouvement, il n'y a ni pluie ni grain : les lignes apparaissent entières et l'écran se dissout en fondu. `?boot` force l'écran, `?boot=hold` le garde affiché.
+
 ## Do's and Don'ts
 
 ### Do:

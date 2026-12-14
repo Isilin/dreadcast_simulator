@@ -1,21 +1,94 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
-  BOOT_MIN_VISIBLE_MS,
-  BOOT_MIN_VISIBLE_REDUCED_MS,
+  BOOT_GAUGE_HOLD,
+  BOOT_TIMELINE,
+  BOOT_TIMELINE_REDUCED,
+  bootGauge,
+  bootTimecode,
+  decodeLabel,
+  lineStart,
+  phaseProgress,
   remainingBootTime,
 } from './boot.rules';
 
 describe('remainingBootTime', () => {
-  it('waits for the readout to finish when the app is ready early', () => {
-    expect(remainingBootTime(300, false)).toBe(BOOT_MIN_VISIBLE_MS - 300);
+  it('waits for the readout when the app is ready early', () => {
+    expect(remainingBootTime(300, BOOT_TIMELINE)).toBe(
+      BOOT_TIMELINE.minVisibleMs - 300,
+    );
   });
 
   it('adds no delay once the readout has played', () => {
-    expect(remainingBootTime(BOOT_MIN_VISIBLE_MS + 500, false)).toBe(0);
+    expect(
+      remainingBootTime(BOOT_TIMELINE.minVisibleMs + 1, BOOT_TIMELINE),
+    ).toBe(0);
   });
 
   it('holds a shorter time without movement', () => {
-    expect(remainingBootTime(0, true)).toBe(BOOT_MIN_VISIBLE_REDUCED_MS);
+    expect(remainingBootTime(0, BOOT_TIMELINE_REDUCED)).toBeLessThan(
+      remainingBootTime(0, BOOT_TIMELINE),
+    );
+  });
+});
+
+describe('timeline', () => {
+  it('completes the last status before the screen may leave', () => {
+    for (const timeline of [BOOT_TIMELINE, BOOT_TIMELINE_REDUCED]) {
+      expect(lineStart(3, timeline) + timeline.statusDelayMs).toBeLessThan(
+        timeline.minVisibleMs,
+      );
+    }
+  });
+});
+
+describe('phaseProgress', () => {
+  it('runs from 0 to 1 over the phase', () => {
+    expect(phaseProgress(50, 100, 200)).toBe(0);
+    expect(phaseProgress(200, 100, 200)).toBe(0.5);
+    expect(phaseProgress(900, 100, 200)).toBe(1);
+  });
+
+  it('completes at once a phase without duration', () => {
+    expect(phaseProgress(100, 100, 0)).toBe(1);
+  });
+});
+
+describe('bootGauge', () => {
+  it('eases out to the holding point and stays there', () => {
+    expect(bootGauge(0, BOOT_TIMELINE)).toBe(0);
+    expect(bootGauge(BOOT_TIMELINE.gaugeMs / 2, BOOT_TIMELINE)).toBeGreaterThan(
+      BOOT_GAUGE_HOLD / 2,
+    );
+    expect(bootGauge(BOOT_TIMELINE.gaugeMs * 3, BOOT_TIMELINE)).toBe(
+      BOOT_GAUGE_HOLD,
+    );
+  });
+});
+
+describe('bootTimecode', () => {
+  it('counts hours, minutes, seconds and film frames', () => {
+    expect(bootTimecode(0)).toBe('00:00:00:00');
+    expect(bootTimecode(2500)).toBe('00:00:02:12');
+    expect(bootTimecode(61_000)).toBe('00:01:01:00');
+  });
+});
+
+describe('decodeLabel', () => {
+  const label = 'GLACE active';
+
+  it('shows the settled part and a few scrambled characters ahead', () => {
+    const decoded = decodeLabel(label, 0.5, () => 0);
+    expect(decoded.startsWith('GLACE ')).toBe(true);
+    expect(decoded).toHaveLength(10);
+    expect(decoded).not.toBe(label.slice(0, 10));
+  });
+
+  it('keeps the spaces between words', () => {
+    expect(decodeLabel(label, 0.25, () => 0)[5]).toBe(' ');
+  });
+
+  it('is the label itself once decoded', () => {
+    expect(decodeLabel(label, 1)).toBe(label);
   });
 });

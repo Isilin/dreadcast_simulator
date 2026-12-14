@@ -1,86 +1,151 @@
 /*
- * Grid connection screen (index.html, #boot; released by boot.ts).
+ * Grid connection screen (index.html, #boot; sequence in boot.ts, rain in
+ * boot.rain.ts). Avalon × Matrix: a sepia phosphor terminal over sparse
+ * digital rain, film grain and scanlines. Four lines decode, the gauge holds
+ * at 90 % until the app has mounted; then the terminal fades, the workbench
+ * shows through in sepia, and its colour returns.
  *
- * Plays once per tab while the app loads: four lines type in, each with its
- * status, and the load gauge holds at 90 % until the app has mounted. Then a
- * scan line sweeps down and wipes the terminal off the workbench beneath,
- * whose grid it continues. Plain CSS linked from index.html, so it paints
- * before any script has arrived; the colours come from theme.css.
+ * The screen keeps its own palette in both themes: it is the world before
+ * the workbench, which only takes its colours (and its theme) as it ends.
+ * Plain CSS linked from index.html, so it paints before any script.
  */
 
-@property --boot-pct {
-  syntax: '<integer>';
-  inherits: true;
-  initial-value: 0;
-}
-
 .boot {
+  --boot-bg: #090a06;
+  --boot-ink: #ddd6b4;
+  --boot-ink-dim: #a29c80;
+  --boot-ink-faint: #5f5c49;
+  --boot-rule: #2f2f24;
+  --boot-phosphor: #a9c98c;
+  --boot-amber: #e0aa4c;
+  --boot-rain-lead: #e8ecd2;
+  --boot-rain-trail: #8fb279;
+
   display: none;
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-modal) + 1);
+  overflow: hidden;
+  color: var(--boot-ink-dim);
+  font: 400 var(--type-body) / 1.75 var(--font-data);
+  font-variant-numeric: tabular-nums;
   /* If the app never mounts, the screen still steps aside. */
-  animation: boot-failsafe 1ms 8s forwards;
+  animation: boot-failsafe 1ms 10s forwards;
 }
 
 :root[data-boot] .boot {
   display: block;
 }
 
+.boot[data-hold] {
+  animation: none;
+}
+
 .boot[data-state='leaving'] {
   pointer-events: none;
 }
 
-.boot__screen {
+/* ---- Field: black film, rain, vignette, scanlines --------------------- */
+
+.boot__field {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: var(--space-5);
-  /* The body's own grid, so the wipe reveals a continuous surface. */
-  background:
-    linear-gradient(rgb(32 201 232 / 3%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(32 201 232 / 3%) 1px, transparent 1px),
-    var(--canvas);
-  background-size: 32px 32px;
+  background: var(--boot-bg);
 }
+
+.boot__rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.85;
+  animation: boot-rise 900ms ease-out both;
+}
+
+/* A dark pocket behind the readout, darker edges: the eye goes to the text. */
+.boot__field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 40rem 17rem at 50% 47%,
+      rgb(9 10 6 / 94%) 0%,
+      rgb(9 10 6 / 72%) 50%,
+      transparent 100%
+    ),
+    radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 55%) 100%);
+}
+
+.boot__field::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 24%) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* ---- Readout ---------------------------------------------------------- */
 
 .boot__readout {
+  position: absolute;
+  top: 47%;
+  left: 50%;
   display: grid;
-  justify-items: start;
   gap: var(--space-4);
-  width: min(36rem, 100%);
-  translate: 0 -4vh;
-  color: var(--text-secondary);
-  font: 400 var(--type-ui) / 1.6 var(--font-data);
-  font-variant-numeric: tabular-nums;
-  animation: boot-load 1100ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+  width: min(40rem, 100% - 2 * var(--space-5));
+  padding: var(--space-5) var(--space-6);
+  translate: -50% -50%;
+  /* Corner marks of a viewfinder, drawn in the faint ink. */
+  background:
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) top left /
+      14px 1px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) top left / 1px
+      14px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) top right /
+      14px 1px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) top right /
+      1px 14px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) bottom left /
+      14px 1px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) bottom left /
+      1px 14px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) bottom right /
+      14px 1px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) bottom right /
+      1px 14px;
+  background-repeat: no-repeat;
+  /* Film behind the text: no glyph of the rain crosses the readout. */
+  background-color: rgb(9 10 6 / 90%);
+  box-shadow: 0 0 48px 32px rgb(9 10 6 / 90%);
+  animation: boot-rise 600ms ease-out both;
 }
 
-.boot__mark {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border: 1px solid var(--action-primary);
-  color: var(--action-primary-strong);
-  font: 700 var(--type-caption) / 1 var(--font-data);
-  box-shadow: var(--glow-primary);
-  animation: boot-on 160ms linear both;
+.boot__hud {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--boot-rule);
+  color: var(--boot-ink-dim);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .boot__lines {
   display: grid;
   gap: var(--space-1);
-  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .boot__line {
-  --t: calc(60ms + var(--line) * 220ms);
-
   display: flex;
   align-items: baseline;
   min-width: 0;
@@ -88,111 +153,123 @@
 
 .boot__addr {
   flex: none;
-  margin-inline-end: var(--space-3);
-  color: var(--text-disabled);
-  animation: boot-on 120ms linear var(--t) both;
+  margin-inline-end: var(--space-4);
+  color: var(--boot-ink-faint);
 }
 
 .boot__label {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: var(--text-primary);
-  white-space: nowrap;
-  animation: boot-type 160ms steps(16, end) var(--t) both;
+  color: var(--boot-ink);
+  white-space: pre;
 }
 
 .boot__leader {
+  --reveal: 0;
+
   /* Fills what the label leaves, never takes from it. */
   flex: 1 1 0;
   min-width: 3ch;
-  margin-inline: var(--space-2);
+  margin-inline: var(--space-3);
   overflow: hidden;
-  color: var(--text-disabled);
+  color: var(--boot-ink-faint);
   white-space: nowrap;
-  animation: boot-type 110ms steps(6, end) calc(var(--t) + 160ms) both;
+  clip-path: inset(0 calc((1 - var(--reveal)) * 100%) 0 0);
 }
 
 .boot__leader::before {
   content: '................................................................';
-  letter-spacing: 0.2em;
+  letter-spacing: 0.3em;
 }
 
 .boot__status {
   flex: none;
-  color: var(--status-success);
+  color: var(--boot-phosphor);
   font-size: var(--type-caption);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  animation: boot-on 140ms linear calc(var(--t) + 280ms) both;
+  opacity: 0;
+}
+
+.boot__status.is-on {
+  animation: boot-flicker 220ms linear both;
 }
 
 .boot__status--warn {
-  color: var(--status-warning);
+  color: var(--boot-amber);
 }
 
 /* The last line has no verdict yet: it reports the load as it runs. */
 .boot__status--pct {
   min-width: 5ch;
-  color: var(--action-primary-strong);
+  color: var(--boot-ink);
   letter-spacing: 0;
   text-align: end;
-  counter-reset: boot-pct var(--boot-pct);
-  animation-delay: calc(var(--t) + 170ms);
-}
-
-.boot__status--pct::after {
-  content: counter(boot-pct) '\00a0%';
 }
 
 .boot__bar {
-  width: 100%;
-  height: 2px;
-  overflow: hidden;
-  background: var(--border-subtle);
+  height: 1px;
+  background: var(--boot-rule);
 }
 
 .boot__bar > span {
   display: block;
   height: 100%;
-  background: var(--action-primary);
-  transform: scaleX(calc(var(--boot-pct) / 100));
+  background: var(--boot-ink);
+  transform: scaleX(0);
   transform-origin: left;
 }
 
-.boot__scan {
+/* ---- Film grain, over everything, the workbench included at the end --- */
+
+.boot__grain {
   position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: var(--action-primary-strong);
-  box-shadow:
-    0 0 12px 1px var(--action-primary),
-    0 0 40px 4px var(--action-primary-muted);
-  opacity: 0;
+  inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.86 0 0 0 0 0.82 0 0 0 0 0.68 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.11;
+  pointer-events: none;
+  animation: boot-grain 420ms steps(1) infinite;
 }
 
-/* Leaving: the gauge closes, then the scan wipes the terminal away. */
+/* ---- Into colour ------------------------------------------------------ */
+
+/* Under the film: grades the workbench in sepia once the film has faded. */
+.boot__grade {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
 .boot[data-state='leaving'] .boot__readout {
-  animation: boot-complete 100ms ease-out both;
+  animation: boot-recede 420ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
-.boot[data-state='leaving'] .boot__screen {
-  animation: boot-wipe 300ms cubic-bezier(0.65, 0, 0.35, 1) 80ms both;
+.boot[data-state='leaving'] .boot__field {
+  animation: boot-fade 520ms cubic-bezier(0.4, 0, 0.2, 1) 160ms both;
 }
 
-.boot[data-state='leaving'] .boot__scan {
-  animation: boot-scan 300ms cubic-bezier(0.65, 0, 0.35, 1) 80ms both;
+.boot[data-state='leaving'] .boot__grade {
+  display: block;
+  backdrop-filter: sepia(0.92) saturate(0.55) contrast(1.06) brightness(0.9);
+  animation: boot-fade 560ms cubic-bezier(0.4, 0, 0.2, 1) 480ms both;
 }
 
-/* A phone keeps the whole of each line: no addresses, a shorter leader. */
-@media (max-width: 480px) {
-  .boot__screen {
-    padding: var(--space-4);
+.boot[data-state='leaving'] .boot__grain {
+  animation:
+    boot-grain 420ms steps(1) infinite,
+    boot-fade 600ms ease-out 440ms both;
+}
+
+@media (max-width: 560px) {
+  .boot {
+    font-size: var(--type-caption);
   }
 
   .boot__readout {
-    font-size: var(--type-caption);
+    width: calc(100% - 2 * var(--space-3));
+    padding: var(--space-4) var(--space-3);
   }
 
   .boot__addr {
@@ -205,29 +282,49 @@
   }
 }
 
-/* Without movement: the lines appear without typing (index.css shortens
-   every animation), and the screen dissolves instead of being wiped. */
+/* Without movement: no rain, no grain, the lines appear whole (boot.ts),
+   and the film dissolves straight to the workbench in colour. */
 @media (prefers-reduced-motion: reduce) {
-  .boot[data-state='leaving'] .boot__screen {
-    animation: boot-dissolve 160ms ease-out both !important;
+  .boot__rain,
+  .boot__grain {
+    display: none;
   }
 
-  .boot[data-state='leaving'] .boot__scan {
-    animation: none !important;
+  .boot[data-state='leaving'] .boot__readout,
+  .boot[data-state='leaving'] .boot__field {
+    animation: boot-fade 240ms ease-out both !important;
+  }
+
+  .boot[data-state='leaving'] .boot__grade {
+    display: none;
   }
 }
 
-@keyframes boot-on {
+@keyframes boot-rise {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes boot-flicker {
   0% {
     opacity: 0;
   }
 
-  40% {
+  30% {
     opacity: 1;
   }
 
-  60% {
-    opacity: 0.35;
+  45% {
+    opacity: 0.25;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 0.6;
   }
 
   100% {
@@ -235,65 +332,42 @@
   }
 }
 
-@keyframes boot-type {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@keyframes boot-load {
-  from {
-    --boot-pct: 0;
-  }
-
-  to {
-    --boot-pct: 90;
-  }
-}
-
-@keyframes boot-complete {
-  from {
-    --boot-pct: 90;
-  }
-
-  to {
-    --boot-pct: 100;
-  }
-}
-
-@keyframes boot-wipe {
-  from {
-    clip-path: inset(0);
-  }
-
-  to {
-    clip-path: inset(100% 0 0 0);
-  }
-}
-
-@keyframes boot-scan {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  85% {
-    opacity: 1;
-  }
-
+@keyframes boot-recede {
   to {
     opacity: 0;
-    transform: translateY(100vh);
+    filter: blur(3px);
   }
 }
 
-@keyframes boot-dissolve {
+@keyframes boot-fade {
   to {
     opacity: 0;
+  }
+}
+
+@keyframes boot-grain {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  17% {
+    transform: translate(-7%, 4%);
+  }
+
+  33% {
+    transform: translate(5%, -8%);
+  }
+
+  50% {
+    transform: translate(-3%, 9%);
+  }
+
+  67% {
+    transform: translate(8%, 2%);
+  }
+
+  83% {
+    transform: translate(-9%, -5%);
   }
 }
 
