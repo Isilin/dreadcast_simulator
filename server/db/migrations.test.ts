@@ -10,9 +10,10 @@ import { MIGRATIONS_DIR } from './testing/test-db.js';
 
 let client: PGlite;
 
+// Starting PGlite can take over 10 s while the whole suite runs in parallel.
 beforeEach(async () => {
   client = await PGlite.create({ extensions: { pg_trgm } });
-});
+}, 60_000);
 
 afterEach(() => client.close());
 
