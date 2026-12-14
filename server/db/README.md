@@ -54,6 +54,12 @@ fonctions `SECURITY DEFINER` du schema `private` et RPC `community_*`.
    `migrations/` (sans base). Les policies et fonctions SQL s'ecrivent a la
    main dans le fichier genere.
 3. Ne jamais modifier une migration deja appliquee: en ecrire une nouvelle.
+4. Verifier le `when` de la nouvelle entree de `migrations/meta/_journal.json`:
+   il doit depasser celui de l'entree precedente. Le migrateur n'applique en
+   prod que les entrees plus recentes que la derniere appliquee; une entree
+   datee avant passerait en test mais serait ignoree en prod, sans erreur.
+   Certaines entrees sont datees en avance: relever alors `when` a la main.
+   `journal.test.ts` echoue dans ce cas.
 
 Elles s'appliquent:
 
