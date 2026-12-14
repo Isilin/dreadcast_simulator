@@ -47,11 +47,14 @@
   }
 }
 
+/* A column, not the panel grid: the entries take whatever height is left,
+   however many lines (spinner, error, count) sit above them, and scroll. */
 .list {
+  display: flex;
+  flex-direction: column;
   position: sticky;
   top: var(--space-3);
   max-height: calc(100vh - 2 * var(--space-3));
-  grid-template-rows: auto auto auto minmax(0, 1fr);
 
   @media (width < 860px) {
     position: static;
@@ -65,6 +68,8 @@
 }
 
 .entries {
+  flex: 1 1 auto;
+  min-height: 0;
   margin: 0;
   padding: 0;
   overflow-y: auto;
