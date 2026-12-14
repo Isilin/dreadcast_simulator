@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.11.1...v1.12.0) (2026-12-14)
+
+
+### Features
+
+* images of seven Dreadcast clothes (ceremony outfits, sarouel, guêtres, mocassins) ([#166](https://github.com/Isilin/dreadcast_simulator/issues/166)) ([b3dd129](https://github.com/Isilin/dreadcast_simulator/commit/b3dd129970fa0fcda63ce38bdbb359294fbc08a5))
+
 ## [1.11.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.11.0...v1.11.1) (2026-12-14)
 
 
