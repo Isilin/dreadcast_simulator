@@ -39,9 +39,9 @@
     />
 
     <!-- Before the first paint: the theme the app is about to apply, and
-         whether the grid connection screen plays (once per tab, never under
-         automation nor in a tab opened in the background, forced with
-         ?boot). -->
+         whether the grid connection screen plays: once per tab, in full the
+         first time of the day and short afterwards, never under automation
+         nor in a tab opened in the background. -->
     <script>
       (function () {
         var root = document.documentElement;
@@ -55,13 +55,27 @@
           root.setAttribute('data-theme', theme);
         } catch (e) {}
         try {
-          var forced = /[?&]boot(=|&|$)/.test(location.search);
+          // ?boot (or ?boot=hold) forces the full readout, ?boot=short the
+          // short one.
+          var forced = /[?&]boot(?:=([^&#]*))?(?:&|#|$)/.exec(location.search);
           if (!forced && navigator.webdriver) return;
           // Nobody would see it: the app is ready when the tab comes forward.
           if (!forced && document.visibilityState === 'hidden') return;
           if (!forced && sessionStorage.getItem('dreadcast.boot.v1')) return;
           sessionStorage.setItem('dreadcast.boot.v1', '1');
-          root.setAttribute('data-boot', '');
+          // The full readout once a day, a short reconnection otherwise.
+          var today = new Date().toDateString();
+          var mode = forced
+            ? forced[1] === 'short'
+              ? 'short'
+              : 'full'
+            : localStorage.getItem('dreadcast.boot.day.v1') === today
+              ? 'short'
+              : 'full';
+          if (!forced && mode === 'full') {
+            localStorage.setItem('dreadcast.boot.day.v1', today);
+          }
+          root.setAttribute('data-boot', mode);
         } catch (e) {}
       })();
     </script>

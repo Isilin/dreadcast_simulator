@@ -44,6 +44,21 @@ export const BOOT_TIMELINE_REDUCED: BootTimeline = {
   exitMs: 250,
 };
 
+/**
+ * The short reconnection, when the full readout already played today: the
+ * lines appear in quick succession and the screen is gone within 0.8 s.
+ */
+export const BOOT_TIMELINE_SHORT: BootTimeline = {
+  firstLineMs: 40,
+  lineGapMs: 50,
+  decodeMs: 0,
+  leaderMs: 100,
+  statusDelayMs: 120,
+  gaugeMs: 360,
+  minVisibleMs: 400,
+  exitMs: 400,
+};
+
 /** The gauge holds here until the app has mounted, then closes. */
 export const BOOT_GAUGE_HOLD = 0.9;
 

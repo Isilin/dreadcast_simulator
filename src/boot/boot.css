@@ -296,6 +296,32 @@
     boot-fade 600ms ease-out 440ms both;
 }
 
+/* The short reconnection (data-boot="short", once the full readout has
+   played today): the same film, faster in and out, gone within 0.8 s. */
+:root[data-boot='short'] .boot__rain,
+:root[data-boot='short'] .boot__readout {
+  animation-duration: 200ms;
+}
+
+:root[data-boot='short'] .boot[data-state='leaving'] .boot__readout {
+  animation-duration: 180ms;
+}
+
+:root[data-boot='short'] .boot[data-state='leaving'] .boot__field {
+  animation-duration: 260ms;
+  animation-delay: 60ms;
+}
+
+:root[data-boot='short'] .boot[data-state='leaving'] .boot__grade {
+  animation-duration: 280ms;
+  animation-delay: 120ms;
+}
+
+:root[data-boot='short'] .boot[data-state='leaving'] .boot__grain {
+  animation-duration: 420ms, 260ms;
+  animation-delay: 0ms, 60ms;
+}
+
 @media (max-width: 560px) {
   .boot {
     font-size: var(--type-caption);

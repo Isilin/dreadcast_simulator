@@ -24,9 +24,21 @@ test('a key skips it', async ({ page }) => {
   await page.goto('/?boot=hold');
   await expect(screen(page)).toBeVisible();
 
+  // A modifier alone, as in a shortcut being typed, does not.
+  await page.keyboard.press('Shift');
+  await expect(screen(page)).not.toHaveAttribute('data-state', 'leaving');
+
   await page.keyboard.press('Escape');
 
   // The exit lasts about a second.
+  await expect(screen(page)).toHaveCount(0, { timeout: 3000 });
+  await expect(page.getByRole('main')).toBeVisible();
+});
+
+test('plays the short reconnection, gone in a moment', async ({ page }) => {
+  await page.goto('/?boot=short');
+
+  await expect(page.locator('html')).toHaveAttribute('data-boot', 'short');
   await expect(screen(page)).toHaveCount(0, { timeout: 3000 });
   await expect(page.getByRole('main')).toBeVisible();
 });

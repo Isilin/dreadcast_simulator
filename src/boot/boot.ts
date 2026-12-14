@@ -4,6 +4,7 @@ import {
   BOOT_GAUGE_HOLD,
   BOOT_TIMELINE,
   BOOT_TIMELINE_REDUCED,
+  BOOT_TIMELINE_SHORT,
   bootGauge,
   bootTimecode,
   decodeLabel,
@@ -27,6 +28,19 @@ const SLOW_MS = 7000;
 const GIVE_UP_MS = 20_000;
 /** The gauge closes from where it stood to 100 % as the screen leaves. */
 const GAUGE_CLOSE_MS = 220;
+/** Keys that alone do not skip the screen. */
+const MODIFIER_KEYS = new Set([
+  'Alt',
+  'AltGraph',
+  'CapsLock',
+  'Control',
+  'Fn',
+  'Meta',
+  'NumLock',
+  'OS',
+  'ScrollLock',
+  'Shift',
+]);
 /** Removal waits for the exit animations, never longer than this margin. */
 const EXIT_MARGIN_MS = 250;
 
@@ -73,7 +87,14 @@ const boot = (): void => {
   const reducedMotion = window.matchMedia(
     '(prefers-reduced-motion: reduce)',
   ).matches;
-  const timeline = reducedMotion ? BOOT_TIMELINE_REDUCED : BOOT_TIMELINE;
+  // The inline script of index.html plays the full readout once a day, a
+  // short reconnection otherwise.
+  const short = root.getAttribute('data-boot') === 'short';
+  const timeline = short
+    ? BOOT_TIMELINE_SHORT
+    : reducedMotion
+      ? BOOT_TIMELINE_REDUCED
+      : BOOT_TIMELINE;
   // `?boot=hold` keeps the screen until a click or a key, to work on it.
   const holding =
     new URLSearchParams(window.location.search).get('boot') === 'hold';
@@ -154,7 +175,8 @@ const boot = (): void => {
     if (leavingAt !== null) return;
     timers.forEach((timer) => window.clearTimeout(timer));
     window.removeEventListener('pointerdown', leave);
-    window.removeEventListener('keydown', leave);
+    window.removeEventListener('wheel', leave);
+    window.removeEventListener('keydown', onKey);
     document.removeEventListener(APP_READY_EVENT, onReady);
 
     const now = performance.now();
@@ -174,6 +196,14 @@ const boot = (): void => {
     });
   };
 
+  /** A key skips, not a modifier alone, a held key or a composition. */
+  function onKey(event: KeyboardEvent): void {
+    if (event.repeat || event.isComposing || MODIFIER_KEYS.has(event.key)) {
+      return;
+    }
+    leave();
+  }
+
   function onReady(): void {
     if (holding) return;
     timers.push(
@@ -181,9 +211,10 @@ const boot = (): void => {
     );
   }
 
-  // A click or a key skips the screen from its first frame.
+  // A click, a key or the wheel skips the screen from its first frame.
   window.addEventListener('pointerdown', leave);
-  window.addEventListener('keydown', leave);
+  window.addEventListener('wheel', leave, { passive: true });
+  window.addEventListener('keydown', onKey);
 
   if (root.hasAttribute(APP_READY_ATTRIBUTE)) onReady();
   else document.addEventListener(APP_READY_EVENT, onReady, { once: true });

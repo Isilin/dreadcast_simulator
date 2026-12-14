@@ -4,6 +4,7 @@ import {
   BOOT_GAUGE_HOLD,
   BOOT_TIMELINE,
   BOOT_TIMELINE_REDUCED,
+  BOOT_TIMELINE_SHORT,
   bootGauge,
   bootTimecode,
   decodeLabel,
@@ -34,11 +35,21 @@ describe('remainingBootTime', () => {
 
 describe('timeline', () => {
   it('completes the last status before the screen may leave', () => {
-    for (const timeline of [BOOT_TIMELINE, BOOT_TIMELINE_REDUCED]) {
+    for (const timeline of [
+      BOOT_TIMELINE,
+      BOOT_TIMELINE_REDUCED,
+      BOOT_TIMELINE_SHORT,
+    ]) {
       expect(lineStart(3, timeline) + timeline.statusDelayMs).toBeLessThan(
         timeline.minVisibleMs,
       );
     }
+  });
+
+  it('gets the short reconnection over within 0.8 s', () => {
+    expect(
+      BOOT_TIMELINE_SHORT.minVisibleMs + BOOT_TIMELINE_SHORT.exitMs,
+    ).toBeLessThanOrEqual(800);
   });
 });
 
