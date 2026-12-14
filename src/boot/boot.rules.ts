@@ -29,7 +29,7 @@ export const BOOT_TIMELINE: BootTimeline = {
   statusDelayMs: 640,
   gaugeMs: 2400,
   minVisibleMs: 2650,
-  exitMs: 1050,
+  exitMs: 1360,
 };
 
 /** Without movement the lines simply appear, one after the other. */
@@ -41,7 +41,7 @@ export const BOOT_TIMELINE_REDUCED: BootTimeline = {
   statusDelayMs: 0,
   gaugeMs: 1000,
   minVisibleMs: 1300,
-  exitMs: 250,
+  exitMs: 600,
 };
 
 /**
@@ -55,8 +55,8 @@ export const BOOT_TIMELINE_SHORT: BootTimeline = {
   leaderMs: 100,
   statusDelayMs: 120,
   gaugeMs: 360,
-  minVisibleMs: 400,
-  exitMs: 400,
+  minVisibleMs: 360,
+  exitMs: 440,
 };
 
 /** The gauge holds here until the app has mounted, then closes. */

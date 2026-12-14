@@ -26,8 +26,11 @@ import {
 const SLOW_MS = 7000;
 /** Still nothing: the screen gives way to whatever the page shows. */
 const GIVE_UP_MS = 20_000;
-/** The gauge closes from where it stood to 100 % as the screen leaves. */
-const GAUGE_CLOSE_MS = 220;
+/**
+ * The gauge closes from where it stood to 100 % as the screen leaves, then
+ * the last line reads OK (boot.css holds the readout that long).
+ */
+const GAUGE_CLOSE_MS = 180;
 /** Keys that alone do not skip the screen. */
 const MODIFIER_KEYS = new Set([
   'Alt',
@@ -138,14 +141,21 @@ const boot = (): void => {
       );
     });
 
+    const closed =
+      leavingAt === null ? 0 : phaseProgress(now, leavingAt, GAUGE_CLOSE_MS);
     const gauge =
       leavingAt === null
         ? bootGauge(now, timeline)
-        : gaugeAtLeave +
-          (1 - gaugeAtLeave) * phaseProgress(now, leavingAt, GAUGE_CLOSE_MS);
+        : gaugeAtLeave + (1 - gaugeAtLeave) * closed;
     const rounded = Math.round(gauge * 100);
-    if (percent && rounded !== lastPercent) {
-      percent.textContent = `${rounded} %`;
+    if (percent && closed === 1) {
+      // Loaded: the last line gets its verdict, like the others.
+      if (!percent.classList.contains('is-done')) {
+        percent.textContent = 'OK';
+        percent.classList.add('is-done');
+      }
+    } else if (percent && rounded !== lastPercent) {
+      percent.textContent = `${rounded}\u00a0%`;
       lastPercent = rounded;
     }
     bar?.style.setProperty('transform', `scaleX(${gauge})`);
@@ -170,18 +180,23 @@ const boot = (): void => {
     root.removeAttribute('data-boot');
   };
 
-  /** The terminal fades, the workbench shows in sepia, its colour returns. */
-  const leave = (): void => {
+  /**
+   * The readout holds on its last OK, then recedes; the film fades on the
+   * workbench in sepia, and its colour returns. Skipped, the readout
+   * recedes at once.
+   */
+  const leave = (skipped = false): void => {
     if (leavingAt !== null) return;
     timers.forEach((timer) => window.clearTimeout(timer));
-    window.removeEventListener('pointerdown', leave);
-    window.removeEventListener('wheel', leave);
+    window.removeEventListener('pointerdown', skip);
+    window.removeEventListener('wheel', skip);
     window.removeEventListener('keydown', onKey);
     document.removeEventListener(APP_READY_EVENT, onReady);
 
     const now = performance.now();
     gaugeAtLeave = Math.min(bootGauge(now, timeline), BOOT_GAUGE_HOLD);
     leavingAt = now;
+    if (skipped) screen.dataset.exit = 'skip';
     // The workbench takes the pointer back at once.
     screen.dataset.state = 'leaving';
 
@@ -201,7 +216,11 @@ const boot = (): void => {
     if (event.repeat || event.isComposing || MODIFIER_KEYS.has(event.key)) {
       return;
     }
-    leave();
+    skip();
+  }
+
+  function skip(): void {
+    leave(true);
   }
 
   function onReady(): void {
@@ -212,8 +231,8 @@ const boot = (): void => {
   }
 
   // A click, a key or the wheel skips the screen from its first frame.
-  window.addEventListener('pointerdown', leave);
-  window.addEventListener('wheel', leave, { passive: true });
+  window.addEventListener('pointerdown', skip);
+  window.addEventListener('wheel', skip, { passive: true });
   window.addEventListener('keydown', onKey);
 
   if (root.hasAttribute(APP_READY_ATTRIBUTE)) onReady();

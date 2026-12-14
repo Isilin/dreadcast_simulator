@@ -230,6 +230,14 @@
   text-align: end;
 }
 
+/* Loaded: the gauge closed, the line reads OK like the others (a keyframes
+   name of its own, so the flicker plays again). */
+.boot__status--pct.is-done {
+  color: var(--boot-phosphor);
+  letter-spacing: 0.12em;
+  animation: boot-verdict 220ms linear both;
+}
+
 /* No app after 7 s: one more line, in the dim ink, while the screen waits. */
 .boot__slow {
   display: none;
@@ -269,6 +277,42 @@
 
 /* ---- Into colour ------------------------------------------------------ */
 
+/* The exit runs in phases, never two images at once: the readout holds on
+   its last OK, recedes, then the film fades on the workbench graded in
+   sepia, and the sepia lifts. A skip drops the hold. */
+.boot {
+  --boot-hold: 360ms;
+  --boot-out: 260ms;
+  --boot-field-at: 240ms;
+  --boot-field: 440ms;
+  --boot-grade-at: 520ms;
+  --boot-grade: 480ms;
+  --boot-grain-at: 480ms;
+  --boot-grain: 480ms;
+}
+
+/* The short reconnection (data-boot="short", once the full readout has
+   played today): the same film, faster in and out, gone within 0.8 s. */
+:root[data-boot='short'] .boot {
+  --boot-hold: 60ms;
+  --boot-out: 150ms;
+  --boot-field-at: 120ms;
+  --boot-field: 220ms;
+  --boot-grade-at: 180ms;
+  --boot-grade: 200ms;
+  --boot-grain-at: 160ms;
+  --boot-grain: 200ms;
+}
+
+:root[data-boot='short'] .boot__rain,
+:root[data-boot='short'] .boot__readout {
+  animation-duration: 200ms;
+}
+
+.boot[data-exit='skip'] {
+  --boot-hold: 0ms;
+}
+
 /* Under the film: grades the workbench in sepia once the film has faded. */
 .boot__grade {
   position: absolute;
@@ -277,49 +321,32 @@
 }
 
 .boot[data-state='leaving'] .boot__readout {
-  animation: boot-recede 420ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: boot-recede var(--boot-out) cubic-bezier(0.4, 0, 1, 1)
+    var(--boot-hold) both;
 }
 
 .boot[data-state='leaving'] .boot__field {
-  animation: boot-fade 520ms cubic-bezier(0.4, 0, 0.2, 1) 160ms both;
+  animation: boot-fade var(--boot-field) cubic-bezier(0.4, 0, 0.2, 1)
+    calc(var(--boot-hold) + var(--boot-field-at)) both;
 }
 
 .boot[data-state='leaving'] .boot__grade {
   display: block;
   backdrop-filter: sepia(0.92) saturate(0.55) contrast(1.06) brightness(0.9);
-  animation: boot-fade 560ms cubic-bezier(0.4, 0, 0.2, 1) 480ms both;
+  animation: boot-fade var(--boot-grade) cubic-bezier(0.4, 0, 0.2, 1)
+    calc(var(--boot-hold) + var(--boot-grade-at)) both;
+}
+
+/* On the light workbench the dark grade turns khaki: a paper sepia. */
+:root[data-theme='light'] .boot[data-state='leaving'] .boot__grade {
+  backdrop-filter: sepia(0.7) saturate(0.85) contrast(1.02);
 }
 
 .boot[data-state='leaving'] .boot__grain {
   animation:
     boot-grain 420ms steps(1) infinite,
-    boot-fade 600ms ease-out 440ms both;
-}
-
-/* The short reconnection (data-boot="short", once the full readout has
-   played today): the same film, faster in and out, gone within 0.8 s. */
-:root[data-boot='short'] .boot__rain,
-:root[data-boot='short'] .boot__readout {
-  animation-duration: 200ms;
-}
-
-:root[data-boot='short'] .boot[data-state='leaving'] .boot__readout {
-  animation-duration: 180ms;
-}
-
-:root[data-boot='short'] .boot[data-state='leaving'] .boot__field {
-  animation-duration: 260ms;
-  animation-delay: 60ms;
-}
-
-:root[data-boot='short'] .boot[data-state='leaving'] .boot__grade {
-  animation-duration: 280ms;
-  animation-delay: 120ms;
-}
-
-:root[data-boot='short'] .boot[data-state='leaving'] .boot__grain {
-  animation-duration: 420ms, 260ms;
-  animation-delay: 0ms, 60ms;
+    boot-fade var(--boot-grain) ease-out
+      calc(var(--boot-hold) + var(--boot-grain-at)) both;
 }
 
 @media (max-width: 560px) {
@@ -350,9 +377,16 @@
     display: none;
   }
 
+  /* Statuses appear without flickering. */
+  .boot__status.is-on,
+  .boot__status--pct.is-done,
+  .boot[data-slow] .boot__slow {
+    animation: none;
+  }
+
   .boot[data-state='leaving'] .boot__readout,
   .boot[data-state='leaving'] .boot__field {
-    animation: boot-fade 240ms ease-out both !important;
+    animation: boot-fade 240ms ease-out var(--boot-hold) both !important;
   }
 
   .boot[data-state='leaving'] .boot__grade {
@@ -367,6 +401,33 @@
 }
 
 @keyframes boot-flicker {
+  0% {
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  45% {
+    opacity: 0.25;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+/* The same flicker, under another name so it plays again on the last line. */
+@keyframes boot-verdict {
   0% {
     opacity: 0;
   }
