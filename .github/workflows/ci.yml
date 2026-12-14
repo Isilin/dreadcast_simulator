@@ -30,7 +30,7 @@ jobs:
       # and the Docker image, and the pnpm of package.json (packageManager).
       # Installs the dependencies (frozen lockfile on CI).
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@v1.22.0
+        uses: voidzero-dev/setup-vp@v1.22.1
         with:
           node-version: '26'
           cache: true
@@ -58,7 +58,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@v1.22.0
+        uses: voidzero-dev/setup-vp@v1.22.1
         with:
           node-version: '26'
           cache: true
