@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.2](https://github.com/Isilin/dreadcast_simulator/compare/v1.10.1...v1.10.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* AXXXP gauntlet loses its speed penalty, two-handed Orc kit at 120 tech ([#160](https://github.com/Isilin/dreadcast_simulator/issues/160)) ([8f3ae50](https://github.com/Isilin/dreadcast_simulator/commit/8f3ae5067f9a64eb05e68100cb5f84e269424914))
+
 ## [1.10.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.10.0...v1.10.1) (2026-12-13)
 
 
