@@ -83,6 +83,29 @@
          paints with the theme's colours before the app's script arrives. -->
     <link rel="stylesheet" href="/src/styles/theme.css" />
     <link rel="stylesheet" href="/src/boot/boot.css" />
+    <!-- The faces the connection screen shows from its first frame, fetched
+         with the page rather than once the app's CSS asks for them. -->
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
   </head>
   <body>
     <!-- Grid connection screen: src/boot (styles, sequence, rain). The lines

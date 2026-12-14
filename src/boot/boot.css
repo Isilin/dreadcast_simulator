@@ -301,9 +301,11 @@
 
 /* ---- Film grain, over everything, the workbench included at the end --- */
 
+/* One noise tile (180px) of margin around the screen, enough for the jumps
+   below: a layer barely larger than the screen, moved by the compositor. */
 .boot__grain {
   position: absolute;
-  inset: -50%;
+  inset: -180px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.86 0 0 0 0 0.82 0 0 0 0 0.68 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   opacity: 0.11;
   pointer-events: none;
@@ -507,23 +509,23 @@
   }
 
   17% {
-    transform: translate(-7%, 4%);
+    transform: translate(-126px, 72px);
   }
 
   33% {
-    transform: translate(5%, -8%);
+    transform: translate(90px, -144px);
   }
 
   50% {
-    transform: translate(-3%, 9%);
+    transform: translate(-54px, 162px);
   }
 
   67% {
-    transform: translate(8%, 2%);
+    transform: translate(144px, 36px);
   }
 
   83% {
-    transform: translate(-9%, -5%);
+    transform: translate(-162px, -90px);
   }
 }
 
