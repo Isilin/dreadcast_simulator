@@ -37,8 +37,76 @@
       name="twitter:image"
       content="https://dc-simulator.isilinbn.fr/og-image.webp"
     />
+
+    <!-- Before the first paint: the theme the app is about to apply, and
+         whether the grid connection screen plays (once per tab, never under
+         automation, forced with ?boot). -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var theme = localStorage.getItem('dreadcast.theme.v1');
+          if (theme !== 'light' && theme !== 'dark') {
+            theme = matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+          }
+          root.setAttribute('data-theme', theme);
+        } catch (e) {}
+        try {
+          var forced = /[?&]boot(=|&|$)/.test(location.search);
+          if (!forced && navigator.webdriver) return;
+          if (!forced && sessionStorage.getItem('dreadcast.boot.v1')) return;
+          sessionStorage.setItem('dreadcast.boot.v1', '1');
+          root.setAttribute('data-boot', '');
+        } catch (e) {}
+      })();
+    </script>
+    <!-- Linked here rather than imported by main.tsx: the connection screen
+         paints with the theme's colours before the app's script arrives. -->
+    <link rel="stylesheet" href="/src/styles/theme.css" />
+    <link rel="stylesheet" href="/src/boot/boot.css" />
   </head>
   <body>
+    <div id="boot" class="boot" aria-hidden="true">
+      <div class="boot__screen">
+        <div class="boot__readout">
+          <span class="boot__mark">DS</span>
+          <ol class="boot__lines">
+            <li class="boot__line" style="--line: 0">
+              <span class="boot__addr">0x7E2A</span>
+              <span class="boot__label">Connexion à la grille impériale</span>
+              <span class="boot__leader"></span>
+              <span class="boot__status">OK</span>
+            </li>
+            <li class="boot__line" style="--line: 1">
+              <span class="boot__addr">0x7E31</span>
+              <span class="boot__label">GLACE active</span>
+              <span class="boot__leader"></span>
+              <span class="boot__status boot__status--warn">Contournée</span>
+            </li>
+            <li class="boot__line" style="--line: 2">
+              <span class="boot__addr">0x7E4F</span>
+              <span class="boot__label"
+                >Préparation des données matricielles</span
+              >
+              <span class="boot__leader"></span>
+              <span class="boot__status">OK</span>
+            </li>
+            <li class="boot__line" style="--line: 3">
+              <span class="boot__addr">0x7E63</span>
+              <span class="boot__label"
+                >Espace matriciel en cours de chargement</span
+              >
+              <span class="boot__leader"></span>
+              <span class="boot__status boot__status--pct"></span>
+            </li>
+          </ol>
+          <div class="boot__bar"><span></span></div>
+        </div>
+      </div>
+      <span class="boot__scan"></span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

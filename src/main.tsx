@@ -4,8 +4,8 @@ import { lazy, StrictMode, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 
 import '@/styles/helpers.css';
-import '@/styles/theme.css';
 import './index.css';
+import { releaseBootScreen } from './boot/boot';
 import { routeTree } from './routeTree.gen';
 import { ErrorBoundary } from './ui';
 
@@ -50,3 +50,5 @@ if (!rootElement.innerHTML) {
     </StrictMode>,
   );
 }
+
+releaseBootScreen();

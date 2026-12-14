@@ -1,0 +1,15 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": ["index.html"],
+        "createdAt": "2026-12-14T20:35:34.417Z",
+        "reason": "Boot screen DS mark mirrors the header brand mark; DESIGN.md reserves --glow-primary for the DS mark only"
+      }
+    ]
+  }
+}
