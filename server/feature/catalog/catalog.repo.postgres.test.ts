@@ -193,10 +193,22 @@ describe('catalog repository (Postgres, seeded)', () => {
     expect(kits.get('521')).toMatchObject({ damage_bonus: -1, kit_effect: [] });
     expect(kits.get('527')?.integrity_bonus).toBe(25);
     expect(kits.get('526')).toMatchObject({ damage_bonus: 2, reach_bonus: 1 });
-    expect(kits.get('514')?.tech).toBe(125);
     expect(kits.get('515')?.tech).toBe(180);
 
     expect(penalties).not.toHaveLength(0);
     expect(new Set(penalties)).toEqual(new Set([-30]));
+  });
+
+  it('drops the AXXXP speed penalty and sets the Orc kit to 120 tech', async () => {
+    const catalog = makeCatalogRepo(testDb.db);
+    const items = new Map(
+      (await catalog.items()).map((item) => [item.id, item]),
+    );
+    const kits = new Map((await catalog.kits()).map((kit) => [kit.id, kit]));
+
+    expect(items.get('516')?.item_effect).toEqual([
+      { property: 'robustness', value: 40 },
+    ]);
+    expect(kits.get('514')?.tech).toBe(120);
   });
 });
