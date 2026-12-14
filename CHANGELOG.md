@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.12.0...v1.12.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* images of the energy detector and the metal detector ([#168](https://github.com/Isilin/dreadcast_simulator/issues/168)) ([5b70e3d](https://github.com/Isilin/dreadcast_simulator/commit/5b70e3d14455b8e72000e5c1054b3871b4dbed3d))
+
 ## [1.12.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.11.1...v1.12.0) (2026-12-14)
 
 
