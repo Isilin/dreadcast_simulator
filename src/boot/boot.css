@@ -29,8 +29,9 @@
   color: var(--boot-ink-dim);
   font: 400 var(--type-body) / 1.75 var(--font-data);
   font-variant-numeric: tabular-nums;
-  /* If the app never mounts, the screen still steps aside. */
-  animation: boot-failsafe 1ms 10s forwards;
+  /* Should its script never run, the screen still steps aside (boot.ts
+     gives up at 20 s itself). */
+  animation: boot-failsafe 1ms 25s forwards;
 }
 
 :root[data-boot] .boot {
@@ -227,6 +228,19 @@
   color: var(--boot-ink);
   letter-spacing: 0;
   text-align: end;
+}
+
+/* No app after 7 s: one more line, in the dim ink, while the screen waits. */
+.boot__slow {
+  display: none;
+  margin: 0;
+  color: var(--boot-ink-dim);
+  font-size: var(--type-caption);
+}
+
+.boot[data-slow] .boot__slow {
+  display: block;
+  animation: boot-flicker 220ms linear both;
 }
 
 .boot__bar {

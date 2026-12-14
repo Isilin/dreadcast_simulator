@@ -1,3 +1,4 @@
+import { APP_READY_ATTRIBUTE, APP_READY_EVENT } from './app-ready';
 import { startRain } from './boot.rain';
 import {
   BOOT_GAUGE_HOLD,
@@ -12,16 +13,22 @@ import {
 } from './boot.rules';
 
 /**
- * Grid connection screen (index.html, #boot). This module is its own entry,
- * so the sequence starts before the app bundle arrives; main.tsx calls
- * `releaseBootScreen()` once the app has mounted. The inline script of
- * index.html decides whether it plays at all (`data-boot` on the root).
+ * Grid connection screen (index.html, #boot). A script of its own: served as
+ * a module in development, inlined into index.html at build time (see
+ * vite.config.ts), so the sequence and its skip start while the page parses,
+ * not once the app bundle has arrived. The app announces itself on screen
+ * with `signalAppReady()` (app-ready.ts); the inline script of index.html
+ * decides whether the screen plays at all (`data-boot` on the root).
  */
 
-/** If the app never mounts, the screen steps aside (and boot.css hides it). */
-const FAILSAFE_MS = 10_000;
+/** No app yet: a last line says the link is slow, and the screen waits. */
+const SLOW_MS = 7000;
+/** Still nothing: the screen gives way to whatever the page shows. */
+const GIVE_UP_MS = 20_000;
 /** The gauge closes from where it stood to 100 % as the screen leaves. */
 const GAUGE_CLOSE_MS = 220;
+/** Removal waits for the exit animations, never longer than this margin. */
+const EXIT_MARGIN_MS = 250;
 
 interface Line {
   label: HTMLElement;
@@ -31,47 +38,62 @@ interface Line {
   shown: string;
 }
 
-const root = document.documentElement;
-const screen = document.getElementById('boot');
-const playing = screen !== null && root.hasAttribute('data-boot');
-const reducedMotion = window.matchMedia(
-  '(prefers-reduced-motion: reduce)',
-).matches;
-const timeline = reducedMotion ? BOOT_TIMELINE_REDUCED : BOOT_TIMELINE;
-// `?boot=hold` keeps the screen until a click or a key, to work on it.
-const holding =
-  new URLSearchParams(window.location.search).get('boot') === 'hold';
-if (holding) screen?.setAttribute('data-hold', '');
-
-let leavingAt: number | null = null;
-let gaugeAtLeave = 0;
-let frame = 0;
-let stopRain = (): void => {};
-
-const readLines = (element: HTMLElement): Line[] =>
-  [...element.querySelectorAll<HTMLElement>('.boot__line')].map((line) => {
+const readLines = (screen: HTMLElement): Line[] =>
+  [...screen.querySelectorAll<HTMLElement>('.boot__line')].map((line) => {
+    // The text waits in data-text, so no full line shows before it decodes.
     const label = line.querySelector<HTMLElement>('.boot__label')!;
-    const text = label.textContent?.trim() ?? '';
-    label.textContent = '';
     return {
       label,
-      text,
+      text: label.dataset.text ?? '',
       leader: line.querySelector<HTMLElement>('.boot__leader')!,
       status: line.querySelector<HTMLElement>('.boot__status')!,
       shown: '',
     };
   });
 
-const play = (element: HTMLElement): void => {
-  const lines = readLines(element);
-  const timecode = element.querySelector<HTMLElement>('.boot__timecode');
-  const bar = element.querySelector<HTMLElement>('.boot__bar > span');
-  const percent = lines.at(-1)?.status;
-  const rain = element.querySelector<HTMLCanvasElement>('.boot__rain');
-  if (rain && !reducedMotion) stopRain = startRain(rain);
+/** Exit animations that end (the grain loops forever: not waited for). */
+const finiteAnimations = (screen: HTMLElement): Promise<unknown>[] =>
+  screen
+    .getAnimations({ subtree: true })
+    .filter((animation) => {
+      const timing = animation.effect?.getComputedTiming();
+      return timing !== undefined && Number.isFinite(timing.endTime);
+    })
+    .map((animation) => animation.finished.catch(() => undefined));
 
+const boot = (): void => {
+  const root = document.documentElement;
+  const screen = document.getElementById('boot');
+  if (!screen) return;
+  if (!root.hasAttribute('data-boot')) {
+    screen.remove();
+    return;
+  }
+
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+  const timeline = reducedMotion ? BOOT_TIMELINE_REDUCED : BOOT_TIMELINE;
+  // `?boot=hold` keeps the screen until a click or a key, to work on it.
+  const holding =
+    new URLSearchParams(window.location.search).get('boot') === 'hold';
+  if (holding) screen.setAttribute('data-hold', '');
+  screen.setAttribute('data-playing', '');
+
+  const lines = readLines(screen);
+  const timecode = screen.querySelector<HTMLElement>('.boot__timecode');
+  const bar = screen.querySelector<HTMLElement>('.boot__bar > span');
+  const percent = lines.at(-1)?.status;
+  const rain = screen.querySelector<HTMLCanvasElement>('.boot__rain');
+  const stopRain =
+    rain && !reducedMotion ? startRain(rain) : (): void => undefined;
+
+  let leavingAt: number | null = null;
+  let gaugeAtLeave = 0;
+  let frame = 0;
   let lastCode = '';
   let lastPercent = -1;
+  const timers: number[] = [];
 
   const render = (now: number): void => {
     lines.forEach((line, index) => {
@@ -101,7 +123,7 @@ const play = (element: HTMLElement): void => {
         : gaugeAtLeave +
           (1 - gaugeAtLeave) * phaseProgress(now, leavingAt, GAUGE_CLOSE_MS);
     const rounded = Math.round(gauge * 100);
-    if (rounded !== lastPercent && percent) {
+    if (percent && rounded !== lastPercent) {
       percent.textContent = `${rounded} %`;
       lastPercent = rounded;
     }
@@ -116,48 +138,66 @@ const play = (element: HTMLElement): void => {
 
   const tick = (now: number): void => {
     render(now);
-    if (now > FAILSAFE_MS && !holding) {
-      stopRain();
-      return;
-    }
     frame = requestAnimationFrame(tick);
   };
   frame = requestAnimationFrame(tick);
-};
 
-if (screen && playing) play(screen);
-else screen?.remove();
+  const finish = (): void => {
+    cancelAnimationFrame(frame);
+    stopRain();
+    screen.remove();
+    root.removeAttribute('data-boot');
+  };
 
-/**
- * Lets the screen leave once the app has mounted: after its readout has
- * played, or at once on a click or a key. The terminal fades, the workbench
- * shows through in sepia, then its colour returns.
- */
-export const releaseBootScreen = (): void => {
-  if (!playing || !screen?.isConnected) return;
-
+  /** The terminal fades, the workbench shows in sepia, its colour returns. */
   const leave = (): void => {
     if (leavingAt !== null) return;
-    window.clearTimeout(timer);
+    timers.forEach((timer) => window.clearTimeout(timer));
     window.removeEventListener('pointerdown', leave);
     window.removeEventListener('keydown', leave);
+    document.removeEventListener(APP_READY_EVENT, onReady);
 
     const now = performance.now();
     gaugeAtLeave = Math.min(bootGauge(now, timeline), BOOT_GAUGE_HOLD);
     leavingAt = now;
     // The workbench takes the pointer back at once.
     screen.dataset.state = 'leaving';
-    window.setTimeout(() => {
-      cancelAnimationFrame(frame);
-      stopRain();
-      screen.remove();
-      root.removeAttribute('data-boot');
-    }, timeline.exitMs);
+
+    // Removed when the exit animations end, whatever their CSS durations.
+    const cap = new Promise((resolve) => {
+      window.setTimeout(resolve, timeline.exitMs + EXIT_MARGIN_MS);
+    });
+    requestAnimationFrame(() => {
+      void Promise.race([Promise.all(finiteAnimations(screen)), cap]).then(
+        finish,
+      );
+    });
   };
 
-  const timer = holding
-    ? undefined
-    : window.setTimeout(leave, remainingBootTime(performance.now(), timeline));
+  function onReady(): void {
+    if (holding) return;
+    timers.push(
+      window.setTimeout(leave, remainingBootTime(performance.now(), timeline)),
+    );
+  }
+
+  // A click or a key skips the screen from its first frame.
   window.addEventListener('pointerdown', leave);
   window.addEventListener('keydown', leave);
+
+  if (root.hasAttribute(APP_READY_ATTRIBUTE)) onReady();
+  else document.addEventListener(APP_READY_EVENT, onReady, { once: true });
+
+  if (!holding) {
+    timers.push(
+      window.setTimeout(() => {
+        if (!root.hasAttribute(APP_READY_ATTRIBUTE)) {
+          screen.setAttribute('data-slow', '');
+        }
+      }, SLOW_MS),
+      window.setTimeout(leave, GIVE_UP_MS),
+    );
+  }
 };
+
+boot();
