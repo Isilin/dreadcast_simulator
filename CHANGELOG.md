@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.11.0...v1.11.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* admin catalogue list scrolls, Nomura footer logo without a plate, CI guards the migration journal order ([#164](https://github.com/Isilin/dreadcast_simulator/issues/164)) ([bcffa6a](https://github.com/Isilin/dreadcast_simulator/commit/bcffa6aef9d6cb5d21b8fea2cea53a04bc7385ce))
+
 ## [1.11.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.10.2...v1.11.0) (2026-12-14)
 
 
