@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.10.2...v1.11.0) (2026-12-14)
+
+
+### Features
+
+* admin catalogue page for items, kits and races, synced back to seeds ([#162](https://github.com/Isilin/dreadcast_simulator/issues/162)) ([b95175a](https://github.com/Isilin/dreadcast_simulator/commit/b95175a88657a5da4731e380ae8dc9ff901f1a9d))
+
 ## [1.10.2](https://github.com/Isilin/dreadcast_simulator/compare/v1.10.1...v1.10.2) (2026-12-14)
 
 
