@@ -80,7 +80,7 @@
           var bar = document.querySelector('meta[name="theme-color"]');
           if (bar) {
             bar.setAttribute('data-app-color', bar.content);
-            bar.content = '#090a06';
+            bar.content = '#090a06'; // --boot-bg, not loaded yet here
           }
         } catch (e) {}
       })();

@@ -14,6 +14,10 @@
   --boot-bg: #090a06;
   --boot-ink: #ddd6b4;
   --boot-ink-dim: #a29c80;
+  /* Small text that may stay quiet: 5.6:1 on the film, 4.7:1 over a lit
+     glyph of the rain. */
+  --boot-ink-quiet: #8e8972;
+  /* Ornament only (leaders, viewfinder marks), never text to read. */
   --boot-ink-faint: #5f5c49;
   --boot-rule: #2f2f24;
   --boot-phosphor: #a9c98c;
@@ -81,8 +85,8 @@
   background:
     radial-gradient(
       ellipse 40rem 17rem at 50% 47%,
-      rgb(9 10 6 / 94%) 0%,
-      rgb(9 10 6 / 72%) 50%,
+      color-mix(in srgb, var(--boot-bg) 94%, transparent) 0%,
+      color-mix(in srgb, var(--boot-bg) 72%, transparent) 50%,
       transparent 100%
     ),
     radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 55%) 100%);
@@ -130,8 +134,8 @@
       1px 14px;
   background-repeat: no-repeat;
   /* Film behind the text: no glyph of the rain crosses the readout. */
-  background-color: rgb(9 10 6 / 90%);
-  box-shadow: 0 0 48px 32px rgb(9 10 6 / 90%);
+  background-color: color-mix(in srgb, var(--boot-bg) 90%, transparent);
+  box-shadow: 0 0 48px 32px color-mix(in srgb, var(--boot-bg) 90%, transparent);
   animation: boot-rise 600ms ease-out both;
 }
 
@@ -178,7 +182,7 @@
 .boot__addr {
   flex: none;
   margin-inline-end: var(--space-4);
-  color: var(--boot-ink-faint);
+  color: var(--boot-ink-quiet);
 }
 
 /* The full text, unseen, and the decoding text over it in the same cell:

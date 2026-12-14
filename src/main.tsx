@@ -5,7 +5,11 @@ import ReactDOM from 'react-dom/client';
 
 import '@/styles/helpers.css';
 import './index.css';
-import { signalAppLoaded, signalAppReady } from './boot/app-ready';
+import {
+  signalAppLoaded,
+  signalAppReady,
+  whenBootScreenGone,
+} from './boot/app-ready';
 import { routeTree } from './routeTree.gen';
 import { ErrorBoundary } from './ui';
 
@@ -20,7 +24,9 @@ const stopWatching = router.subscribe('onResolved', () => {
   requestAnimationFrame(() => requestAnimationFrame(signalAppReady));
 });
 
+// Loaded once the connection screen is gone: its button would float over it.
 const ReactQueryDevtools = lazy(async () => {
+  await whenBootScreenGone();
   const { ReactQueryDevtools: Devtools } =
     await import('@tanstack/react-query-devtools');
   return { default: Devtools };

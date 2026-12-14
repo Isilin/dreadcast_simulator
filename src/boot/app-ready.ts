@@ -20,3 +20,25 @@ export const signalAppReady = (): void => {
   root.setAttribute(APP_READY_ATTRIBUTE, '');
   document.dispatchEvent(new Event(APP_READY_EVENT));
 };
+
+/**
+ * Resolves once the connection screen is gone, at once if it never played:
+ * for what should not show over it, like the development tools' button.
+ */
+export const whenBootScreenGone = (): Promise<void> =>
+  new Promise((resolve) => {
+    const root = document.documentElement;
+    if (!root.hasAttribute('data-boot')) {
+      resolve();
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      if (root.hasAttribute('data-boot')) return;
+      observer.disconnect();
+      resolve();
+    });
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ['data-boot'],
+    });
+  });
