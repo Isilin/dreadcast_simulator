@@ -4,6 +4,7 @@ import { BOOT_FPS } from './boot.rules';
  * The rain falls in the game's own material: the stat abbreviations of the
  * workbench, figures and modifiers, read top to bottom. Glyphs stay in place
  * and the falling light reveals them, so a column spells « FOR 12 AGI +3 ».
+ * A few mirrored half-width katakana slip in between, for the mystery.
  */
 const TOKENS = [
   'FOR',
@@ -21,6 +22,10 @@ const TOKENS = [
   'CAC',
   'DS',
 ] as const;
+
+const KANA = 'ｦｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ';
+const isKana = (glyph: string): boolean => KANA.includes(glyph);
+const KANA_SCALE = 1.15;
 
 /** Three planes of depth: far columns are smaller, dimmer and slower. */
 const DEPTHS = [0.62, 0.8, 1] as const;
@@ -50,11 +55,17 @@ interface Column {
 
 const randomInt = (max: number): number => Math.floor(Math.random() * max);
 
+const randomKana = (): string => KANA[randomInt(KANA.length)];
+
+/** A stat, a figure, a modifier, or now and then one to three kana. */
 const randomToken = (): string => {
   const roll = Math.random();
-  if (roll < 0.6) return TOKENS[randomInt(TOKENS.length)];
-  if (roll < 0.85) return String(randomInt(100));
-  return `${Math.random() < 0.7 ? '+' : '-'}${1 + randomInt(9)}`;
+  if (roll < 0.52) return TOKENS[randomInt(TOKENS.length)];
+  if (roll < 0.72) return String(randomInt(100));
+  if (roll < 0.84) {
+    return `${Math.random() < 0.7 ? '+' : '-'}${1 + randomInt(9)}`;
+  }
+  return Array.from({ length: 1 + randomInt(3) }, randomKana).join('');
 };
 
 /** A column's glyphs: tokens one letter per row, a blank row between them. */
@@ -155,12 +166,13 @@ export const startRain = (canvas: HTMLCanvasElement): (() => void) => {
       }
       if (column.head < 0) continue;
 
-      // Now and then a figure of the column changes as the light passes.
+      // Now and then a figure or a kana changes as the light passes; the
+      // stats keep their letters.
       if (Math.random() < 0.3) {
         const row = randomInt(column.rows);
-        if (/\d/.test(column.glyphs[row])) {
-          column.glyphs[row] = String(randomInt(10));
-        }
+        const glyph = column.glyphs[row];
+        if (/\d/.test(glyph)) column.glyphs[row] = String(randomInt(10));
+        else if (isKana(glyph)) column.glyphs[row] = randomKana();
       }
 
       if (column.size !== size) {
@@ -178,7 +190,17 @@ export const startRain = (canvas: HTMLCanvasElement): (() => void) => {
           ? 0.95 * column.depth
           : fade ** 1.4 * 0.8 * column.depth;
         context.fillStyle = isLead ? colors.lead : colors.trail;
-        context.fillText(glyph, column.x, row * column.size);
+        if (isKana(glyph)) {
+          // Kana are drawn mirrored, as in the films, and a little larger:
+          // the system face that draws them (Plex Mono has none) runs small.
+          context.save();
+          context.translate(column.x, row * column.size);
+          context.scale(-KANA_SCALE, KANA_SCALE);
+          context.fillText(glyph, 0, 0);
+          context.restore();
+        } else {
+          context.fillText(glyph, column.x, row * column.size);
+        }
       }
     }
     context.globalAlpha = 1;

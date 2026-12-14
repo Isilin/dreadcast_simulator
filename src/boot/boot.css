@@ -21,7 +21,6 @@
   --boot-ink-faint: #5f5c49;
   --boot-rule: #2f2f24;
   --boot-phosphor: #a9c98c;
-  --boot-amber: #e0aa4c;
   --boot-rain-lead: #cfe8b0;
   --boot-rain-trail: #a49d7e;
 
@@ -235,10 +234,6 @@
 
 .boot__status.is-on {
   animation: boot-flicker 220ms linear both;
-}
-
-.boot__status--warn {
-  color: var(--boot-amber);
 }
 
 /* The last line has no verdict yet: it reports the load as it runs. */

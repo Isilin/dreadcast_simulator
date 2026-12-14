@@ -11,7 +11,7 @@ test('plays its readout, then gives way to the workbench', async ({ page }) => {
 
   await expect(screen(page)).toBeVisible();
   await expect(screen(page)).toContainText('Connexion à la grille Impériale');
-  await expect(screen(page)).toContainText('Contournée');
+  await expect(screen(page)).toContainText('GLACE active');
   // The mobile browser bar wears the film's black meanwhile.
   const browserBar = page.locator('meta[name="theme-color"]');
   await expect(browserBar).toHaveAttribute('content', '#090a06');
