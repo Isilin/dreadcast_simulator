@@ -1,6 +1,6 @@
 import { createRoute, z } from '@hono/zod-openapi';
 
-import { publicCache } from '../../platform/cache.js';
+import { catalogCache } from '../../platform/cache.js';
 import { mapDbError, notFoundOrInternal } from '../../platform/db-error.js';
 import { errorResponses } from '../../platform/http-errors.js';
 import {
@@ -16,7 +16,7 @@ const listRoute = <P extends string, S extends z.ZodType>(path: P, schema: S) =>
     method: 'get',
     path,
     tags: ['catalog'],
-    middleware: middlewares(publicCache),
+    middleware: middlewares(catalogCache),
     responses: {
       200: jsonContent(z.array(schema), 'OK'),
       ...errorResponses(500),
@@ -28,7 +28,7 @@ const drugsRoute = createRoute({
   path: '/drugs',
   tags: ['catalog'],
   description: '`?id=` returns a single drug (legacy query-string shape).',
-  middleware: middlewares(publicCache),
+  middleware: middlewares(catalogCache),
   request: { query: z.object({ id: z.string().optional() }) },
   responses: {
     200: jsonContent(z.union([z.array(Drug), Drug]), 'OK'),
@@ -36,7 +36,7 @@ const drugsRoute = createRoute({
   },
 });
 
-/** Public reference data of the simulator. */
+/** Public reference data of the simulator (edited on /admin/catalogue). */
 export const catalogRoutes = (repo: CatalogRepo) =>
   featureRouter()
     .openapi(listRoute('/items', Item), async (c) =>

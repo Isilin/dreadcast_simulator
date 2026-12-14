@@ -20,9 +20,8 @@ export const AuthAccessButton = () => {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-  const isAccountPage =
-    pathname.startsWith(Routes.subscription) ||
-    pathname.startsWith(Routes.admin);
+  const isAdminPage = pathname.startsWith('/admin/');
+  const isAccountPage = pathname.startsWith(Routes.subscription) || isAdminPage;
   const { session } = useAuthState();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -128,9 +127,7 @@ export const AuthAccessButton = () => {
               type="button"
               className={styles.menuItem}
               role="menuitem"
-              aria-current={
-                pathname.startsWith(Routes.admin) ? 'page' : undefined
-              }
+              aria-current={isAdminPage ? 'page' : undefined}
               onClick={() => void openPage(Routes.admin)}
             >
               Administration

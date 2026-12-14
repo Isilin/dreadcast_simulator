@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConnectionRouteImport } from './routes/connection'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as AdminAbonnementsRouteImport } from './routes/admin.abonnements'
+import { Route as AdminCatalogueRouteImport } from './routes/admin.catalogue'
 import { Route as CommunauteIndexRouteImport } from './routes/communaute.index'
 import { Route as CommunauteIdRouteImport } from './routes/communaute.$id'
 
@@ -36,6 +37,11 @@ const AdminAbonnementsRoute = AdminAbonnementsRouteImport.update({
   path: '/admin/abonnements',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminCatalogueRoute = AdminCatalogueRouteImport.update({
+  id: '/admin/catalogue',
+  path: '/admin/catalogue',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CommunauteIndexRoute = CommunauteIndexRouteImport.update({
   id: '/communaute/',
   path: '/communaute/',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/connection': typeof ConnectionRoute
   '/subscription': typeof SubscriptionRoute
   '/admin/abonnements': typeof AdminAbonnementsRoute
+  '/admin/catalogue': typeof AdminCatalogueRoute
   '/communaute/$id': typeof CommunauteIdRoute
   '/communaute/': typeof CommunauteIndexRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/connection': typeof ConnectionRoute
   '/subscription': typeof SubscriptionRoute
   '/admin/abonnements': typeof AdminAbonnementsRoute
+  '/admin/catalogue': typeof AdminCatalogueRoute
   '/communaute/$id': typeof CommunauteIdRoute
   '/communaute': typeof CommunauteIndexRoute
 }
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/connection': typeof ConnectionRoute
   '/subscription': typeof SubscriptionRoute
   '/admin/abonnements': typeof AdminAbonnementsRoute
+  '/admin/catalogue': typeof AdminCatalogueRoute
   '/communaute/$id': typeof CommunauteIdRoute
   '/communaute/': typeof CommunauteIndexRoute
 }
@@ -79,6 +88,7 @@ export interface FileRouteTypes {
     | '/connection'
     | '/subscription'
     | '/admin/abonnements'
+    | '/admin/catalogue'
     | '/communaute/$id'
     | '/communaute/'
   fileRoutesByTo: FileRoutesByTo
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/connection'
     | '/subscription'
     | '/admin/abonnements'
+    | '/admin/catalogue'
     | '/communaute/$id'
     | '/communaute'
   id:
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/connection'
     | '/subscription'
     | '/admin/abonnements'
+    | '/admin/catalogue'
     | '/communaute/$id'
     | '/communaute/'
   fileRoutesById: FileRoutesById
@@ -104,6 +116,7 @@ export interface RootRouteChildren {
   ConnectionRoute: typeof ConnectionRoute
   SubscriptionRoute: typeof SubscriptionRoute
   AdminAbonnementsRoute: typeof AdminAbonnementsRoute
+  AdminCatalogueRoute: typeof AdminCatalogueRoute
   CommunauteIdRoute: typeof CommunauteIdRoute
   CommunauteIndexRoute: typeof CommunauteIndexRoute
 }
@@ -138,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAbonnementsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/catalogue': {
+      id: '/admin/catalogue'
+      path: '/admin/catalogue'
+      fullPath: '/admin/catalogue'
+      preLoaderRoute: typeof AdminCatalogueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/communaute/': {
       id: '/communaute/'
       path: '/communaute'
@@ -160,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConnectionRoute: ConnectionRoute,
   SubscriptionRoute: SubscriptionRoute,
   AdminAbonnementsRoute: AdminAbonnementsRoute,
+  AdminCatalogueRoute: AdminCatalogueRoute,
   CommunauteIdRoute: CommunauteIdRoute,
   CommunauteIndexRoute: CommunauteIndexRoute,
 }

@@ -17,6 +17,7 @@ import {
 } from './db/testing/test-db.js';
 import type { Deps } from './deps.js';
 import { makeBuildRepo } from './feature/build/build.repo.postgres.js';
+import { makeCatalogAdminRepo } from './feature/catalog-admin/catalog-admin.repo.postgres.js';
 import { makeCatalogRepo } from './feature/catalog/catalog.repo.postgres.js';
 import {
   makeCommunityPublicRepo,
@@ -77,6 +78,7 @@ const deps: Deps = {
   }),
   testAccounts: { sessions, players },
   catalog: makeCatalogRepo(db),
+  catalogAdmin: makeCatalogAdminRepo(db),
   communityPublic: makeCommunityPublicRepo(db),
   community: makeCommunityRepo(db),
   reviews: makeReviewRepo(db),

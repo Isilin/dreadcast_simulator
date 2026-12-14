@@ -101,9 +101,13 @@ describe('setupPreviewDatabase', () => {
       '0010_initiative_stat',
       '0011_december_patch',
       '0012_community_health_fix',
+      '0013_catalog_admin',
     ]);
     expect(report.seeds.length).toBeGreaterThan(0);
-    expect(await counts()).toMatchObject({ items: 414, kits: 222 });
+    // The catalogue follows production (seed 900): no count by heart.
+    const { items, kits } = (await counts()) as { items: number; kits: number };
+    expect(items).toBeGreaterThan(0);
+    expect(kits).toBeGreaterThan(0);
     const { rows } = await client.query(
       "SELECT dreadcast_id, role FROM public.player WHERE role = 'admin' ORDER BY dreadcast_id",
     );
@@ -137,15 +141,20 @@ describe('setupPreviewDatabase', () => {
     expect(await fingerprints()).toEqual(before);
   }, 60_000);
 
-  it('gives the races their current health', async () => {
+  // The health of a race holds the base bonus (+380, seed 018) once: the
+  // values themselves follow production (seed 900), edited by the admins.
+  it('gives the races their health, base bonus included once', async () => {
     await setup();
     await setup();
-    const { rows } = await client.query(
-      'SELECT type, health FROM public.race ORDER BY type',
+    const { rows } = await client.query<{ health: number }>(
+      'SELECT health FROM public.race',
     );
 
-    expect(rows).toContainEqual({ type: 'Humain', health: 480 });
-    expect(rows).toContainEqual({ type: 'Nain', health: 495 });
+    expect(rows).toHaveLength(11);
+    for (const { health } of rows) {
+      expect(health).toBeGreaterThanOrEqual(380);
+      expect(health).toBeLessThan(760);
+    }
   }, 60_000);
 });
 
@@ -202,7 +211,7 @@ describe('setupPreviewDatabase with a reset (every preview build)', () => {
     const report = await rebuild();
 
     expect(report.reset).toBe(true);
-    expect(report.applied).toHaveLength(13);
+    expect(report.applied).toHaveLength(14);
     expect(await state()).toEqual(fresh);
   }, 120_000);
 });

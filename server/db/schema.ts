@@ -28,6 +28,34 @@ import {
 
 import { timestamptz } from './columns.js';
 
+const IS_ADMIN = sql`( SELECT private.is_admin() AS is_admin)`;
+
+/**
+ * Admins edit the game catalogue from /admin/catalogue (insert, update,
+ * delete); everyone keeps reading it.
+ */
+const adminWrites = (table: string) => [
+  pgPolicy(`Allow admin insert ${table}`, {
+    as: 'permissive',
+    for: 'insert',
+    to: ['authenticated'],
+    withCheck: IS_ADMIN,
+  }),
+  pgPolicy(`Allow admin update ${table}`, {
+    as: 'permissive',
+    for: 'update',
+    to: ['authenticated'],
+    using: IS_ADMIN,
+    withCheck: IS_ADMIN,
+  }),
+  pgPolicy(`Allow admin delete ${table}`, {
+    as: 'permissive',
+    for: 'delete',
+    to: ['authenticated'],
+    using: IS_ADMIN,
+  }),
+];
+
 export const item_type = pgEnum('item_type', [
   'head',
   'chest',
@@ -199,6 +227,13 @@ export const race = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    pgPolicy('Allow admin update race', {
+      as: 'permissive',
+      for: 'update',
+      to: ['authenticated'],
+      using: IS_ADMIN,
+      withCheck: IS_ADMIN,
+    }),
   ],
 );
 
@@ -321,6 +356,7 @@ export const kit_prerequisite = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('kit_prerequisite'),
     check('kit_prerequisite_valid_value', sql`value > 0`),
   ],
 );
@@ -358,6 +394,7 @@ export const item_prerequisite = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('item_prerequisite'),
     check('valid_value', sql`value > 0`),
   ],
 );
@@ -397,6 +434,7 @@ export const item = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('item'),
     check('valid_tech', sql`tech >= 0`),
     check('valid_integrity', sql`integrity >= 0`),
     check(
@@ -451,6 +489,7 @@ export const item_effect = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('item_effect'),
     check('valid_value', sql`value <> 0`),
   ],
 );
@@ -486,6 +525,7 @@ export const kit = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('kit'),
     check('valid_tech', sql`tech >= 0`),
     check(
       'valid_kit_damage_bonus',
@@ -532,6 +572,7 @@ export const kit_effect = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('kit_effect'),
     check('valid_value', sql`value <> 0`),
   ],
 );
@@ -1047,6 +1088,7 @@ export const item_prerequisite_title = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('item_prerequisite_title'),
   ],
 );
 
@@ -1082,6 +1124,7 @@ export const item_prerequisite_implant = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('item_prerequisite_implant'),
   ],
 );
 
@@ -1117,6 +1160,7 @@ export const kit_prerequisite_title = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('kit_prerequisite_title'),
   ],
 );
 
@@ -1152,6 +1196,7 @@ export const kit_prerequisite_implant = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('kit_prerequisite_implant'),
   ],
 );
 
@@ -1229,6 +1274,7 @@ export const item_prerequisite_race = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('item_prerequisite_race'),
   ],
 );
 
@@ -1255,6 +1301,7 @@ export const kit_prerequisite_race = pgTable(
       to: ['public'],
       using: sql`true`,
     }),
+    ...adminWrites('kit_prerequisite_race'),
   ],
 );
 

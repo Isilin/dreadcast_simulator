@@ -19,6 +19,8 @@ describe('API documentation', () => {
         '/api/items',
         '/api/builds',
         '/api/community/builds/{id}',
+        '/api/admin/items/{id}',
+        '/api/admin/races/{type}',
       ]),
     );
   });
