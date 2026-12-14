@@ -16,7 +16,7 @@ interface Partner {
   href: string;
   logo: string;
   width: number;
-  plate?: boolean;
+  invertOnDark?: boolean;
 }
 
 const PARTNERS: Partner[] = [
@@ -37,9 +37,9 @@ const PARTNERS: Partner[] = [
     href: 'https://www.dreadcast.net/Forum/2-157189-k24---essler-industries?1',
     logo: nomuraLogo,
     width: 47,
-    // A dark mark drawn for a white page: on the dark theme it sits on a
-    // light plate, or it disappears into the footer.
-    plate: true,
+    // A dark mark drawn for a white page: inverted on the dark theme, or it
+    // disappears into the footer.
+    invertOnDark: true,
   },
 ];
 
@@ -50,14 +50,16 @@ interface AppFooterProps {
 
 const PartnerLinks = ({ className }: { className: string }) => (
   <nav className={className} aria-label="Partenaires">
-    {PARTNERS.map(({ label, href, logo, width, plate }) => (
+    {PARTNERS.map(({ label, href, logo, width, invertOnDark }) => (
       <a
         key={label}
         href={href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={label}
-        className={plate ? `${styles.link} ${styles.plate}` : styles.link}
+        className={
+          invertOnDark ? `${styles.link} ${styles.invertOnDark}` : styles.link
+        }
       >
         <UiImage
           src={logo}
