@@ -1,0 +1,40 @@
+-- Admins edit the game catalogue from /admin/catalogue: items, kits and
+-- their effects and prerequisites (insert, update, delete), race values
+-- (update). Reads stay public.
+CREATE POLICY "Allow admin insert item" ON "item" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update item" ON "item" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete item" ON "item" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin insert item_effect" ON "item_effect" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update item_effect" ON "item_effect" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete item_effect" ON "item_effect" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin insert item_prerequisite" ON "item_prerequisite" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update item_prerequisite" ON "item_prerequisite" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete item_prerequisite" ON "item_prerequisite" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin insert item_prerequisite_implant" ON "item_prerequisite_implant" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update item_prerequisite_implant" ON "item_prerequisite_implant" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete item_prerequisite_implant" ON "item_prerequisite_implant" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin insert item_prerequisite_race" ON "item_prerequisite_race" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update item_prerequisite_race" ON "item_prerequisite_race" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete item_prerequisite_race" ON "item_prerequisite_race" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin insert item_prerequisite_title" ON "item_prerequisite_title" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update item_prerequisite_title" ON "item_prerequisite_title" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete item_prerequisite_title" ON "item_prerequisite_title" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin insert kit" ON "kit" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update kit" ON "kit" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete kit" ON "kit" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin insert kit_effect" ON "kit_effect" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update kit_effect" ON "kit_effect" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete kit_effect" ON "kit_effect" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin insert kit_prerequisite" ON "kit_prerequisite" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update kit_prerequisite" ON "kit_prerequisite" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete kit_prerequisite" ON "kit_prerequisite" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin insert kit_prerequisite_implant" ON "kit_prerequisite_implant" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update kit_prerequisite_implant" ON "kit_prerequisite_implant" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete kit_prerequisite_implant" ON "kit_prerequisite_implant" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin insert kit_prerequisite_race" ON "kit_prerequisite_race" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update kit_prerequisite_race" ON "kit_prerequisite_race" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete kit_prerequisite_race" ON "kit_prerequisite_race" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin insert kit_prerequisite_title" ON "kit_prerequisite_title" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update kit_prerequisite_title" ON "kit_prerequisite_title" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin delete kit_prerequisite_title" ON "kit_prerequisite_title" AS PERMISSIVE FOR DELETE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin));--> statement-breakpoint
+CREATE POLICY "Allow admin update race" ON "race" AS PERMISSIVE FOR UPDATE TO "authenticated" USING (( SELECT private.is_admin() AS is_admin)) WITH CHECK (( SELECT private.is_admin() AS is_admin));

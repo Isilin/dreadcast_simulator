@@ -1,0 +1,32 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.link {
+  color: var(--text-secondary);
+  font: 600 var(--type-caption)/1.2 var(--font-data);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 2px solid transparent;
+  padding-bottom: var(--space-1);
+
+  &[aria-current='page'] {
+    color: var(--text-primary);
+    border-bottom-color: var(--action-primary);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}

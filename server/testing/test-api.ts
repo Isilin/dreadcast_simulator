@@ -5,6 +5,7 @@ import { createApp } from '../app.js';
 import { TEST_ACCOUNTS } from '../db/dev-data/test-accounts.js';
 import type { Deps } from '../deps.js';
 import type { BuildRepo } from '../feature/build/build.repo.js';
+import type { CatalogAdminRepo } from '../feature/catalog-admin/catalog-admin.repo.js';
 import type { CatalogRepo } from '../feature/catalog/catalog.repo.js';
 import type {
   CommunityPublicRepo,
@@ -94,6 +95,16 @@ const catalogStub: CatalogRepo = {
   drug: notFaked('drug'),
 };
 
+const catalogAdminStub: CatalogAdminRepo = {
+  createItem: notFaked('createItem'),
+  updateItem: notFaked('updateItem'),
+  deleteItem: notFaked('deleteItem'),
+  createKit: notFaked('createKit'),
+  updateKit: notFaked('updateKit'),
+  deleteKit: notFaked('deleteKit'),
+  updateRace: notFaked('updateRace'),
+};
+
 const buildStub: Omit<BuildRepo, 'locked'> = {
   listOrdered: notFaked('listOrdered'),
   update: notFaked('update'),
@@ -157,6 +168,7 @@ const reviewStub: ReviewRepo = {
 /** Partial fakes: unlisted methods reject when called (500). */
 export interface Fakes {
   catalog?: Partial<CatalogRepo>;
+  catalogAdmin?: Partial<CatalogAdminRepo>;
   builds?: Partial<BuildRepo>;
   subscriptions?: Partial<SubscriptionRepo>;
   /** Public plans (GET /subscription-plans). */
@@ -185,6 +197,7 @@ const makeDeps = async (fakes: Fakes): Promise<Deps> => {
     auth,
     ...(fakes.testAccounts && { testAccounts: { sessions, players } }),
     catalog: { ...catalogStub, ...fakes.catalog },
+    catalogAdmin: () => ({ ...catalogAdminStub, ...fakes.catalogAdmin }),
     communityPublic: { ...communityPublicStub, ...publicFakes },
     community: () => ({ ...communityStub, ...community }),
     reviews: () => ({ ...reviewStub, ...fakes.reviews }),

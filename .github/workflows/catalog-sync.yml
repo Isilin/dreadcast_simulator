@@ -1,0 +1,70 @@
+name: 'Catalog sync'
+
+# Admins edit the game catalogue in production (/admin/catalogue). Every
+# night, its public API is written to server/db/seeds/900_catalog_snapshot.sql
+# (scripts/catalog-snapshot.ts): when it changed, a pull request into develop
+# brings it to the previews and the tests.
+#
+# The pull request is opened with GITHUB_TOKEN, which does not trigger
+# pull_request workflows: CI is dispatched on the branch instead, and its
+# checks show on the pull request's commit. Needs "Allow GitHub Actions to
+# create and approve pull requests" (Settings > Actions > General).
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: catalog-sync
+  cancel-in-progress: false
+
+env:
+  BRANCH: chore/catalog-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Checkout develop
+        uses: actions/checkout@v7
+        with:
+          ref: develop
+
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: '26'
+          cache: true
+
+      - name: Snapshot the production catalogue
+        run: vpx scripts/catalog-snapshot.ts
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNAPSHOT: server/db/seeds/900_catalog_snapshot.sql
+        run: |
+          if git diff --quiet -- "$SNAPSHOT"; then
+            echo "Catalogue unchanged."
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C "$BRANCH"
+          git add "$SNAPSHOT"
+          git commit -m 'chore(catalog): sync the catalogue snapshot from production'
+          git push --force origin "$BRANCH"
+
+          if [ -z "$(gh pr list --head "$BRANCH" --base develop --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base develop --head "$BRANCH" \
+              --title 'chore(catalog): sync the catalogue snapshot from production' \
+              --body "Catalogue edited on /admin/catalogue, written by the Catalog sync workflow (scripts/catalog-snapshot.ts). Previews and tests get it once merged."
+          fi
+
+          # GITHUB_TOKEN does not trigger pull_request workflows: run CI here.
+          gh workflow run ci.yml --ref "$BRANCH"

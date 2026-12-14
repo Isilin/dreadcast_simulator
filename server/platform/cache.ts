@@ -1,7 +1,7 @@
 import { createMiddleware } from 'hono/factory';
 
 /**
- * Reference data (catalog, game versions): cached by browsers and the CDN for
+ * Reference data (game versions, community figures): cached by browsers and the CDN for
  * 1h. Only successful responses carry the header.
  */
 const PUBLIC_CACHE_HEADERS = {
@@ -25,5 +25,13 @@ const setOnSuccess = (headers: Record<string, string>) =>
   });
 
 export const publicCache = setOnSuccess(PUBLIC_CACHE_HEADERS);
+
+/**
+ * Game catalogue: admins edit it live (/admin/catalogue), so browsers keep it
+ * 5 minutes only, as long as the front's own cache (staleTime).
+ */
+export const catalogCache = setOnSuccess({
+  'Cache-Control': 'public, max-age=300',
+});
 
 export const noStore = setOnSuccess(NO_STORE_HEADERS);

@@ -72,14 +72,23 @@ la baseline.
 `seeds/` contient le catalogue du jeu. Les fichiers sont joues dans l'ordre
 a chaque build de preview (sur une base videe) et dans les tests: ils doivent
 rester rejouables (`ON CONFLICT`), car une base deja remplie peut les
-recevoir de nouveau. La prod ne les rejoue pas: son catalogue vient des donnees
-migrees depuis Supabase.
+recevoir de nouveau. La prod ne les rejoue pas.
 
-Une mise a jour d'equilibrage du jeu s'ecrit dans un nouveau seed
-(`021_seed_v4_17_2.sql` par exemple): `UPDATE`, effets en
-`ON CONFLICT ... DO UPDATE`, `DELETE` des effets qui tombent a 0. Une fois la
-version deployee (le seed peut lire une colonne ajoutee par une migration),
-l'executer une fois en prod, dans une transaction, apres une sauvegarde:
+**La prod est la source du catalogue.** Les equipements, les kits (valeurs,
+effets, prerequis) et les valeurs des races se modifient sur
+`/admin/catalogue`, directement en base (policies admin de la migration
+`0013_catalog_admin`). Chaque nuit, le workflow `catalog-sync` lit l'API
+publique de la prod (`pnpm catalog:snapshot [origine]`,
+`scripts/catalog-snapshot.ts`) et reecrit `900_catalog_snapshot.sql`; s'il a
+change, il ouvre une PR `chore/catalog-sync` vers `develop` et y lance la CI.
+Joue apres les autres seeds, ce fichier genere impose le catalogue de la prod,
+suppressions comprises. Ne pas le modifier a la main, et ne plus ecrire de
+seed d'equilibrage pour les items, les kits ou les races.
+
+Les implants et les drogues ne sont pas dans l'admin: leurs changements
+passent encore par un seed (`UPDATE`, `ON CONFLICT ... DO UPDATE`, `DELETE`
+des lignes qui tombent a 0). Une fois la version deployee, l'executer une
+fois en prod, dans une transaction, apres une sauvegarde:
 
 ```sh
 psql -U postgres -d dc_simulateur -v ON_ERROR_STOP=1 -1 -f 021_seed_v4_17_2.sql
@@ -125,6 +134,6 @@ INSERT INTO game_version (code, label, released_at, is_current)
 VALUES ('v4.18', 'Version 4.18', CURRENT_DATE, true);
 ```
 
-Les comptes se gerent dans dc-auth, les abonnements sur la page
-`/admin/abonnements` du simulateur (voir
+Les comptes se gerent dans dc-auth, les abonnements et le catalogue sur les
+pages `/admin/abonnements` et `/admin/catalogue` du simulateur (voir
 [FRONTEND_README.md](../../FRONTEND_README.md)).

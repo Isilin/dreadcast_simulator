@@ -10,6 +10,7 @@ import {
   useSetPurchaseUrl,
 } from '../../services/admin.queries';
 import type { AdminPlan, AdminSubscription } from '../../services/admin.repo';
+import { AdminNav } from '../AdminNav';
 import styles from './AdminSubscriptionsPage.module.css';
 
 import { isSubscriptionActive } from '@/feature/subscription';
@@ -401,6 +402,7 @@ export const AdminSubscriptionsPage = () => {
       <header className={styles.header}>
         <p className={styles.overline}>Administration</p>
         <h1 className={styles.title}>Abonnements</h1>
+        <AdminNav />
       </header>
 
       {plans.isPending ? <Spinner /> : null}

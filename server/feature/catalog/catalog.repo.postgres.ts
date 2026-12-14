@@ -1,7 +1,7 @@
 import { z } from '@hono/zod-openapi';
-import { asc, eq, type AnyColumn } from 'drizzle-orm';
+import { asc, eq, type AnyColumn, type SQL } from 'drizzle-orm';
 
-import { withAnon, type Db } from '../../db/client.js';
+import { withAnon, type Db, type Tx } from '../../db/client.js';
 import { decodeRows, single } from '../../db/rows.js';
 import {
   drug,
@@ -54,62 +54,88 @@ const DRUG_QUERY = {
   with: { stat_modifier: PROPERTY_VALUE },
 } as const;
 
+/** Items with their nested lists, by name; `where` narrows them. */
+export const queryItems = async (tx: Tx, where?: SQL) =>
+  decodeItems(
+    await tx.query.item.findMany({
+      columns: {
+        id: true,
+        name: true,
+        image: true,
+        tech: true,
+        integrity: true,
+        type: true,
+        min_damage: true,
+        max_damage: true,
+        min_heal: true,
+        max_heal: true,
+        damage_bonus: true,
+        hands: true,
+        reach: true,
+        hits_per_round: true,
+      },
+      with: {
+        item_prerequisite: PROPERTY_VALUE,
+        item_prerequisite_title: TITLE_ID,
+        item_prerequisite_implant: IMPLANT_NAME,
+        item_prerequisite_race: RACE,
+        item_effect: PROPERTY_VALUE,
+      },
+      orderBy: asc(item.name),
+      where,
+    }),
+  );
+
+/** Kits with their nested lists, by name; `where` narrows them. */
+export const queryKits = async (tx: Tx, where?: SQL) =>
+  decodeKits(
+    await tx.query.kit.findMany({
+      columns: {
+        id: true,
+        name: true,
+        tech: true,
+        type: true,
+        damage_bonus: true,
+        integrity_bonus: true,
+        reach_bonus: true,
+      },
+      with: {
+        kit_effect: PROPERTY_VALUE,
+        kit_prerequisite: PROPERTY_VALUE,
+        kit_prerequisite_title: TITLE_ID,
+        kit_prerequisite_implant: IMPLANT_NAME,
+        kit_prerequisite_race: RACE,
+      },
+      orderBy: asc(kit.name),
+      where,
+    }),
+  );
+
+/** Races, by type; `where` narrows them. */
+export const queryRaces = async (tx: Tx, where?: SQL) =>
+  decodeRaces(
+    await tx
+      .select({
+        type: race.type,
+        strength: race.strength,
+        agility: race.agility,
+        robustness: race.robustness,
+        perception: race.perception,
+        stealth: race.stealth,
+        computing: race.computing,
+        medicine: race.medicine,
+        engineering: race.engineering,
+        health: race.health,
+        stamina: race.stamina,
+      })
+      .from(race)
+      .where(where)
+      .orderBy(asc(race.type)),
+  );
+
 export const makeCatalogRepo = (db: Db): CatalogRepo => ({
-  items: () =>
-    withAnon(db, async (tx) =>
-      decodeItems(
-        await tx.query.item.findMany({
-          columns: {
-            id: true,
-            name: true,
-            image: true,
-            tech: true,
-            integrity: true,
-            type: true,
-            min_damage: true,
-            max_damage: true,
-            min_heal: true,
-            max_heal: true,
-            damage_bonus: true,
-            hands: true,
-            reach: true,
-            hits_per_round: true,
-          },
-          with: {
-            item_prerequisite: PROPERTY_VALUE,
-            item_prerequisite_title: TITLE_ID,
-            item_prerequisite_implant: IMPLANT_NAME,
-            item_prerequisite_race: RACE,
-            item_effect: PROPERTY_VALUE,
-          },
-          orderBy: asc(item.name),
-        }),
-      ),
-    ),
-  kits: () =>
-    withAnon(db, async (tx) =>
-      decodeKits(
-        await tx.query.kit.findMany({
-          columns: {
-            id: true,
-            name: true,
-            tech: true,
-            type: true,
-            damage_bonus: true,
-            integrity_bonus: true,
-            reach_bonus: true,
-          },
-          with: {
-            kit_effect: PROPERTY_VALUE,
-            kit_prerequisite: PROPERTY_VALUE,
-            kit_prerequisite_title: TITLE_ID,
-            kit_prerequisite_implant: IMPLANT_NAME,
-            kit_prerequisite_race: RACE,
-          },
-          orderBy: asc(kit.name),
-        }),
-      ),
-    ),
+  items: () => withAnon(db, (tx) => queryItems(tx)),
+  kits: () => withAnon(db, (tx) => queryKits(tx)),
   implants: () =>
     withAnon(db, async (tx) =>
       decodeImplants(
@@ -129,27 +155,7 @@ export const makeCatalogRepo = (db: Db): CatalogRepo => ({
         }),
       ),
     ),
-  races: () =>
-    withAnon(db, async (tx) =>
-      decodeRaces(
-        await tx
-          .select({
-            type: race.type,
-            strength: race.strength,
-            agility: race.agility,
-            robustness: race.robustness,
-            perception: race.perception,
-            stealth: race.stealth,
-            computing: race.computing,
-            medicine: race.medicine,
-            engineering: race.engineering,
-            health: race.health,
-            stamina: race.stamina,
-          })
-          .from(race)
-          .orderBy(asc(race.type)),
-      ),
-    ),
+  races: () => withAnon(db, (tx) => queryRaces(tx)),
   titles: () =>
     withAnon(db, (tx) =>
       tx

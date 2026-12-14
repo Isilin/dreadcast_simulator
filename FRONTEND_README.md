@@ -94,6 +94,10 @@ celui de dc-auth. La session reste celle du simulateur : cookie HttpOnly
 - **Abonnements** : le joueur achete une formule sur la boutique (lien
   `purchase_url` de chaque formule), un admin l'accorde depuis
   `/admin/abonnements`, ou il modifie aussi les liens d'achat.
+- **Catalogue** : les admins modifient, creent et suppriment equipements et
+  kits (valeurs, effets, prerequis) et changent les valeurs des races depuis
+  `/admin/catalogue`, en direct (le catalogue public est en cache 5 minutes).
+  Voir [server/db/README.md](server/db/README.md#seeds) pour les seeds.
 
 Variables du serveur : `DC_AUTH_CLIENT_ID` / `DC_AUTH_CLIENT_SECRET` (client
 OIDC enregistre dans dc-auth : `dc-simulator` en prod, `dc-simulator-dev` pour
@@ -166,7 +170,7 @@ src/
   feature/
     build/          Coordination de l'atelier et protocole drag-and-drop
     auth/           Session, connexion et deconnexion via dc-auth, menu du compte
-    admin/          Administration des abonnements (role admin)
+    admin/          Administration : abonnements et catalogue (role admin)
     community/      Communaute: publication, recherche, notes, recommandations
     persistence/    Chargement, snapshots, autosave et builds distants
     profile/        Race, genre et silhouette

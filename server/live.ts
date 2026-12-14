@@ -5,6 +5,7 @@ import { withAnon } from './db/client.js';
 import { makeNodeDb } from './db/pool.js';
 import type { Deps } from './deps.js';
 import { makeBuildRepo } from './feature/build/build.repo.postgres.js';
+import { makeCatalogAdminRepo } from './feature/catalog-admin/catalog-admin.repo.postgres.js';
 import { makeCatalogRepo } from './feature/catalog/catalog.repo.postgres.js';
 import {
   makeCommunityPublicRepo,
@@ -35,6 +36,7 @@ export const makeLiveDeps = (
     auth: makeDcAuth({ config: readDcAuthConfig(env), sessions, players }),
     ...(testAccountsEnabled(env) && { testAccounts: { sessions, players } }),
     catalog: makeCatalogRepo(db),
+    catalogAdmin: makeCatalogAdminRepo(db),
     communityPublic: makeCommunityPublicRepo(db),
     community: makeCommunityRepo(db),
     reviews: makeReviewRepo(db),

@@ -3,6 +3,7 @@ const Routes = {
   connection: '/connection',
   subscription: '/subscription',
   admin: '/admin/abonnements',
+  adminCatalogue: '/admin/catalogue',
   community: '/communaute',
   communityById: '/communaute/$id',
 } as const;

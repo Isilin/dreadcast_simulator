@@ -45,9 +45,7 @@ describe('catalog', () => {
     const response = await request('/api/races');
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('cache-control')).toBe(
-      'public, max-age=3600, stale-while-revalidate=86400',
-    );
+    expect(response.headers.get('cache-control')).toBe('public, max-age=300');
     expect(await response.json()).toEqual([human]);
   });
 

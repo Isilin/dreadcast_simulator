@@ -5,6 +5,7 @@ import { registerDocs } from './api.docs.js';
 import type { Deps } from './deps.js';
 import { authRoutes } from './feature/auth/auth.routes.js';
 import { buildRoutes } from './feature/build/build.routes.js';
+import { catalogAdminRoutes } from './feature/catalog-admin/catalog-admin.routes.js';
 import { catalogRoutes } from './feature/catalog/catalog.routes.js';
 import { communityRoutes } from './feature/community/community.routes.js';
 import { subscriptionRoutes } from './feature/subscription/subscription.routes.js';
@@ -27,6 +28,7 @@ export const createApp = (deps: Deps) => {
     .route('/', authRoutes(auth))
     .route('/', buildRoutes(deps, auth))
     .route('/', subscriptionRoutes(deps, auth))
+    .route('/', catalogAdminRoutes(deps, auth))
     .route('/', communityRoutes(deps, auth))
     .route('/', healthRoutes(deps.checkDatabase));
 

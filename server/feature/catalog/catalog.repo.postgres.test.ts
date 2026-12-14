@@ -20,6 +20,15 @@ const expectEnumOrder = (
 
 let testDb: TestDb;
 
+/** Rows of a table: the catalogue follows production (seed 900), so no
+ *  test counts its entries by heart. */
+const countOf = async (table: 'item' | 'kit') =>
+  (
+    await testDb.admin.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM public.${table}`,
+    )
+  ).rows[0]?.n;
+
 beforeAll(async () => {
   testDb = await makeTestDb();
 }, 60_000);
@@ -41,7 +50,7 @@ describe('catalog repository (Postgres, seeded)', () => {
 
     const items = await makeCatalogRepo(testDb.db).items();
 
-    expect(items).toHaveLength(414);
+    expect(items).toHaveLength((await countOf('item')) ?? -1);
     const names = items.map((item) => item.name);
     expect(names).toEqual(
       [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
@@ -63,7 +72,7 @@ describe('catalog repository (Postgres, seeded)', () => {
     const catalog = makeCatalogRepo(testDb.db);
 
     const kits = await catalog.kits();
-    expect(kits).toHaveLength(222);
+    expect(kits).toHaveLength((await countOf('kit')) ?? -1);
     expectEnumOrder(kits.map((kit) => kit.kit_effect));
 
     const implants = await catalog.implants();
