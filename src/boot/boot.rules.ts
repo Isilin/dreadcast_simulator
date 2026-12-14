@@ -17,7 +17,10 @@ export interface BootTimeline {
   gaugeMs: number;
   /** The screen stays at least this long, readout complete. */
   minVisibleMs: number;
-  /** The way into colour (`boot-*` exit animations in boot.css). */
+  /**
+   * The way into colour: the longest exit phase set in boot.css (`--boot-*`
+   * durations). The screen goes when those animations end; this only caps it.
+   */
   exitMs: number;
 }
 

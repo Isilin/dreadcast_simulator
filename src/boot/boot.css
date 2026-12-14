@@ -453,10 +453,12 @@
     display: none;
   }
 
-  /* Statuses appear without flickering. */
+  /* Statuses appear without flickering: shown outright, the flicker no
+     longer being there to bring them in. */
   .boot__status.is-on,
   .boot__status--pct.is-done,
   .boot[data-slow] .boot__slow {
+    opacity: 1;
     animation: none;
   }
 

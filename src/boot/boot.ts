@@ -113,7 +113,6 @@ const boot = (): void => {
   const holding =
     new URLSearchParams(window.location.search).get('boot') === 'hold';
   if (holding) screen.setAttribute('data-hold', '');
-  screen.setAttribute('data-playing', '');
 
   const lines = readLines(screen);
   const timecode = screen.querySelector<HTMLElement>('.boot__timecode');

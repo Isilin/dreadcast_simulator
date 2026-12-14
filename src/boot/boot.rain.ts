@@ -26,6 +26,8 @@ const TOKENS = [
 const KANA = 'ｦｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ';
 const isKana = (glyph: string): boolean => KANA.includes(glyph);
 const KANA_SCALE = 1.15;
+/** Off where the system has no face for them (set by `startRain`). */
+let kanaShown = true;
 
 /** Three planes of depth: far columns are smaller, dimmer and slower. */
 const DEPTHS = [0.62, 0.8, 1] as const;
@@ -65,6 +67,7 @@ const randomToken = (): string => {
   if (roll < 0.84) {
     return `${Math.random() < 0.7 ? '+' : '-'}${1 + randomInt(9)}`;
   }
+  if (!kanaShown) return TOKENS[randomInt(TOKENS.length)];
   return Array.from({ length: 1 + randomInt(3) }, randomKana).join('');
 };
 
@@ -112,6 +115,31 @@ const readColors = (canvas: HTMLCanvasElement): RainColors => {
 };
 
 /**
+ * Whether this system can draw the kana. Without a Japanese face (many Linux
+ * desktops) they would fall as empty boxes: drawn, a kana must leave ink and
+ * differ from the box of a character no face has.
+ */
+const canDrawKana = (): boolean => {
+  const probe = document.createElement('canvas');
+  probe.width = 24;
+  probe.height = 24;
+  const context = probe.getContext('2d', { willReadFrequently: true });
+  if (!context) return false;
+  context.font = `20px ${FONT_STACK}`;
+  context.textBaseline = 'top';
+  const ink = (glyph: string): string => {
+    context.clearRect(0, 0, 24, 24);
+    context.fillText(glyph, 2, 2);
+    return context
+      .getImageData(0, 0, 24, 24)
+      .data.filter((_, index) => index % 4 === 3)
+      .join(',');
+  };
+  const kana = ink(KANA[1]);
+  return /[1-9]/.test(kana) && kana !== ink('\uffff');
+};
+
+/**
  * Digital rain on a canvas, at film rate. Returns the function that stops it.
  */
 export const startRain = (canvas: HTMLCanvasElement): (() => void) => {
@@ -119,6 +147,7 @@ export const startRain = (canvas: HTMLCanvasElement): (() => void) => {
   if (!context) return () => {};
 
   const colors = readColors(canvas);
+  kanaShown = canDrawKana();
   let ratio = 1;
   let width = 0;
   let height = 0;
