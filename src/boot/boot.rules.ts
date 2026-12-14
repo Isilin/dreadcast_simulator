@@ -62,6 +62,12 @@ export const BOOT_TIMELINE_SHORT: BootTimeline = {
 /** The gauge holds here until the app has mounted, then closes. */
 export const BOOT_GAUGE_HOLD = 0.9;
 
+/** Nor does it pass this point before the app's code has arrived and run. */
+export const BOOT_GAUGE_UNLOADED = 0.6;
+
+/** A lifted ceiling is caught up at most this fast (ms for the full gauge). */
+export const BOOT_GAUGE_CATCH_UP_MS = 900;
+
 /** Film frames per second of the timecode and of the rain. */
 export const BOOT_FPS = 24;
 
@@ -93,6 +99,26 @@ export const bootGauge = (
 ): number => {
   const t = phaseProgress(elapsedMs, 0, timeline.gaugeMs);
   return BOOT_GAUGE_HOLD * (1 - (1 - t) ** 3);
+};
+
+/**
+ * The gauge as shown, one frame on: it follows the timed gauge, never past
+ * what has really loaded (`ceiling`), and never goes back. When the ceiling
+ * lifts it catches up smoothly rather than jumping.
+ */
+export const stepGauge = (
+  shown: number,
+  timed: { now: number; before: number },
+  ceiling: number,
+  frameMs: number,
+): number => {
+  const target = Math.min(timed.now, ceiling);
+  if (target <= shown) return shown;
+  const step = Math.max(
+    timed.now - timed.before,
+    frameMs / BOOT_GAUGE_CATCH_UP_MS,
+  );
+  return Math.min(target, shown + step);
 };
 
 const pad = (value: number): string => String(value).padStart(2, '0');

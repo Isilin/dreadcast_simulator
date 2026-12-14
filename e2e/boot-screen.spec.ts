@@ -10,7 +10,7 @@ test('plays its readout, then gives way to the workbench', async ({ page }) => {
   await page.goto('/?boot');
 
   await expect(screen(page)).toBeVisible();
-  await expect(screen(page)).toContainText('Connexion à la grille impériale');
+  await expect(screen(page)).toContainText('Connexion à la grille Impériale');
   await expect(screen(page)).toContainText('Contournée');
 
   // It leaves on its own once the app is on screen, in a few seconds.

@@ -5,9 +5,11 @@ import ReactDOM from 'react-dom/client';
 
 import '@/styles/helpers.css';
 import './index.css';
-import { signalAppReady } from './boot/app-ready';
+import { signalAppLoaded, signalAppReady } from './boot/app-ready';
 import { routeTree } from './routeTree.gen';
 import { ErrorBoundary } from './ui';
+
+signalAppLoaded();
 
 const router = createRouter({ routeTree });
 

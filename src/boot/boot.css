@@ -239,11 +239,46 @@
 }
 
 /* No app after 7 s: one more line, in the dim ink, while the screen waits. */
+.boot__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  /* One line kept, so nothing moves when the hint or the slow line shows. */
+  min-height: calc(var(--type-caption) * 1.75);
+  margin-top: var(--space-2);
+  font-size: var(--type-caption);
+}
+
 .boot__slow {
   display: none;
   margin: 0;
   color: var(--boot-ink-dim);
-  font-size: var(--type-caption);
+}
+
+/* How to skip: told after a second, quietly, at the end of the line. Not
+   on the short reconnection, gone before it could be read. */
+.boot__skip {
+  margin: 0 0 0 auto;
+  color: var(--boot-ink-dim);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  animation: boot-rise 400ms ease-out 1s both;
+}
+
+:root[data-boot='short'] .boot__skip,
+.boot__skip-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .boot__skip-fine {
+    display: none;
+  }
+
+  .boot__skip-touch {
+    display: inline;
+  }
 }
 
 .boot[data-slow] .boot__slow {

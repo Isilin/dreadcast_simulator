@@ -5,6 +5,13 @@
  */
 export const APP_READY_EVENT = 'dreadcast:app-ready';
 export const APP_READY_ATTRIBUTE = 'data-app-ready';
+/** The app's code has arrived and runs: the screen's gauge may pass 60 %. */
+export const APP_LOADED_ATTRIBUTE = 'data-app-loaded';
+
+/** Marks the app's code as loaded (main.tsx, before the first render). */
+export const signalAppLoaded = (): void => {
+  document.documentElement.setAttribute(APP_LOADED_ATTRIBUTE, '');
+};
 
 /** Marks the app as shown, once: the screen may then leave. */
 export const signalAppReady = (): void => {

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
+  BOOT_GAUGE_CATCH_UP_MS,
   BOOT_GAUGE_HOLD,
+  BOOT_GAUGE_UNLOADED,
   BOOT_TIMELINE,
   BOOT_TIMELINE_REDUCED,
   BOOT_TIMELINE_SHORT,
@@ -11,6 +13,7 @@ import {
   lineStart,
   phaseProgress,
   remainingBootTime,
+  stepGauge,
 } from './boot.rules';
 
 describe('remainingBootTime', () => {
@@ -74,6 +77,42 @@ describe('bootGauge', () => {
     expect(bootGauge(BOOT_TIMELINE.gaugeMs * 3, BOOT_TIMELINE)).toBe(
       BOOT_GAUGE_HOLD,
     );
+  });
+});
+
+describe('stepGauge', () => {
+  it('follows the timed gauge under the ceiling', () => {
+    expect(
+      stepGauge(0.3, { now: 0.34, before: 0.3 }, BOOT_GAUGE_HOLD, 16),
+    ).toBe(0.34);
+  });
+
+  it('stops at what has loaded, whatever the clock says', () => {
+    expect(
+      stepGauge(
+        BOOT_GAUGE_UNLOADED,
+        { now: 0.85, before: 0.84 },
+        BOOT_GAUGE_UNLOADED,
+        16,
+      ),
+    ).toBe(BOOT_GAUGE_UNLOADED);
+  });
+
+  it('catches up smoothly once the ceiling lifts', () => {
+    const next = stepGauge(
+      BOOT_GAUGE_UNLOADED,
+      { now: 0.85, before: 0.84 },
+      BOOT_GAUGE_HOLD,
+      90,
+    );
+    expect(next).toBeCloseTo(BOOT_GAUGE_UNLOADED + 90 / BOOT_GAUGE_CATCH_UP_MS);
+    expect(next).toBeLessThan(0.85);
+  });
+
+  it('never goes back', () => {
+    expect(
+      stepGauge(0.7, { now: 0.5, before: 0.49 }, BOOT_GAUGE_HOLD, 16),
+    ).toBe(0.7);
   });
 });
 

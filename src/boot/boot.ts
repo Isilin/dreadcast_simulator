@@ -1,7 +1,12 @@
-import { APP_READY_ATTRIBUTE, APP_READY_EVENT } from './app-ready';
+import {
+  APP_LOADED_ATTRIBUTE,
+  APP_READY_ATTRIBUTE,
+  APP_READY_EVENT,
+} from './app-ready';
 import { startRain } from './boot.rain';
 import {
   BOOT_GAUGE_HOLD,
+  BOOT_GAUGE_UNLOADED,
   BOOT_TIMELINE,
   BOOT_TIMELINE_REDUCED,
   BOOT_TIMELINE_SHORT,
@@ -11,6 +16,7 @@ import {
   lineStart,
   phaseProgress,
   remainingBootTime,
+  stepGauge,
 } from './boot.rules';
 
 /**
@@ -114,6 +120,9 @@ const boot = (): void => {
 
   let leavingAt: number | null = null;
   let gaugeAtLeave = 0;
+  // The gauge as shown: timed, but never past what has really loaded.
+  let shownGauge = 0;
+  let lastFrame = 0;
   let frame = 0;
   let lastCode = '';
   let lastPercent = -1;
@@ -143,9 +152,23 @@ const boot = (): void => {
 
     const closed =
       leavingAt === null ? 0 : phaseProgress(now, leavingAt, GAUGE_CLOSE_MS);
+    if (leavingAt === null) {
+      shownGauge = stepGauge(
+        shownGauge,
+        {
+          now: bootGauge(now, timeline),
+          before: bootGauge(lastFrame, timeline),
+        },
+        root.hasAttribute(APP_LOADED_ATTRIBUTE)
+          ? BOOT_GAUGE_HOLD
+          : BOOT_GAUGE_UNLOADED,
+        now - lastFrame,
+      );
+    }
+    lastFrame = now;
     const gauge =
       leavingAt === null
-        ? bootGauge(now, timeline)
+        ? shownGauge
         : gaugeAtLeave + (1 - gaugeAtLeave) * closed;
     const rounded = Math.round(gauge * 100);
     if (percent && closed === 1) {
@@ -194,7 +217,7 @@ const boot = (): void => {
     document.removeEventListener(APP_READY_EVENT, onReady);
 
     const now = performance.now();
-    gaugeAtLeave = Math.min(bootGauge(now, timeline), BOOT_GAUGE_HOLD);
+    gaugeAtLeave = shownGauge;
     leavingAt = now;
     if (skipped) screen.dataset.exit = 'skip';
     // The workbench takes the pointer back at once.
