@@ -63,10 +63,15 @@ interface Line {
 
 const readLines = (screen: HTMLElement): Line[] =>
   [...screen.querySelectorAll<HTMLElement>('.boot__line')].map((line) => {
-    // The text waits in data-text, so no full line shows before it decodes.
+    // The text waits in data-text, so no full line shows before it decodes;
+    // boot.css lays it out unseen, holding the label's final size, and the
+    // decoding text is written over it.
     const label = line.querySelector<HTMLElement>('.boot__label')!;
+    const decoding = document.createElement('span');
+    decoding.className = 'boot__text';
+    label.append(decoding);
     return {
-      label,
+      label: decoding,
       text: label.dataset.text ?? '',
       leader: line.querySelector<HTMLElement>('.boot__leader')!,
       status: line.querySelector<HTMLElement>('.boot__status')!,
@@ -201,6 +206,11 @@ const boot = (): void => {
     stopRain();
     screen.remove();
     root.removeAttribute('data-boot');
+    // The browser bar takes the app's colour back (set by index.html).
+    const bar = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"][data-app-color]',
+    );
+    if (bar) bar.content = bar.dataset.appColor ?? bar.content;
   };
 
   /**

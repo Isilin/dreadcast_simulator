@@ -76,6 +76,12 @@
             localStorage.setItem('dreadcast.boot.day.v1', today);
           }
           root.setAttribute('data-boot', mode);
+          // The mobile browser bar matches the film until the screen leaves.
+          var bar = document.querySelector('meta[name="theme-color"]');
+          if (bar) {
+            bar.setAttribute('data-app-color', bar.content);
+            bar.content = '#090a06';
+          }
         } catch (e) {}
       })();
     </script>

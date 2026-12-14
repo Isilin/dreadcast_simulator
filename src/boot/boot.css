@@ -137,6 +137,7 @@
 
 .boot__hud {
   display: flex;
+  white-space: nowrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-4);
@@ -166,9 +167,11 @@
   list-style: none;
 }
 
+/* A label too long for the screen wraps; its leader and status stay on its
+   last line. */
 .boot__line {
   display: flex;
-  align-items: baseline;
+  align-items: last baseline;
   min-width: 0;
 }
 
@@ -178,12 +181,24 @@
   color: var(--boot-ink-faint);
 }
 
+/* The full text, unseen, and the decoding text over it in the same cell:
+   the label has its final size from the first frame, nothing moves. */
 .boot__label {
+  display: grid;
   flex: 0 1 auto;
   min-width: 0;
-  overflow: hidden;
   color: var(--boot-ink);
-  white-space: pre;
+  white-space: pre-wrap;
+}
+
+.boot__label::before {
+  grid-area: 1 / 1;
+  content: attr(data-text);
+  visibility: hidden;
+}
+
+.boot__text {
+  grid-area: 1 / 1;
 }
 
 .boot__leader {
@@ -403,6 +418,31 @@
   .boot__leader {
     min-width: 1ch;
     margin-inline: var(--space-1);
+  }
+}
+
+/* Below 400px the longest labels wrap, and a leader would start after
+   their widest line, far from the last word: the status alone closes the
+   line, flush right. */
+@media (max-width: 399px) {
+  .boot__label {
+    flex: 1 1 auto;
+  }
+
+  .boot__leader {
+    display: none;
+  }
+
+  .boot__status {
+    margin-inline-start: var(--space-3);
+  }
+}
+
+/* The smallest phones: the header keeps its one line by tightening. */
+@media (max-width: 359px) {
+  .boot__hud {
+    gap: var(--space-2);
+    letter-spacing: 0.06em;
   }
 }
 
