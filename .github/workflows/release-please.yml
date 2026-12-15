@@ -2,7 +2,10 @@ name: 'Release Please'
 
 # Gitflow: feature PRs are squash-merged into `develop`; `main` only ever
 # holds released commits. Merging the release PR on `develop` tags the
-# version, then `main` is fast-forwarded to that exact commit.
+# version, then `main` is fast-forwarded to that exact commit and the image
+# is deployed on forge.
+#
+# Off until the repository variable RELEASES_ENABLED is "true".
 on:
   push:
     branches:
@@ -15,6 +18,7 @@ concurrency:
 
 jobs:
   release-please:
+    if: vars.RELEASES_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
