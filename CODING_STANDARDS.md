@@ -408,10 +408,25 @@ server/
 
 ### Commit Standards
 
-- Use conventional commit messages
-- Keep commits atomic and focused
-- Write clear, descriptive commit messages
-- Squash feature commits before merging
+- PRs are squash-merged into `develop`: the **PR title** becomes the commit
+  message, so it must be a conventional commit in English (`feat: …`,
+  `fix: …`, `perf: …`, `feat!: …` for a breaking change). The `PR title`
+  workflow checks it. Commits inside the branch are free-form.
+- `chore:`, `ci:`, `docs:`, `test:`, `refactor:` and `build:` stay out of the
+  CHANGELOG.
+
+### Releases
+
+- release-please keeps a release PR open on `develop`, built from the PR
+  titles. Merging it tags `vX.Y.Z`, publishes the GitHub release,
+  fast-forwards `main` to that commit and deploys it on forge.
+- Never push or merge into `main`: the release workflow is its only writer.
+  No PR from `main` back into `develop` is ever needed.
+- Urgent fix: a `fix:` PR into `develop`, then merge the release PR.
+- Roll back: Actions > Deploy prod > Run workflow with the previous tag.
+  Migrations only go forward: keep them compatible with the previous release.
+- Releases stay off until the repository variable `RELEASES_ENABLED` is
+  `true`.
 
 ### Branch Naming
 
