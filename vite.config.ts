@@ -2,7 +2,56 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { configDefaults, defineConfig, lazyPlugins } from 'vite-plus';
+import {
+  build,
+  configDefaults,
+  defineConfig,
+  lazyPlugins,
+  type Plugin,
+} from 'vite-plus';
+
+const BOOT_SCRIPT_TAG =
+  '<script type="module" src="/src/boot/boot.ts"></script>';
+
+/**
+ * In the build, the connection screen's script (src/boot) is bundled on its
+ * own and inlined in index.html: it runs as the page parses, so the sequence
+ * and its skip never wait for the app bundle and its preloads.
+ */
+const inlineBootScreen = (): Plugin => ({
+  name: 'dreadcast:inline-boot-screen',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'pre',
+    async handler(html) {
+      if (!html.includes(BOOT_SCRIPT_TAG)) {
+        throw new Error(`index.html lost its boot script: ${BOOT_SCRIPT_TAG}`);
+      }
+      const result = await build({
+        configFile: false,
+        logLevel: 'warn',
+        build: {
+          write: false,
+          minify: true,
+          lib: {
+            entry: path.resolve(import.meta.dirname, 'src/boot/boot.ts'),
+            formats: ['iife'],
+            name: 'dreadcastBoot',
+          },
+        },
+      });
+      const outputs = Array.isArray(result) ? result : [result];
+      const chunk = outputs
+        .flatMap((output) => ('output' in output ? output.output : []))
+        .find((file) => file.type === 'chunk');
+      if (!chunk || chunk.type !== 'chunk') {
+        throw new Error('The boot screen script did not build.');
+      }
+      const code = chunk.code.replaceAll('</script', '<\\/script');
+      return html.replace(BOOT_SCRIPT_TAG, () => `<script>${code}</script>`);
+    },
+  },
+});
 
 // https://viteplus.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -150,6 +199,7 @@ export default defineConfig(({ mode }) => ({
       autoCodeSplitting: true,
     }),
     react({ tsDecorators: true }),
+    inlineBootScreen(),
     ...(mode === 'analyze'
       ? [
           visualizer({

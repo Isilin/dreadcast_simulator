@@ -1,0 +1,577 @@
+/*
+ * Grid connection screen (index.html, #boot; sequence in boot.ts, rain in
+ * boot.rain.ts). Avalon × Matrix: a sepia phosphor terminal over sparse
+ * digital rain, film grain and scanlines. Four lines decode, the gauge holds
+ * at 90 % until the app has mounted; then the terminal fades, the workbench
+ * shows through in sepia, and its colour returns.
+ *
+ * The screen keeps its own palette in both themes: it is the world before
+ * the workbench, which only takes its colours (and its theme) as it ends.
+ * Plain CSS linked from index.html, so it paints before any script.
+ */
+
+.boot {
+  --boot-bg: #090a06;
+  --boot-ink: #ddd6b4;
+  --boot-ink-dim: #a29c80;
+  /* Small text that may stay quiet: 5.6:1 on the film, 4.7:1 over a lit
+     glyph of the rain. */
+  --boot-ink-quiet: #8e8972;
+  /* Ornament only (leaders, viewfinder marks), never text to read. */
+  --boot-ink-faint: #5f5c49;
+  --boot-rule: #2f2f24;
+  --boot-phosphor: #a9c98c;
+  --boot-rain-lead: #cfe8b0;
+  --boot-rain-trail: #a49d7e;
+
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) + 1);
+  overflow: hidden;
+  color: var(--boot-ink-dim);
+  font: 400 var(--type-body) / 1.75 var(--font-data);
+  font-variant-numeric: tabular-nums;
+  /* Should its script never run, the screen still steps aside (boot.ts
+     gives up at 20 s itself). */
+  animation: boot-failsafe 1ms 25s forwards;
+}
+
+:root[data-boot] .boot {
+  display: block;
+}
+
+.boot[data-hold] {
+  animation: none;
+}
+
+.boot[data-state='leaving'] {
+  pointer-events: none;
+}
+
+/* ---- Field: black film, rain, vignette, scanlines --------------------- */
+
+.boot__field {
+  position: absolute;
+  inset: 0;
+  background: var(--boot-bg);
+}
+
+.boot__rain {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  /* Capped on very wide screens, its sides fading into the film. */
+  width: min(100%, 1600px);
+  height: 100%;
+  translate: -50% 0;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+  opacity: 0.85;
+  animation: boot-rise 900ms ease-out both;
+}
+
+/* A dark pocket behind the readout, darker edges: the eye goes to the text. */
+.boot__field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 40rem 17rem at 50% 47%,
+      color-mix(in srgb, var(--boot-bg) 94%, transparent) 0%,
+      color-mix(in srgb, var(--boot-bg) 72%, transparent) 50%,
+      transparent 100%
+    ),
+    radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 55%) 100%);
+}
+
+.boot__field::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 24%) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* ---- Readout ---------------------------------------------------------- */
+
+.boot__readout {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  display: grid;
+  gap: var(--space-4);
+  width: min(40rem, 100% - 2 * var(--space-5));
+  padding: var(--space-5) var(--space-6);
+  translate: -50% -50%;
+  /* Corner marks of a viewfinder, drawn in the faint ink. */
+  background:
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) top left /
+      14px 1px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) top left / 1px
+      14px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) top right /
+      14px 1px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) top right /
+      1px 14px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) bottom left /
+      14px 1px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) bottom left /
+      1px 14px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) bottom right /
+      14px 1px,
+    linear-gradient(var(--boot-ink-faint), var(--boot-ink-faint)) bottom right /
+      1px 14px;
+  background-repeat: no-repeat;
+  /* Film behind the text: no glyph of the rain crosses the readout. */
+  background-color: color-mix(in srgb, var(--boot-bg) 90%, transparent);
+  box-shadow: 0 0 48px 32px color-mix(in srgb, var(--boot-bg) 90%, transparent);
+  animation: boot-rise 600ms ease-out both;
+}
+
+.boot__hud {
+  display: flex;
+  white-space: nowrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--boot-rule);
+  color: var(--boot-ink-dim);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* The one display line of the screen: the name, as in the header. */
+.boot__brand strong {
+  margin-inline-end: var(--space-1);
+  color: var(--boot-ink);
+  font: 700 18px / 1 var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.boot__lines {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A label too long for the screen wraps; its leader and status stay on its
+   last line. */
+.boot__line {
+  display: flex;
+  align-items: last baseline;
+  min-width: 0;
+}
+
+.boot__addr {
+  flex: none;
+  margin-inline-end: var(--space-4);
+  color: var(--boot-ink-quiet);
+}
+
+/* The full text, unseen, and the decoding text over it in the same cell:
+   the label has its final size from the first frame, nothing moves. */
+.boot__label {
+  display: grid;
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--boot-ink);
+  white-space: pre-wrap;
+}
+
+.boot__label::before {
+  grid-area: 1 / 1;
+  content: attr(data-text);
+  visibility: hidden;
+}
+
+.boot__text {
+  grid-area: 1 / 1;
+}
+
+.boot__leader {
+  --reveal: 0;
+
+  /* Fills what the label leaves, never takes from it. */
+  flex: 1 1 0;
+  min-width: 3ch;
+  margin-inline: var(--space-3);
+  overflow: hidden;
+  color: var(--boot-ink-faint);
+  white-space: nowrap;
+  clip-path: inset(0 calc((1 - var(--reveal)) * 100%) 0 0);
+}
+
+.boot__leader::before {
+  content: '................................................................';
+  letter-spacing: 0.3em;
+}
+
+.boot__status {
+  flex: none;
+  color: var(--boot-phosphor);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+}
+
+.boot__status.is-on {
+  animation: boot-flicker 220ms linear both;
+}
+
+/* The last line has no verdict yet: it reports the load as it runs. */
+.boot__status--pct {
+  min-width: 5ch;
+  color: var(--boot-ink);
+  letter-spacing: 0;
+  text-align: end;
+}
+
+/* Loaded: the gauge closed, the line reads OK like the others (a keyframes
+   name of its own, so the flicker plays again). */
+.boot__status--pct.is-done {
+  color: var(--boot-phosphor);
+  letter-spacing: 0.12em;
+  animation: boot-verdict 220ms linear both;
+}
+
+/* No app after 7 s: one more line, in the dim ink, while the screen waits. */
+.boot__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  /* One line kept, so nothing moves when the hint or the slow line shows. */
+  min-height: calc(var(--type-caption) * 1.75);
+  margin-top: var(--space-2);
+  font-size: var(--type-caption);
+}
+
+.boot__slow {
+  display: none;
+  margin: 0;
+  color: var(--boot-ink-dim);
+}
+
+/* How to skip: told after a second, quietly, at the end of the line. Not
+   on the short reconnection, gone before it could be read. */
+.boot__skip {
+  margin: 0 0 0 auto;
+  color: var(--boot-ink-dim);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  animation: boot-rise 400ms ease-out 1s both;
+}
+
+:root[data-boot='short'] .boot__skip,
+.boot__skip-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .boot__skip-fine {
+    display: none;
+  }
+
+  .boot__skip-touch {
+    display: inline;
+  }
+}
+
+.boot[data-slow] .boot__slow {
+  display: block;
+  animation: boot-flicker 220ms linear both;
+}
+
+.boot__bar {
+  height: 1px;
+  background: var(--boot-rule);
+}
+
+.boot__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--boot-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* ---- Film grain, over everything, the workbench included at the end --- */
+
+/* One noise tile (180px) of margin around the screen, enough for the jumps
+   below: a layer barely larger than the screen, moved by the compositor. */
+.boot__grain {
+  position: absolute;
+  inset: -180px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.86 0 0 0 0 0.82 0 0 0 0 0.68 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.11;
+  pointer-events: none;
+  animation: boot-grain 420ms steps(1) infinite;
+}
+
+/* ---- Into colour ------------------------------------------------------ */
+
+/* The exit runs in phases, never two images at once: the readout holds on
+   its last OK, recedes, then the film fades on the workbench graded in
+   sepia, and the sepia lifts. A skip drops the hold. */
+.boot {
+  --boot-hold: 360ms;
+  --boot-out: 260ms;
+  --boot-field-at: 240ms;
+  --boot-field: 440ms;
+  --boot-grade-at: 520ms;
+  --boot-grade: 480ms;
+  --boot-grain-at: 480ms;
+  --boot-grain: 480ms;
+}
+
+/* The short reconnection (data-boot="short", once the full readout has
+   played today): the same film, faster in and out, gone within 0.8 s. */
+:root[data-boot='short'] .boot {
+  --boot-hold: 60ms;
+  --boot-out: 150ms;
+  --boot-field-at: 120ms;
+  --boot-field: 220ms;
+  --boot-grade-at: 180ms;
+  --boot-grade: 200ms;
+  --boot-grain-at: 160ms;
+  --boot-grain: 200ms;
+}
+
+:root[data-boot='short'] .boot__rain,
+:root[data-boot='short'] .boot__readout {
+  animation-duration: 200ms;
+}
+
+.boot[data-exit='skip'] {
+  --boot-hold: 0ms;
+}
+
+/* Under the film: grades the workbench in sepia once the film has faded. */
+.boot__grade {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.boot[data-state='leaving'] .boot__readout {
+  animation: boot-recede var(--boot-out) cubic-bezier(0.4, 0, 1, 1)
+    var(--boot-hold) both;
+}
+
+.boot[data-state='leaving'] .boot__field {
+  animation: boot-fade var(--boot-field) cubic-bezier(0.4, 0, 0.2, 1)
+    calc(var(--boot-hold) + var(--boot-field-at)) both;
+}
+
+.boot[data-state='leaving'] .boot__grade {
+  display: block;
+  backdrop-filter: sepia(0.92) saturate(0.55) contrast(1.06) brightness(0.9);
+  animation: boot-fade var(--boot-grade) cubic-bezier(0.4, 0, 0.2, 1)
+    calc(var(--boot-hold) + var(--boot-grade-at)) both;
+}
+
+/* On the light workbench the dark grade turns khaki: a paper sepia. */
+:root[data-theme='light'] .boot[data-state='leaving'] .boot__grade {
+  backdrop-filter: sepia(0.7) saturate(0.85) contrast(1.02);
+}
+
+.boot[data-state='leaving'] .boot__grain {
+  animation:
+    boot-grain 420ms steps(1) infinite,
+    boot-fade var(--boot-grain) ease-out
+      calc(var(--boot-hold) + var(--boot-grain-at)) both;
+}
+
+@media (max-width: 560px) {
+  .boot {
+    font-size: var(--type-caption);
+  }
+
+  .boot__readout {
+    width: calc(100% - 2 * var(--space-3));
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .boot__addr {
+    display: none;
+  }
+
+  .boot__leader {
+    min-width: 1ch;
+    margin-inline: var(--space-1);
+  }
+}
+
+/* Below 400px the longest labels wrap, and a leader would start after
+   their widest line, far from the last word: the status alone closes the
+   line, flush right. */
+@media (max-width: 399px) {
+  .boot__label {
+    flex: 1 1 auto;
+  }
+
+  .boot__leader {
+    display: none;
+  }
+
+  .boot__status {
+    margin-inline-start: var(--space-3);
+  }
+}
+
+/* The smallest phones: the header keeps its one line by tightening. */
+@media (max-width: 359px) {
+  .boot__hud {
+    gap: var(--space-2);
+    letter-spacing: 0.06em;
+  }
+}
+
+/* Without movement: no rain, no grain, the lines appear whole (boot.ts),
+   and the film dissolves straight to the workbench in colour. */
+@media (prefers-reduced-motion: reduce) {
+  .boot__rain,
+  .boot__grain {
+    display: none;
+  }
+
+  /* Statuses appear without flickering: shown outright, the flicker no
+     longer being there to bring them in. */
+  .boot__status.is-on,
+  .boot__status--pct.is-done,
+  .boot[data-slow] .boot__slow {
+    opacity: 1;
+    animation: none;
+  }
+
+  .boot[data-state='leaving'] .boot__readout,
+  .boot[data-state='leaving'] .boot__field {
+    animation: boot-fade 240ms ease-out var(--boot-hold) both !important;
+  }
+
+  .boot[data-state='leaving'] .boot__grade {
+    display: none;
+  }
+}
+
+@keyframes boot-rise {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes boot-flicker {
+  0% {
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  45% {
+    opacity: 0.25;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+/* The same flicker, under another name so it plays again on the last line. */
+@keyframes boot-verdict {
+  0% {
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  45% {
+    opacity: 0.25;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes boot-recede {
+  to {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+@keyframes boot-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes boot-grain {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  17% {
+    transform: translate(-126px, 72px);
+  }
+
+  33% {
+    transform: translate(90px, -144px);
+  }
+
+  50% {
+    transform: translate(-54px, 162px);
+  }
+
+  67% {
+    transform: translate(144px, 36px);
+  }
+
+  83% {
+    transform: translate(-162px, -90px);
+  }
+}
+
+@keyframes boot-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
