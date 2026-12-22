@@ -23,7 +23,7 @@ jobs:
       # and the Docker image. The app lives at the repository root
       # (package.json, pnpm-lock.yaml): this also installs its dependencies.
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@v1.22.1
+        uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: '26'
           cache: true
