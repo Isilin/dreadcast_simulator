@@ -4,6 +4,8 @@ import {
   STAT_GROUPS,
   buildStatSheet,
   computeBaseStats,
+  describeFoldedLines,
+  isFoldableLine,
 } from './stat-sheet.rules';
 
 import { StatValues, type Stat } from '@/domain';
@@ -98,5 +100,70 @@ describe('stat groups', () => {
         ({ id }) => id === 'vitality',
       )?.label,
     ).toBe('Condition');
+  });
+});
+
+describe('dive group', () => {
+  const diveOf = (total: number, base: number) =>
+    buildStatSheet(statsOf({ computing: total }), statsOf({ computing: base }))
+      .find(({ id }) => id === 'dive')
+      ?.lines.map((line) => [line.label, line.base, line.bonus, line.total]);
+
+  it('reads the storage on the total and the CPU on the natural computing', () => {
+    expect(diveOf(320, 190)).toEqual([
+      ['Stockage', 3, 3, 6],
+      ['CPU', 2, 0, 2],
+    ]);
+  });
+
+  it('gives no CPU to a computing that comes from the equipment', () => {
+    expect(diveOf(260, 140)).toEqual([
+      ['Stockage', 0, 5, 5],
+      ['CPU', 0, 0, 0],
+    ]);
+  });
+});
+
+describe('folded lines', () => {
+  const linesOf = (
+    id: string,
+    totals: Partial<Record<Stat, number>>,
+    littleUsed: Parameters<typeof buildStatSheet>[2],
+  ) =>
+    buildStatSheet(statsOf(totals), statsOf({}), littleUsed).find(
+      (group) => group.id === id,
+    )?.lines ?? [];
+
+  it('folds the zeros, but not those of a diver', () => {
+    expect(linesOf('combat', {}, new Set()).every(isFoldableLine)).toBe(true);
+    expect(linesOf('dive', {}, new Set()).some(isFoldableLine)).toBe(false);
+  });
+
+  it('folds what does not matter to the build, and says it is not at zero', () => {
+    const lines = linesOf(
+      'combat',
+      { hitDamages: 0.1, cacDamage: 0.05 },
+      new Set(['cacDamage']),
+    );
+
+    expect(
+      lines.filter((line) => !isFoldableLine(line)).map(({ stat }) => stat),
+    ).toEqual(['hitDamages']);
+    expect(describeFoldedLines(lines)).toBe('7 autres peu utiles à ce build');
+  });
+
+  it('says how many lines are at zero', () => {
+    const dive = new Set(['diveStorage', 'diveCpu'] as const);
+
+    expect(describeFoldedLines(linesOf('combat', {}, new Set()))).toBe(
+      'Aucun bonus (8 lignes à 0)',
+    );
+    expect(
+      describeFoldedLines(linesOf('combat', { hitDamages: 0.1 }, new Set())),
+    ).toBe('7 autres à 0');
+    expect(describeFoldedLines(linesOf('dive', {}, dive))).toBe('2 lignes à 0');
+    expect(describeFoldedLines(linesOf('dive', { computing: 160 }, dive))).toBe(
+      '2 lignes peu utiles à ce build',
+    );
   });
 });

@@ -1,9 +1,7 @@
-import type { SpecializationWeapons } from './specialization.rules';
-
 import { ItemSpotValue, type Stat } from '@/domain';
 import { boostDrug, DEFAULT_DRUG_BOOST, type Drug } from '@/feature/drug';
 import type { Implant } from '@/feature/implant';
-import { isHealWeapon, type Item, type ItemsState } from '@/feature/item';
+import type { Item, ItemsState } from '@/feature/item';
 import type { Kit, KitsState } from '@/feature/kit';
 import {
   restoreItems,
@@ -90,18 +88,4 @@ export const findMissingSnapshotIds = (
       : [];
 
   return [...new Set([...missingItems, ...missingKits, ...missingDrug])];
-};
-
-/**
- * Weapons held in the arms, as used by the specialization detection.
- */
-export const getWeaponSummary = (items: ItemsState): SpecializationWeapons => {
-  const weapons = [items.leftArm, items.rightArm].filter(
-    (item): item is Item => item !== null,
-  );
-
-  return {
-    types: weapons.map((item) => item.type),
-    hasHealWeapon: weapons.some((item) => isHealWeapon(item)),
-  };
 };

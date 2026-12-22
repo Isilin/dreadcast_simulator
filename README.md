@@ -18,7 +18,7 @@ Tout se passe sur un seul écran : le catalogue à gauche (équipement, drogues,
 - **Drogue** : activez une drogue et ses effets secondaires.
 - **Titres** : cochez les titres débloqués par votre personnage.
 - **Prérequis** : un objet ou un kit dont les conditions ne sont pas remplies (statistiques, titre, implant, race) est signalé.
-- **Statistiques** : attributs, vitalité et combat, recalculés à chaque modification, avec pour chacun la base (race et implants, celle des prérequis), le bonus de l'équipement, des kits et de la drogue, et le total ; chaque modification affiche l'écart sur les statistiques touchées.
+- **Statistiques** : attributs, vitalité, combat et plongée (classes de stockage et classes actives, selon l'informatique), recalculés à chaque modification, avec pour chacun la base (race et implants, celle des prérequis), le bonus de l'équipement, des kits et de la drogue, et le total ; chaque modification affiche l'écart sur les statistiques touchées. Les lignes peu utiles au type de build (la plongée d'un tireur, par exemple) sont repliées.
 
 | Catalogue et filtres                                   | Gestion des kits                              | Implants                                        |
 | ------------------------------------------------------ | --------------------------------------------- | ----------------------------------------------- |

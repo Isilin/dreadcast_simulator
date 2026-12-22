@@ -1,7 +1,22 @@
-import type { Specialization } from './community.types';
+import {
+  computeDiveCpu,
+  computeDiveStorage,
+  DiveStatValues,
+  type SheetStat,
+} from './dive.rules';
 
-import { SkillValues, type Skill, type Stat } from '@/domain';
-import type { ItemType } from '@/feature/item';
+import {
+  SkillValues,
+  type Skill,
+  type Specialization,
+  type Stat,
+} from '@/domain';
+import {
+  isHealWeapon,
+  type Item,
+  type ItemsState,
+  type ItemType,
+} from '@/feature/item';
 
 /** Below this total skill gain, a build has no marked specialization. */
 const MIN_TOTAL_SCORE = 30;
@@ -36,6 +51,20 @@ export interface SpecializationDetection {
 
 const MELEE_TYPES: readonly ItemType[] = ['1handMelee', '2handsMelee'];
 const SHOT_TYPES: readonly ItemType[] = ['1handShot', '2handsShot'];
+
+/**
+ * Weapons held in the arms, as used by the specialization detection.
+ */
+export const getWeaponSummary = (items: ItemsState): SpecializationWeapons => {
+  const weapons = [items.leftArm, items.rightArm].filter(
+    (item): item is Item => item !== null,
+  );
+
+  return {
+    types: weapons.map((item) => item.type),
+    hasHealWeapon: weapons.some((item) => isHealWeapon(item)),
+  };
+};
 
 const positive = (value: number) => (value > 0 ? value : 0);
 
@@ -104,4 +133,75 @@ export const detectSpecialization = ({
   }
 
   return { code: best[0], scores };
+};
+
+/**
+ * Stats only some builds care about. The attributes, the health and the like
+ * matter to all of them (prerequisites) and are not listed.
+ */
+const SPECIALIZED_STATS: ReadonlyArray<{
+  stats: readonly SheetStat[];
+  usefulTo: readonly Specialization[];
+}> = [
+  {
+    stats: ['cacDamage', 'criticalCacChance', 'criticalCacDamage'],
+    usefulTo: ['combattant_cac'],
+  },
+  { stats: ['hitDamages', 'criticalHitDamage'], usefulTo: ['tireur'] },
+  {
+    stats: ['hitRating', 'raceDamage'],
+    usefulTo: ['combattant_cac', 'tireur'],
+  },
+  { stats: ['teamHeal'], usefulTo: ['medecin', 'soutien'] },
+  { stats: DiveStatValues, usefulTo: ['informaticien'] },
+];
+
+/** A specialization this close to the best score counts as well. */
+const SECONDARY_SCORE_SHARE = 0.5;
+
+export interface LittleUsedStatsInput extends DetectSpecializationInput {
+  /** Computing from the race and the implants alone. */
+  naturalComputing: number;
+}
+
+/**
+ * Stats that do not matter to a build, from its specialization, the ones it
+ * comes close to and the weapon it holds. A build without a marked
+ * specialization keeps them all, except the dive ones until it has a class.
+ */
+export const getLittleUsedStats = ({
+  naturalComputing,
+  ...input
+}: LittleUsedStatsInput): ReadonlySet<SheetStat> => {
+  const { code, scores } = detectSpecialization(input);
+
+  if (code === 'polyvalent') {
+    const canDive =
+      computeDiveStorage(input.stats.computing) > 0 ||
+      computeDiveCpu(naturalComputing) > 0;
+    return new Set(canDive ? [] : DiveStatValues);
+  }
+
+  const useful = new Set<Specialization>([code]);
+  const best = Math.max(...Object.values(scores));
+  (Object.keys(scores) as Array<keyof typeof scores>).forEach((key) => {
+    if (best > 0 && scores[key] >= best * SECONDARY_SCORE_SHARE) {
+      useful.add(key);
+    }
+  });
+  // A tank or a stealth build fights with what it holds; a heal weapon is
+  // melee or shot by its type only.
+  const { types, hasHealWeapon } = input.weapons;
+  if (!hasHealWeapon) {
+    if (types.some((type) => MELEE_TYPES.includes(type))) {
+      useful.add('combattant_cac');
+    }
+    if (types.some((type) => SHOT_TYPES.includes(type))) useful.add('tireur');
+  }
+
+  return new Set(
+    SPECIALIZED_STATS.filter(
+      ({ usefulTo }) => !usefulTo.some((name) => useful.has(name)),
+    ).flatMap(({ stats }) => stats),
+  );
 };

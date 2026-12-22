@@ -474,7 +474,7 @@ La lecture rapide d'un objet : une rangée de micro-pastilles (« FOR +8 », « 
 
 ### Bande de statistiques (signature)
 
-Les statistiques du build restent sous les yeux : des groupes nommés par un libellé cyan, chacun une grille de cellules de 76px minimum (abréviation en Caption grise, valeur en UI strong tabulaire). Quand une valeur change, elle bat une fois (900ms) et son écart flotte à côté, en vert ou en rouge sur un fond teinté à 16 %, pendant 1,8s avant de s'effacer. Les lignes à zéro se replient derrière une seule ligne discrète de 24px (« 2 autres à 0 ») qui les déplie ; un groupe entièrement à zéro le dit en une phrase. Sur téléphone, la barre collante du catalogue reprend le dernier changement : nom de l'objet en UI strong, puis ses plus grands écarts en vert et rouge.
+Les statistiques du build restent sous les yeux : des groupes nommés par un libellé cyan, chacun une grille de cellules de 76px minimum (abréviation en Caption grise, valeur en UI strong tabulaire). Quand une valeur change, elle bat une fois (900ms) et son écart flotte à côté, en vert ou en rouge sur un fond teinté à 16 %, pendant 1,8s avant de s'effacer. Les lignes à zéro, et celles qui comptent peu pour la spécialisation détectée (la plongée d'un tireur, le CaC d'un informaticien), se replient derrière une seule ligne discrète de 24px par groupe (« 2 autres à 0 », « 2 lignes peu utiles à ce build ») qui les déplie ; un groupe entièrement à zéro le dit en une phrase. La bande compacte ne montre la plongée qu'aux builds concernés. Sur téléphone, la barre collante du catalogue reprend le dernier changement : nom de l'objet en UI strong, puis ses plus grands écarts en vert et rouge.
 
 ### Onglets de builds
 

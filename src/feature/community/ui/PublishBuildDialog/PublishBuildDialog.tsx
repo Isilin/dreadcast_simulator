@@ -6,8 +6,6 @@ import {
   buildPublishPayload,
   buildRefreshPayload,
   DESCRIPTION_MAX_LENGTH,
-  detectSpecialization,
-  getWeaponSummary,
   SPECIALIZATION_LABELS,
   SpecializationValues,
   TITLE_MAX_LENGTH,
@@ -23,6 +21,7 @@ import { ItemSpotValue } from '@/domain';
 import { useItemsState } from '@/feature/item';
 import type { useBuildPersistence } from '@/feature/persistence';
 import { useRaceStats } from '@/feature/profile';
+import { detectSpecialization, getWeaponSummary } from '@/feature/stats';
 import { useSuitSelector } from '@/feature/suit';
 import { Modal } from '@/ui';
 import Routes from '@/utils/routes';

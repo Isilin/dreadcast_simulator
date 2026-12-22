@@ -1,7 +1,12 @@
-import { useStatChanges, useStatSheet } from '../../model';
+import {
+  formatSheetChange,
+  formatSheetValue,
+  isDiveStat,
+  isFoldableLine,
+  useStatChanges,
+  useStatSheet,
+} from '../../model';
 import styles from './StatStrip.module.css';
-
-import { formatStatChange, formatStatValue } from '@/domain';
 
 interface StatStripProps {
   /** Build on screen: opening another one is not an edit to highlight. */
@@ -24,15 +29,26 @@ export const StatStrip = ({ buildKey }: StatStripProps) => {
           // Zeros said nothing (eight combat bonuses, "ÉTAT 0 · VIT 0"): only
           // the lines the build has, or a line saying there are none. The
           // attributes stay whole, the eight of them every character has.
+          // What does not matter to the build stays in the full sheet.
           const lines =
             group.id === 'attributes'
               ? group.lines
-              : group.lines.filter((line) => line.total !== 0);
+              : group.lines.filter(
+                  (line) =>
+                    !isFoldableLine(line) &&
+                    (line.total !== 0 || isDiveStat(line.stat)),
+                );
+          // Not a diver: nothing to say, not even that there is nothing.
+          if (group.id === 'dive' && lines.length === 0) return null;
           return (
             <div key={group.id} className={styles.group}>
               <span className={styles.groupName}>{group.label}</span>
               {lines.length === 0 ? (
-                <p className={styles.none}>Aucun bonus</p>
+                <p className={styles.none}>
+                  {group.lines.some((line) => line.total !== 0)
+                    ? 'Aucun bonus utile à ce build'
+                    : 'Aucun bonus'}
+                </p>
               ) : (
                 <dl className={styles.cells}>
                   {lines.map((line) => {
@@ -66,14 +82,14 @@ export const StatStrip = ({ buildKey }: StatStripProps) => {
                           </span>
                         </dt>
                         <dd className={styles.value}>
-                          {formatStatValue(line.stat, line.total)}
+                          {formatSheetValue(line.stat, line.total)}
                           {change ? (
                             <span
                               key={change.id}
                               className={styles.delta}
                               aria-hidden="true"
                             >
-                              {formatStatChange(line.stat, change.delta)}
+                              {formatSheetChange(line.stat, change.delta)}
                             </span>
                           ) : null}
                         </dd>

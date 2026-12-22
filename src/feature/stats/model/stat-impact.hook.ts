@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import {
+  countChangedStats,
   diffTotals,
   summarizeImpact,
   totalsOf,
@@ -47,7 +48,7 @@ export const useEditImpact = () => {
       target: recorded.target,
       label: recorded.label,
       entries: summarizeImpact(diff, groups),
-      changedCount: Object.keys(diff).length,
+      changedCount: countChangedStats(diff),
     };
   }, [groups, recorded]);
 

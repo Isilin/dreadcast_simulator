@@ -1,10 +1,17 @@
 import { useState } from 'react';
 
-import { useStatChanges, useStatSheet, type StatChange } from '../../model';
+import {
+  describeFoldedLines,
+  formatSheetChange,
+  formatSheetValue,
+  isFoldableLine,
+  isZeroLine,
+  useStatChanges,
+  useStatSheet,
+  type StatChange,
+  type StatGroupId,
+} from '../../model';
 import styles from './StatSheet.module.css';
-
-import { formatStatChange, formatStatValue } from '@/domain';
-import { countOf } from '@/utils/french';
 
 interface StatSheetProps {
   /** Build on screen: opening another one is not an edit to highlight. */
@@ -13,18 +20,6 @@ interface StatSheetProps {
 
 const signOf = (value: number) =>
   value > 0 ? 'positive' : value < 0 ? 'negative' : undefined;
-
-interface SheetLine {
-  base: number;
-  bonus: number;
-  total: number;
-}
-
-/** Nothing from the race, the implants nor the equipment. */
-const isZeroLine = (line: SheetLine) =>
-  line.base === 0 && line.bonus === 0 && line.total === 0;
-
-const zeroCountOf = (lines: SheetLine[]) => lines.filter(isZeroLine).length;
 
 /** Attributes that start the highlight of a changed line. */
 const changeAttributes = (change: StatChange | undefined) =>
@@ -39,13 +34,17 @@ const changeAttributes = (change: StatChange | undefined) =>
 /**
  * Full stat sheet: one table per group, each line with its base (race and
  * implants), its bonus (equipment, kits, drug) and its total. A line moved
- * by an edit shows its difference for a moment. Lines at zero with nothing
- * to explain them fold into one row, as "Aucun bonus" does elsewhere.
+ * by an edit shows its difference for a moment. Lines at zero, and those that
+ * do not matter to the kind of build, fold into one row per group.
  */
 export const StatSheet = ({ buildKey }: StatSheetProps) => {
   const groups = useStatSheet();
   const { changes, announcement } = useStatChanges(groups, buildKey);
-  const [showsZeros, setShowsZeros] = useState(false);
+  const [openGroups, setOpenGroups] = useState<readonly StatGroupId[]>([]);
+  const toggleGroup = (id: StatGroupId) =>
+    setOpenGroups((open) =>
+      open.includes(id) ? open.filter((group) => group !== id) : [...open, id],
+    );
 
   return (
     <div className={styles.container}>
@@ -54,13 +53,14 @@ export const StatSheet = ({ buildKey }: StatSheetProps) => {
       </p>
       <div className={styles.sheet}>
         {groups.map((group) => {
+          const isOpen = openGroups.includes(group.id);
+          const foldable = group.lines.filter(isFoldableLine);
+          const visible = group.lines.filter(
+            (line) => isOpen || !isFoldableLine(line) || changes[line.stat],
+          );
           // Every line folded: the column names would head nothing, and
           // the group name takes the whole row.
-          const isFolded =
-            !showsZeros &&
-            group.lines.every(
-              (line) => isZeroLine(line) && !changes[line.stat],
-            );
+          const isFolded = visible.length === 0;
           return (
             <table key={group.id} className={styles.group}>
               <thead>
@@ -96,9 +96,8 @@ export const StatSheet = ({ buildKey }: StatSheetProps) => {
                 </tr>
               </thead>
               <tbody>
-                {group.lines.map((line) => {
+                {visible.map((line) => {
                   const change = changes[line.stat];
-                  if (!showsZeros && isZeroLine(line) && !change) return null;
                   return (
                     <tr
                       key={line.stat}
@@ -110,9 +109,10 @@ export const StatSheet = ({ buildKey }: StatSheetProps) => {
                         scope="row"
                         className={styles.label}
                         title={
-                          line.label === line.fullLabel
+                          line.hint ??
+                          (line.label === line.fullLabel
                             ? undefined
-                            : line.fullLabel
+                            : line.fullLabel)
                         }
                       >
                         {line.label}
@@ -122,39 +122,39 @@ export const StatSheet = ({ buildKey }: StatSheetProps) => {
                             className={styles.delta}
                             aria-hidden="true"
                           >
-                            {formatStatChange(line.stat, change.delta)}
+                            {formatSheetChange(line.stat, change.delta)}
                           </span>
                         ) : null}
                       </th>
                       <td className={styles.base}>
-                        {formatStatValue(line.stat, line.base)}
+                        {formatSheetValue(line.stat, line.base)}
                       </td>
                       <td
                         className={styles.bonus}
                         data-sign={signOf(line.bonus)}
                       >
-                        {formatStatChange(line.stat, line.bonus)}
+                        {formatSheetChange(line.stat, line.bonus)}
                       </td>
                       <td className={styles.total}>
-                        {formatStatValue(line.stat, line.total)}
+                        {formatSheetValue(line.stat, line.total)}
                       </td>
                     </tr>
                   );
                 })}
-                {zeroCountOf(group.lines) > 0 ? (
-                  <tr className={styles.zeros}>
+                {foldable.length > 0 ? (
+                  <tr className={styles.folded}>
                     <td colSpan={4}>
                       <button
                         type="button"
-                        className={styles.zerosToggle}
-                        aria-expanded={showsZeros}
-                        onClick={() => setShowsZeros((shows) => !shows)}
+                        className={styles.foldedToggle}
+                        aria-expanded={isOpen}
+                        onClick={() => toggleGroup(group.id)}
                       >
-                        {showsZeros
-                          ? 'Replier les lignes à 0'
-                          : zeroCountOf(group.lines) === group.lines.length
-                            ? `Aucun bonus (${group.lines.length} lignes à 0)`
-                            : `${countOf(zeroCountOf(group.lines), 'autre')} à 0`}
+                        {isOpen
+                          ? foldable.every(isZeroLine)
+                            ? 'Replier les lignes à 0'
+                            : 'Replier les lignes peu utiles'
+                          : describeFoldedLines(group.lines)}
                       </button>
                     </td>
                   </tr>
