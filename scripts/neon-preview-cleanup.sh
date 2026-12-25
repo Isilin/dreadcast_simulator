@@ -4,12 +4,14 @@
 # The integration never deletes them, and a full project makes every new
 # preview fail ("Resource provisioning failed").
 #
-#   neon-preview-cleanup.sh <git branch>  deletes preview/<git branch>
-#   neon-preview-cleanup.sh --sweep       deletes every preview/* branch whose
-#                                         Git branch no longer exists
+#   neon-preview-cleanup.sh [<deleted git branch>]
 #
-# Environment: NEON_API_KEY, NEON_PROJECT_ID, and for --sweep GITHUB_REPOSITORY
-# plus a token for `gh` (GH_TOKEN). DRY_RUN=1 only prints what would go.
+# Deletes every preview/* branch whose Git branch no longer exists. The branch
+# given counts as gone even if GitHub still lists it, as it may for a moment
+# after the deletion.
+#
+# Environment: NEON_API_KEY, NEON_PROJECT_ID, GITHUB_REPOSITORY and a token for
+# `gh` (GH_TOKEN). DRY_RUN=1 only prints what would go.
 set -euo pipefail
 # A failed API call inside $(...) must stop the script, not read as "no branch".
 shopt -s inherit_errexit
@@ -24,12 +26,10 @@ neon() {
 }
 
 # "<id>\t<name>" of the preview branches, never the default or a protected one.
-# With an argument, only the branches whose name contains it.
 preview_branches() {
   local cursor='' previous='' page
   while :; do
     local args=(--get "$api/branches" --data-urlencode 'limit=100')
-    if [ -n "${1:-}" ]; then args+=(--data-urlencode "search=$1"); fi
     if [ -n "$cursor" ]; then args+=(--data-urlencode "cursor=$cursor"); fi
     page=$(neon "${args[@]}")
     jq -r '.branches[]
@@ -54,23 +54,28 @@ delete_branch() { # <id> <name>
   echo "deleted $2"
 }
 
-if [ "${1:-}" = '--sweep' ]; then
-  live=$(gh api --paginate "repos/${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is not set}/branches" --jq '.[].name')
-  preview_branches | while IFS=$'\t' read -r id name; do
-    if grep -qxF -- "${name#preview/}" <<<"$live"; then
-      echo "kept $name"
-    else
-      delete_branch "$id" "$name"
-    fi
-  done
+deleted=${1:-}
+# The previews first, the Git branches second: a branch pushed in between is
+# then only missing from the previews, never taken for a deleted one.
+previews=$(preview_branches)
+if [ -z "$previews" ]; then
+  echo "no preview branch"
   exit 0
 fi
 
-target="preview/${1:?usage: neon-preview-cleanup.sh <git branch> | --sweep}"
-match=$(preview_branches "$target" | awk -F '\t' -v name="$target" '$2 == name')
-if [ -z "$match" ]; then
-  echo "no Neon branch named $target"
-  exit 0
+live=$(gh api --paginate "repos/${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is not set}/branches" --jq '.[].name')
+# A repository always has a branch: an empty list is an error, and would
+# otherwise delete every preview.
+if [ -z "$live" ]; then
+  echo "GitHub listed no branch: nothing deleted." >&2
+  exit 1
 fi
-IFS=$'\t' read -r id name <<<"$match"
-delete_branch "$id" "$name"
+
+while IFS=$'\t' read -r id name; do
+  branch=${name#preview/}
+  if [ "$branch" != "$deleted" ] && grep -qxF -- "$branch" <<<"$live"; then
+    echo "kept $name"
+  else
+    delete_branch "$id" "$name"
+  fi
+done <<<"$previews"
