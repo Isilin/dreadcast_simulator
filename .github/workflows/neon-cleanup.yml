@@ -2,10 +2,12 @@ name: 'Neon preview cleanup'
 
 # The Neon integration of Vercel gives every preview its own database branch
 # (preview/<git branch>) and never deletes it: once the project is full, every
-# new preview fails with "Resource provisioning failed". This deletes the
-# branch of a Git branch as soon as it is deleted (GitHub does it after each
-# merge), and a weekly sweep catches the ones missed (e.g. branches deleted by
-# Dependabot, whose runs get no secrets).
+# new preview fails with "Resource provisioning failed". As soon as a Git
+# branch is deleted (GitHub does it after each merge), this deletes every
+# database branch left without its Git branch, not only that one: GitHub keeps
+# a single run waiting and cancels the others, so when several branches go at
+# once the last run has to do the work of all. The weekly run catches the rest
+# (e.g. branches deleted by Dependabot, whose runs get no secrets).
 #
 # Needs the NEON_API_KEY secret and the NEON_PROJECT_ID variable; without
 # them the job only warns.
@@ -51,5 +53,5 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = delete ]; then
             bash scripts/neon-preview-cleanup.sh "$DELETED_BRANCH"
           else
-            bash scripts/neon-preview-cleanup.sh --sweep
+            bash scripts/neon-preview-cleanup.sh
           fi
