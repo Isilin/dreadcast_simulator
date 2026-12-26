@@ -45,6 +45,16 @@ const GLOSSARY: GlossaryEntry[] = [
       'Base : race et implants. Bonus : équipement, kits et drogue. Total : la somme, votre valeur effective.',
   },
   {
+    term: 'Plongée',
+    definition:
+      'Les classes en plus que donne l’informatique. Stockage : celles à embarquer, selon le total. CPU : celles actives en même temps, selon la base seule (race et implants).',
+  },
+  {
+    term: 'Lignes peu utiles',
+    definition:
+      'Les bonus qui comptent peu pour votre type de build (la plongée d’un tireur, par exemple) sont repliés. Un clic sur la ligne les affiche.',
+  },
+  {
     term: 'Effet non simulé',
     definition:
       'Un effet hors des statistiques (une capacité, un effet de combat) : il est décrit, mais le simulateur ne le calcule pas.',

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vite-plus/test';
 
+import { DiveStatValues } from './dive.rules';
 import {
   addDiffs,
+  countChangedStats,
   describeChanges,
   diffTotals,
   mergeChanges,
@@ -88,7 +90,7 @@ describe('totalsOf', () => {
 
     expect(totalsOf(groups).strength).toBe(118);
     expect(Object.keys(totalsOf(groups))).toHaveLength(
-      Object.keys(StatValues).length,
+      Object.keys(StatValues).length + DiveStatValues.length,
     );
   });
 });
@@ -135,5 +137,19 @@ describe('summarizeImpact', () => {
 
   it('says nothing for an edit that moved no stat', () => {
     expect(summarizeImpact({}, groups)).toEqual([]);
+  });
+});
+
+describe('dive stats of an edit', () => {
+  it('leaves them out of the one-line readout', () => {
+    const before = buildStatSheet(statsOf({ computing: 149 }), statsOf({}));
+    const after = buildStatSheet(statsOf({ computing: 152 }), statsOf({}));
+    const diff = diffTotals(totalsOf(before), totalsOf(after));
+
+    expect(diff).toEqual({ computing: 3, diveStorage: 3 });
+    expect(countChangedStats(diff)).toBe(1);
+    expect(summarizeImpact(diff, after).map(({ stat }) => stat)).toEqual([
+      'computing',
+    ]);
   });
 });

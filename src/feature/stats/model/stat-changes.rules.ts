@@ -1,8 +1,9 @@
+import { isDiveStat, type SheetStat } from './dive.rules';
 import type { StatSheetGroup } from './stat-sheet.rules';
 
 import type { Stat } from '@/domain';
 
-export type StatTotals = Partial<Record<Stat, number>>;
+export type StatTotals = Partial<Record<SheetStat, number>>;
 
 /** Change of a stat still on screen: what moved since the edit burst began. */
 export interface StatChange {
@@ -13,7 +14,7 @@ export interface StatChange {
   expiresAt: number;
 }
 
-export type StatChanges = Partial<Record<Stat, StatChange>>;
+export type StatChanges = Partial<Record<SheetStat, StatChange>>;
 
 export const totalsOf = (groups: StatSheetGroup[]): StatTotals =>
   Object.fromEntries(
@@ -28,7 +29,7 @@ export const diffTotals = (
   next: StatTotals,
 ): StatTotals =>
   Object.fromEntries(
-    (Object.keys(next) as Stat[])
+    (Object.keys(next) as SheetStat[])
       .filter(
         (stat) => previous[stat] !== undefined && previous[stat] !== next[stat],
       )
@@ -38,7 +39,7 @@ export const diffTotals = (
 /** Adds two sets of differences; a stat back to where it was disappears. */
 export const addDiffs = (current: StatTotals, diff: StatTotals): StatTotals => {
   const sum: StatTotals = { ...current };
-  (Object.keys(diff) as Stat[]).forEach((stat) => {
+  (Object.keys(diff) as SheetStat[]).forEach((stat) => {
     const delta = (sum[stat] ?? 0) + (diff[stat] ?? 0);
     if (delta === 0) {
       delete sum[stat];
@@ -59,7 +60,7 @@ export const mergeChanges = (
   { id, expiresAt }: Pick<StatChange, 'id' | 'expiresAt'>,
 ): StatChanges => {
   const merged: StatChanges = { ...current };
-  (Object.keys(diff) as Stat[]).forEach((stat) => {
+  (Object.keys(diff) as SheetStat[]).forEach((stat) => {
     const delta = (merged[stat]?.delta ?? 0) + (diff[stat] ?? 0);
     if (delta === 0) {
       delete merged[stat];
@@ -111,6 +112,10 @@ export interface StatImpactEntry {
   delta: number;
 }
 
+/** Stats an edit moved, without the dive ones: they follow from computing. */
+export const countChangedStats = (diff: StatTotals): number =>
+  (Object.keys(diff) as SheetStat[]).filter((stat) => !isDiveStat(stat)).length;
+
 /**
  * The biggest moves of one edit, for a one-line readout: largest first,
  * attributes before combat bonuses on a tie, at most `max`.
@@ -122,12 +127,11 @@ export const summarizeImpact = (
 ): StatImpactEntry[] =>
   groups
     .flatMap(({ lines }) => lines)
-    .filter(({ stat }) => (diff[stat] ?? 0) !== 0)
-    .map(({ stat, shortLabel, fullLabel }) => ({
-      stat,
-      shortLabel,
-      fullLabel,
-      delta: diff[stat] ?? 0,
-    }))
+    .flatMap(({ stat, shortLabel, fullLabel }) => {
+      const delta = diff[stat] ?? 0;
+      return delta === 0 || isDiveStat(stat)
+        ? []
+        : [{ stat, shortLabel, fullLabel, delta }];
+    })
     .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
     .slice(0, max);

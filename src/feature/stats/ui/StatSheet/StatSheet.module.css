@@ -234,12 +234,13 @@
   }
 }
 
-/* Lines at zero, folded: one quiet row says how many and opens them. */
-.zeros > td {
+/* Lines at zero or of little use to the build, folded: one quiet row says
+   how many and opens them. */
+.folded > td {
   padding: 0;
 }
 
-.zerosToggle {
+.foldedToggle {
   width: 100%;
   min-height: 24px;
   padding: 0 6px;

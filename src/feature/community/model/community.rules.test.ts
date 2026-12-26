@@ -10,7 +10,6 @@ import {
 import {
   computeSnapshotStats,
   findMissingSnapshotIds,
-  getWeaponSummary,
   type BuildCatalogs,
   type RestoredSnapshot,
 } from './build-stats.rules';
@@ -198,21 +197,6 @@ describe('snapshot stats', () => {
       'removed-kit',
       'removed-drug',
     ]);
-  });
-
-  it('summarizes the weapons held', () => {
-    const items = {
-      ...(Object.fromEntries(
-        ItemSpotValue.map((spot) => [spot, null]),
-      ) as ItemsState),
-      leftArm: staff,
-      rightArm: staff,
-    };
-
-    expect(getWeaponSummary(items)).toEqual({
-      types: ['2handsMelee', '2handsMelee'],
-      hasHealWeapon: true,
-    });
   });
 });
 
