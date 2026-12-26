@@ -163,7 +163,8 @@ export const HelpButton = () => (
             <p className={styles.text}>
               Sans compte, un build reste dans ce navigateur. Connecté, vous en
               gardez {AUTHENTICATED_FREE_SLOTS} dans votre compte ; abonné, sans
-              limite, avec la publication dans la Communauté.
+              limite, avec la publication dans la Communauté et la liste de
+              courses des kits, à envoyer à un magasin.
             </p>
           </section>
         </div>

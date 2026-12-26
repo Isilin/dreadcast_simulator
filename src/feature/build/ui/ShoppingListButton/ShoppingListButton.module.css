@@ -1,0 +1,110 @@
+.button,
+.copy {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--small-radius);
+  color: var(--text-primary);
+  background: var(--surface-sunken);
+  font: 600 var(--type-caption)/1 var(--font-data);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease,
+    color 0.12s ease,
+    box-shadow 0.12s ease;
+
+  & svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.button {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+
+  &:hover:not(:disabled) {
+    border-color: var(--action-primary);
+    color: var(--action-primary-strong);
+    background: var(--surface-interactive);
+  }
+
+  /* A thumb, not a pointer. */
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+}
+
+/* Locked for non-subscribers: dashed, like everything unavailable. */
+.button[data-locked] {
+  border-style: dashed;
+  color: var(--text-secondary);
+}
+
+.copy {
+  /* Same width for both labels: the button does not move once copied. */
+  min-width: 164px;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-color: var(--action-primary);
+  color: var(--action-primary-strong);
+  background: var(--action-primary-muted);
+
+  &:hover:not(:disabled) {
+    box-shadow: var(--glow-primary);
+  }
+}
+
+.message {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.text {
+  margin: 0;
+  color: var(--text-secondary);
+  font: 400 var(--type-ui)/1.5 var(--font-data);
+  text-wrap: pretty;
+}
+
+.list {
+  box-sizing: border-box;
+  width: 100%;
+  /* The whole list of an average build, without filling a phone. */
+  min-height: min(20rem, 45dvh);
+  padding: var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--small-radius);
+  color: var(--text-primary);
+  background: var(--surface-sunken);
+  font: 400 var(--type-ui)/1.5 var(--font-data);
+  resize: vertical;
+
+  &:focus-visible {
+    border-color: var(--action-primary);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.error {
+  margin: 0;
+  color: var(--status-danger);
+  font: 400 var(--type-caption)/1.5 var(--font-data);
+}

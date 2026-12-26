@@ -164,12 +164,23 @@
   min-height: 0;
 }
 
-/* Implants and titles: what the board does not show, one line under it. */
+/* Implants and titles: what the board does not show, one line under it, with
+   the shopping list of the kits at its end. */
 .body > .extras {
   display: flex;
   flex: none;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+}
+
+.installed {
+  display: flex;
+  flex: 1 1 220px;
+  flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
+  min-width: 0;
   margin: 0;
 }
 

@@ -14,6 +14,7 @@ Tout se passe sur un seul écran : le catalogue à gauche (équipement, drogues,
 - **Équipement** : tête, torse, jambes, pieds, accessoire secondaire et armes. Glissez un objet du catalogue sur son emplacement ; une arme à deux mains occupe les deux bras. Chaque arme peut recevoir son bonus de dégâts (+0 à +5).
 - **Catalogue** : recherche par nom, filtres par emplacement, par spécialisation (médecin, tireur, tank…), par bonus de statistique, ou seulement ce que votre personnage peut porter.
 - **Kits** : ajoutez des kits sur chaque équipement dans la limite de sa technologie, avec la jauge de tech restante et les effets cumulés ; un kit trop coûteux pour la tech restante indique ce qui manque.
+- **Liste de courses** : pour les abonnés, tous les kits du build, comptés et classés par type, dans un message à copier et à envoyer à un magasin de Dreadcast.
 - **Implants** : réglez le niveau de chaque implant, dans la limite du nombre d'implants installables.
 - **Drogue** : activez une drogue et ses effets secondaires.
 - **Titres** : cochez les titres débloqués par votre personnage.

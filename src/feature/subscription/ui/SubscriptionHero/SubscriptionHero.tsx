@@ -9,6 +9,7 @@ const BENEFITS = [
   'Fiche complète et notes des builds publiés',
   'Copie d’un build dans votre atelier, favoris, comparaison avec les vôtres',
   'Filtres avancés : seuils de statistiques, implants, drogue, équipement',
+  'Liste de courses : les kits d’un build, prêts à envoyer à un magasin',
 ];
 
 interface SubscriptionHeroProps {

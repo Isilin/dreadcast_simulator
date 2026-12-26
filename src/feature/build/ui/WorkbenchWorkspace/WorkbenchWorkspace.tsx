@@ -224,6 +224,7 @@ export const WorkbenchWorkspace = ({
         )}
         {isKitView ? null : (
           <BuildExtras
+            buildName={persistence.getBuildName(persistence.active)}
             onOpenImplants={onOpenImplants}
             onOpenTitles={onOpenTitles}
           />
