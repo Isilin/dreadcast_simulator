@@ -1,12 +1,17 @@
 import { useMemo } from 'react';
 
-import { BASE_SPEED, BASE_STAMINA, computeStat } from './suit.rules';
+import {
+  BASE_SPEED,
+  BASE_STAMINA,
+  computeStat,
+  keepWornKits,
+} from './suit.rules';
 
 import { StatValues, type Stat } from '@/domain';
 import { useDrugEffects } from '@/feature/drug';
 import { useImplantsEffects } from '@/feature/implant';
 import { useItemsEffect, useItemsState } from '@/feature/item';
-import { useKitsEffects } from '@/feature/kit';
+import { computeTotalEffects, useKitsState } from '@/feature/kit';
 import { useRaceStats } from '@/feature/profile';
 
 export const useSuitSelector = () => {
@@ -14,7 +19,11 @@ export const useSuitSelector = () => {
   const items = useItemsState();
   const itemEffects = useItemsEffect();
   const implantsEffects = useImplantsEffects();
-  const kitsEffects = useKitsEffects();
+  const kits = useKitsState();
+  const kitsEffects = useMemo(
+    () => computeTotalEffects(keepWornKits(items, kits)),
+    [items, kits],
+  );
   const drugEffects = useDrugEffects();
 
   const stats = useMemo(

@@ -9,7 +9,7 @@ import {
   type BuildSnapshot,
 } from '@/feature/persistence';
 import { findRaceStats, type Race } from '@/feature/profile';
-import { computeSuitStats } from '@/feature/suit';
+import { computeSuitStats, keepWornKits } from '@/feature/suit';
 
 export interface BuildCatalogs {
   items: Item[];
@@ -28,19 +28,24 @@ export interface RestoredSnapshot {
 
 /**
  * Full objects of a snapshot from the current catalogs. Ids missing from the
- * catalogs (removed in a later game version) are dropped.
+ * catalogs (removed in a later game version) are dropped, and so are the kits
+ * no item wears: the sheet lists what the stats count.
  */
 export const restoreSnapshot = (
   snapshot: BuildSnapshot,
   catalogs: BuildCatalogs,
-): RestoredSnapshot => ({
-  items: restoreItems(snapshot.items, catalogs.items),
-  kits: restoreKits(snapshot.kits, catalogs.kits),
-  drug: snapshot.drug
-    ? catalogs.drugs.find((drug) => drug.id === snapshot.drug)
-    : undefined,
-  race: findRaceStats(catalogs.races, snapshot.profile.race),
-});
+): RestoredSnapshot => {
+  const items = restoreItems(snapshot.items, catalogs.items);
+
+  return {
+    items,
+    kits: keepWornKits(items, restoreKits(snapshot.kits, catalogs.kits)),
+    drug: snapshot.drug
+      ? catalogs.drugs.find((drug) => drug.id === snapshot.drug)
+      : undefined,
+    race: findRaceStats(catalogs.races, snapshot.profile.race),
+  };
+};
 
 /**
  * Final stats of a snapshot, without touching the workbench stores.

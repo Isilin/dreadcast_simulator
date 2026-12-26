@@ -35,6 +35,17 @@ const createItem = (overrides: Partial<Item>): Item => ({
   ...overrides,
 });
 
+const createKit = (effects: Kit['effects']): Kit => ({
+  id: 'kit',
+  name: 'Kit',
+  tech: 10,
+  type: 'head',
+  damageBonus: 0,
+  integrityBonus: 0,
+  reachBonus: 0,
+  effects,
+});
+
 const baseInput = () => ({
   raceStats,
   items: emptyItems(),
@@ -78,19 +89,31 @@ describe('computeSuitStats', () => {
   });
 
   it('multiplies kit effects by their number', () => {
-    const kit: Kit = {
-      id: 'kit',
-      name: 'Kit',
-      tech: 10,
-      type: 'head',
-      damageBonus: 0,
-      integrityBonus: 0,
-      reachBonus: 0,
-      effects: [{ property: 'agility', value: 3 }],
-    };
+    const kit = createKit([{ property: 'agility', value: 3 }]);
+    const items: ItemsState = { ...emptyItems(), head: createItem({}) };
     const kits: KitsState = { ...emptyKits(), head: [{ kit, number: 2 }] };
 
-    expect(computeSuitStats({ ...baseInput(), kits }).agility).toBe(106);
+    expect(computeSuitStats({ ...baseInput(), items, kits }).agility).toBe(106);
+  });
+
+  it('ignores the kits left on the arm a two-handed weapon mirrors', () => {
+    const bow = createItem({ id: 'bow', type: '2handsShot', hands: 2 });
+    const kit = createKit([{ property: 'agility', value: 3 }]);
+    const items: ItemsState = { ...emptyItems(), leftArm: bow, rightArm: bow };
+    const kits: KitsState = {
+      ...emptyKits(),
+      leftArm: [{ kit, number: 1 }],
+      rightArm: [{ kit, number: 5 }],
+    };
+
+    expect(computeSuitStats({ ...baseInput(), items, kits }).agility).toBe(103);
+  });
+
+  it('ignores the kits of a slot without an item', () => {
+    const kit = createKit([{ property: 'agility', value: 3 }]);
+    const kits: KitsState = { ...emptyKits(), rightArm: [{ kit, number: 1 }] };
+
+    expect(computeSuitStats({ ...baseInput(), kits }).agility).toBe(100);
   });
 
   it('applies implant values for the installed level', () => {
