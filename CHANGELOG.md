@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.13.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.12.1...v1.13.0) (2026-12-26)
+
+
+### Features
+
+* add a shopping list of the kits of a build ([#189](https://github.com/Isilin/dreadcast_simulator/issues/189)) ([f137649](https://github.com/Isilin/dreadcast_simulator/commit/f137649a4c7660cd67e19232f71a2bbd0f684dbd))
+* add an Avalon-style connection screen while the app loads ([#176](https://github.com/Isilin/dreadcast_simulator/issues/176)) ([9835ec9](https://github.com/Isilin/dreadcast_simulator/commit/9835ec9df3819304b4f0f6dc833711cc307c6261))
+* add dive stats and fold the lines a build has little use for ([#188](https://github.com/Isilin/dreadcast_simulator/issues/188)) ([316a44d](https://github.com/Isilin/dreadcast_simulator/commit/316a44db6a138ccf0f846eb8f860fbfefae79e7c))
+
+
+### Bug Fixes
+
+* images of the Pendentif Cristal, Epaulettes en Cristal, Bracelet impérial and Celeris K ([#184](https://github.com/Isilin/dreadcast_simulator/issues/184)) ([66d087e](https://github.com/Isilin/dreadcast_simulator/commit/66d087e1f1ed089c1e8ea7aad901516506413a28))
+
 ## [1.12.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.12.0...v1.12.1) (2026-12-14)
 
 
