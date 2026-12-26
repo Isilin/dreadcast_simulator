@@ -47,8 +47,11 @@
   cursor: progress;
 }
 
+/* The width is a starting point: about twelve characters, enough to tell a
+   build by its name, then all the room the header has left. */
 .input {
-  width: 100%;
+  flex: 1 1 auto;
+  width: 112px;
   min-width: 0;
   min-height: var(--control-height);
   padding: 0 var(--space-2);
@@ -63,6 +66,13 @@
     border-color: var(--action-primary);
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+}
+
+/* Phones: undo, redo and the name share one row. */
+@media (max-width: 640px) {
+  .input {
+    width: 80px;
   }
 }
 
