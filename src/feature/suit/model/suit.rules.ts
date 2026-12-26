@@ -1,9 +1,12 @@
-import { StatValues, type Skill, type Stat } from '@/domain';
+import { ItemSpotValue, StatValues, type Skill, type Stat } from '@/domain';
 import { computeDrugEffects, type Drug } from '@/feature/drug';
 import { computeImplantsEffects, type Implant } from '@/feature/implant';
 import type { Item, ItemsState } from '@/feature/item';
 // Direct import: the item UI imports @/feature/suit, the barrel would cycle.
-import { computeItemsEffect } from '@/feature/item/model/item.rules';
+import {
+  computeItemsEffect,
+  isTwoHandedOffhand,
+} from '@/feature/item/model/item.rules';
 import { computeTotalEffects, type KitsState } from '@/feature/kit';
 
 const ARM_SPOTS = {
@@ -50,6 +53,19 @@ export const computeStat = (
 };
 
 /**
+ * The kits that count: those of a slot the board shows them on. The others
+ * stay in the build, waiting for an item: on an empty slot, or on the arm
+ * mirroring a two-handed weapon that took the place of a one-handed one.
+ */
+export const keepWornKits = (items: ItemsState, kits: KitsState): KitsState =>
+  Object.fromEntries(
+    ItemSpotValue.map((spot) => [
+      spot,
+      items[spot] && !isTwoHandedOffhand(items, spot) ? kits[spot] : [],
+    ]),
+  ) as KitsState;
+
+/**
  * Base stamina of every character, added on top of the race. Health has no
  * such bonus: the race health in the catalog already includes it (+380).
  */
@@ -82,7 +98,7 @@ export const computeSuitStats = ({
 }: SuitStatsInput): Record<Stat, number> => {
   const itemEffects = computeItemsEffect(items);
   const implantsEffects = computeImplantsEffects(implants, allImplants);
-  const kitsEffects = computeTotalEffects(kits);
+  const kitsEffects = computeTotalEffects(keepWornKits(items, kits));
   const drugEffects = computeDrugEffects(drug);
 
   return Object.keys(StatValues).reduce(

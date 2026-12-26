@@ -168,7 +168,12 @@ describe('snapshot stats', () => {
         leftArm: { id: '606' },
         rightArm: { id: '606' },
       },
-      kits: { ...createSnapshot().kits, head: [{ id: 'k1', number: 2 }] },
+      kits: {
+        ...createSnapshot().kits,
+        leftArm: [{ id: 'k1', number: 2 }],
+        // Left on the arm the staff mirrors: not worn, not counted.
+        rightArm: [{ id: 'k1', number: 3 }],
+      },
       drug: 'd1',
     });
 

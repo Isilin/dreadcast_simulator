@@ -19,7 +19,7 @@ Les droits dépendent du niveau d'accès :
 
 - **Visiteurs sans compte** : l'atelier complet, un build conservé dans le navigateur, et un aperçu des builds partagés par lien.
 - **Membres connectés** : jusqu'à 5 builds synchronisés entre appareils, et la liste de la Communauté en aperçu.
-- **Abonnés** : builds illimités et toute la Communauté (fiches, filtres avancés, notes, copie, publication).
+- **Abonnés** : builds illimités, toute la Communauté (fiches, filtres avancés, notes, copie, publication) et la liste de courses des kits d'un build.
 - **Administrateur** : crée les comptes dans dc-auth et accorde les abonnements achetés sur la boutique (`/admin/abonnements`).
 
 ## Product Purpose
@@ -51,7 +51,7 @@ C'est un projet communautaire, non officiel, créé par des joueurs.
 ## Capabilities and Constraints
 
 - **Limites de builds** : 1 sans compte (navigateur), 5 avec un compte, illimités avec un abonnement. À la fin d'un abonnement, les builds au-delà de 5 sont conservés mais masqués.
-- **Réservé aux abonnés** : publier, ouvrir le détail d'un build publié, filtres avancés, notes et copie. Les membres sans abonnement voient la liste en aperçu ; les visiteurs voient l'aperçu d'un lien partagé.
+- **Réservé aux abonnés** : publier, ouvrir le détail d'un build publié, filtres avancés, notes et copie ; dans l'atelier, la liste de courses des kits (bouton visible mais verrouillé pour les autres). Les membres sans abonnement voient la liste en aperçu ; les visiteurs voient l'aperçu d'un lien partagé.
 - **Comptes** : connexion commune aux outils Dreadcast (dc-auth), par l'id du personnage ; nom et id affichés partout.
 - **Abonnements** : achetés sur la boutique, accordés par un administrateur depuis le simulateur.
 - **Prérequis** : un objet ou un kit dont les conditions ne sont pas remplies (statistiques, titre, implant, race) est signalé, pas interdit.

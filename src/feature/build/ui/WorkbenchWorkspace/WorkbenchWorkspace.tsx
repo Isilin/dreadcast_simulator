@@ -165,12 +165,14 @@ export const WorkbenchWorkspace = ({
           <div className={styles.buildName}>
             <BuildNameEditor persistence={persistence} />
           </div>
-          <Suspense fallback={null}>
-            <PublishBuildButton
-              persistence={persistence}
-              unmetPrerequisites={unmetPrerequisites}
-            />
-          </Suspense>
+          <div className={styles.publish}>
+            <Suspense fallback={null}>
+              <PublishBuildButton
+                persistence={persistence}
+                unmetPrerequisites={unmetPrerequisites}
+              />
+            </Suspense>
+          </div>
         </div>
       </header>
 
@@ -224,6 +226,7 @@ export const WorkbenchWorkspace = ({
         )}
         {isKitView ? null : (
           <BuildExtras
+            buildName={persistence.getBuildName(persistence.active)}
             onOpenImplants={onOpenImplants}
             onOpenTitles={onOpenTitles}
           />
