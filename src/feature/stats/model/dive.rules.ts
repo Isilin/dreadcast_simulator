@@ -1,5 +1,3 @@
-import type { Stat } from '@/domain';
-
 /**
  * Stats of a dive. They follow from the computing skill: no item gives them,
  * so they are not stats of the domain (filters, catalogue, publications).
@@ -7,11 +5,8 @@ import type { Stat } from '@/domain';
 export const DiveStatValues = ['diveStorage', 'diveCpu'] as const;
 export type DiveStat = (typeof DiveStatValues)[number];
 
-/** Everything a line of the stat sheet can show. */
-export type SheetStat = Stat | DiveStat;
-
-export const isDiveStat = (stat: SheetStat): stat is DiveStat =>
-  (DiveStatValues as readonly SheetStat[]).includes(stat);
+export const isDiveStat = (stat: string): stat is DiveStat =>
+  (DiveStatValues as readonly string[]).includes(stat);
 
 interface DiveTier {
   /** Lowest computing skill of the tier. */

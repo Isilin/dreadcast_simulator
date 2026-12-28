@@ -45,6 +45,16 @@
   width: 40px;
 }
 
+/* Ranges ("27–105") and rates ("−10,5 %") in every column, under short names:
+   without the room they wrap or run into each other. */
+.group[data-group='fight'] .columnName {
+  width: 56px;
+}
+
+.group[data-group='fight'] .label {
+  white-space: nowrap;
+}
+
 /* One column header is enough while the groups stack: the others keep
    theirs for assistive technologies only. */
 .group:not(:first-child) .columnName {

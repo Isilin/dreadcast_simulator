@@ -2,16 +2,21 @@ import { useState } from 'react';
 
 import {
   describeFoldedLines,
+  formatDamageRange,
   formatSheetChange,
   formatSheetValue,
   isFoldableLine,
   isZeroLine,
+  showsItsChange,
+  useDamageLines,
   useStatChanges,
   useStatSheet,
   type StatChange,
   type StatGroupId,
 } from '../../model';
 import styles from './StatSheet.module.css';
+
+import { formatDamageBonus } from '@/feature/kit';
 
 interface StatSheetProps {
   /** Build on screen: opening another one is not an edit to highlight. */
@@ -35,10 +40,12 @@ const changeAttributes = (change: StatChange | undefined) =>
  * Full stat sheet: one table per group, each line with its base (race and
  * implants), its bonus (equipment, kits, drug) and its total. A line moved
  * by an edit shows its difference for a moment. Lines at zero, and those that
- * do not matter to the kind of build, fold into one row per group.
+ * do not matter to the kind of build, fold into one row per group. The fight
+ * opens with the damage ranges of the weapons held.
  */
 export const StatSheet = ({ buildKey }: StatSheetProps) => {
   const groups = useStatSheet();
+  const damageLines = useDamageLines();
   const { changes, announcement } = useStatChanges(groups, buildKey);
   const [openGroups, setOpenGroups] = useState<readonly StatGroupId[]>([]);
   const toggleGroup = (id: StatGroupId) =>
@@ -54,15 +61,23 @@ export const StatSheet = ({ buildKey }: StatSheetProps) => {
       <div className={styles.sheet}>
         {groups.map((group) => {
           const isOpen = openGroups.includes(group.id);
+          const damage = group.id === 'fight' ? damageLines : [];
           const foldable = group.lines.filter(isFoldableLine);
           const visible = group.lines.filter(
-            (line) => isOpen || !isFoldableLine(line) || changes[line.stat],
+            (line) =>
+              isOpen ||
+              !isFoldableLine(line) ||
+              (changes[line.stat] && showsItsChange(line)),
           );
           // Every line folded: the column names would head nothing, and
           // the group name takes the whole row.
-          const isFolded = visible.length === 0;
+          const isFolded = visible.length === 0 && damage.length === 0;
           return (
-            <table key={group.id} className={styles.group}>
+            <table
+              key={group.id}
+              className={styles.group}
+              data-group={group.id}
+            >
               <thead>
                 <tr>
                   <th
@@ -96,6 +111,26 @@ export const StatSheet = ({ buildKey }: StatSheetProps) => {
                 </tr>
               </thead>
               <tbody>
+                {damage.map((line) => (
+                  <tr key={line.id} className={styles.line}>
+                    <th
+                      scope="row"
+                      className={styles.label}
+                      title={`${line.fullLabel} (${line.hint})`}
+                    >
+                      {line.label}
+                    </th>
+                    <td className={styles.base}>
+                      {formatDamageRange(line.base)}
+                    </td>
+                    <td className={styles.bonus} data-sign={signOf(line.bonus)}>
+                      {line.bonus === 0 ? '' : formatDamageBonus(line.bonus)}
+                    </td>
+                    <td className={styles.total}>
+                      {formatDamageRange(line.total)}
+                    </td>
+                  </tr>
+                ))}
                 {visible.map((line) => {
                   const change = changes[line.stat];
                   return (

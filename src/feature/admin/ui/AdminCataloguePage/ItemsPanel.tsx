@@ -178,7 +178,7 @@ const ItemEditor = ({
               onChange={(value) => set('reach', value)}
             />
             <OptionalNumberField
-              label="Coups par tour"
+              label="Coups par rafale"
               min={1}
               value={draft.hits_per_round}
               onChange={(value) => set('hits_per_round', value)}

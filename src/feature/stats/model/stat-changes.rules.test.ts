@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import { DiveStatValues } from './dive.rules';
+import { FightStatValues } from './fight.rules';
 import {
   addDiffs,
   countChangedStats,
@@ -31,6 +32,15 @@ describe('diffTotals', () => {
         { strength: 108, agility: 100, robustness: 95 },
       ),
     ).toEqual({ strength: 8, robustness: -5 });
+  });
+
+  it('leaves no float noise on the rates', () => {
+    expect(
+      diffTotals({ meleeAbsorption: 16 }, { meleeAbsorption: 17.6 }),
+    ).toEqual({ meleeAbsorption: 1.6 });
+    expect(addDiffs({ hitDamages: 0.3 }, { hitDamages: -0.1 })).toEqual({
+      hitDamages: 0.2,
+    });
   });
 
   it('ignores a stat it had no value for', () => {
@@ -90,7 +100,9 @@ describe('totalsOf', () => {
 
     expect(totalsOf(groups).strength).toBe(118);
     expect(Object.keys(totalsOf(groups))).toHaveLength(
-      Object.keys(StatValues).length + DiveStatValues.length,
+      Object.keys(StatValues).length +
+        DiveStatValues.length +
+        FightStatValues.length,
     );
   });
 });
@@ -137,6 +149,25 @@ describe('summarizeImpact', () => {
 
   it('says nothing for an edit that moved no stat', () => {
     expect(summarizeImpact({}, groups)).toEqual([]);
+  });
+});
+
+describe('fight stats of an edit', () => {
+  const before = buildStatSheet(statsOf({ robustness: 100 }), statsOf({}));
+  const after = buildStatSheet(statsOf({ robustness: 110 }), statsOf({}));
+  const diff = diffTotals(totalsOf(before), totalsOf(after));
+
+  it('moves with the attribute, without being counted nor spoken', () => {
+    expect(diff).toEqual({
+      robustness: 10,
+      meleeAbsorption: 1.6,
+      shotAbsorption: 2.3,
+    });
+    expect(countChangedStats(diff)).toBe(1);
+    expect(summarizeImpact(diff, after).map(({ stat }) => stat)).toEqual([
+      'robustness',
+    ]);
+    expect(describeChanges(diff, after)).toBe('Résistance 110, plus 10');
   });
 });
 

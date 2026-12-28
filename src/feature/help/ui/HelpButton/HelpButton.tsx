@@ -45,6 +45,11 @@ const GLOSSARY: GlossaryEntry[] = [
       'Base : race et implants. Bonus : équipement, kits et drogue. Total : la somme, votre valeur effective.',
   },
   {
+    term: 'Combat',
+    definition:
+      'Dégâts : la plage de l’arme, puis le bonus de l’arme et de ses kits, ajouté au minimum et au maximum ; Rafale : tous les coups d’une arme qui en porte plusieurs. L’effet des attributs sur les dégâts n’est pas simulé. Encaissement : selon la résistance. Critiques : le multiplicateur des coups critiques, selon la force (CaC) ou la perception (Tir). Chances critique : selon l’agilité. Les bonus de combat de l’équipement ne sont pas comptés dedans.',
+  },
+  {
     term: 'Plongée',
     definition:
       'Les classes en plus que donne l’informatique. Stockage : celles à embarquer, selon le total. CPU : celles actives en même temps, selon la base seule (race et implants).',

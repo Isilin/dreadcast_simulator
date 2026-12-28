@@ -2,8 +2,9 @@ import {
   computeDiveCpu,
   computeDiveStorage,
   DiveStatValues,
-  type SheetStat,
 } from './dive.rules';
+import { isFightStat } from './fight.rules';
+import type { SheetStat } from './sheet-stat.rules';
 
 import {
   SkillValues,
@@ -144,13 +145,25 @@ const SPECIALIZED_STATS: ReadonlyArray<{
   usefulTo: readonly Specialization[];
 }> = [
   {
-    stats: ['cacDamage', 'criticalCacChance', 'criticalCacDamage'],
+    stats: [
+      'cacDamage',
+      'criticalCacChance',
+      'criticalCacDamage',
+      'meleeCritical',
+    ],
     usefulTo: ['combattant_cac'],
   },
-  { stats: ['hitDamages', 'criticalHitDamage'], usefulTo: ['tireur'] },
   {
-    stats: ['hitRating', 'raceDamage'],
+    stats: ['hitDamages', 'criticalHitDamage', 'shotCritical'],
+    usefulTo: ['tireur'],
+  },
+  {
+    stats: ['hitRating', 'raceDamage', 'criticalChance'],
     usefulTo: ['combattant_cac', 'tireur'],
+  },
+  {
+    stats: ['meleeAbsorption', 'shotAbsorption'],
+    usefulTo: ['tank', 'combattant_cac', 'tireur'],
   },
   { stats: ['teamHeal'], usefulTo: ['medecin', 'soutien'] },
   { stats: DiveStatValues, usefulTo: ['informaticien'] },
@@ -165,9 +178,32 @@ export interface LittleUsedStatsInput extends DetectSpecializationInput {
 }
 
 /**
+ * Specializations of the weapons held: a tank or a stealth build fights with
+ * them too. A heal weapon is melee or shot by its type only.
+ */
+const fightersOf = ({
+  types,
+  hasHealWeapon,
+}: SpecializationWeapons): Specialization[] => {
+  if (hasHealWeapon) return [];
+  const fighters: Specialization[] = [];
+  if (types.some((type) => MELEE_TYPES.includes(type))) {
+    fighters.push('combattant_cac');
+  }
+  if (types.some((type) => SHOT_TYPES.includes(type))) fighters.push('tireur');
+  return fighters;
+};
+
+const statsUselessTo = (useful: ReadonlySet<Specialization>): SheetStat[] =>
+  SPECIALIZED_STATS.filter(
+    ({ usefulTo }) => !usefulTo.some((name) => useful.has(name)),
+  ).flatMap(({ stats }) => stats);
+
+/**
  * Stats that do not matter to a build, from its specialization, the ones it
  * comes close to and the weapon it holds. A build without a marked
- * specialization keeps them all, except the dive ones until it has a class.
+ * specialization keeps them all, except the dive ones until it has a class
+ * and the fight ones until it holds a weapon.
  */
 export const getLittleUsedStats = ({
   naturalComputing,
@@ -179,29 +215,19 @@ export const getLittleUsedStats = ({
     const canDive =
       computeDiveStorage(input.stats.computing) > 0 ||
       computeDiveCpu(naturalComputing) > 0;
-    return new Set(canDive ? [] : DiveStatValues);
+    return new Set<SheetStat>([
+      ...(canDive ? [] : DiveStatValues),
+      ...statsUselessTo(new Set(fightersOf(input.weapons))).filter(isFightStat),
+    ]);
   }
 
-  const useful = new Set<Specialization>([code]);
+  const useful = new Set<Specialization>([code, ...fightersOf(input.weapons)]);
   const best = Math.max(...Object.values(scores));
   (Object.keys(scores) as Array<keyof typeof scores>).forEach((key) => {
     if (best > 0 && scores[key] >= best * SECONDARY_SCORE_SHARE) {
       useful.add(key);
     }
   });
-  // A tank or a stealth build fights with what it holds; a heal weapon is
-  // melee or shot by its type only.
-  const { types, hasHealWeapon } = input.weapons;
-  if (!hasHealWeapon) {
-    if (types.some((type) => MELEE_TYPES.includes(type))) {
-      useful.add('combattant_cac');
-    }
-    if (types.some((type) => SHOT_TYPES.includes(type))) useful.add('tireur');
-  }
 
-  return new Set(
-    SPECIALIZED_STATS.filter(
-      ({ usefulTo }) => !usefulTo.some((name) => useful.has(name)),
-    ).flatMap(({ stats }) => stats),
-  );
+  return new Set(statsUselessTo(useful));
 };
