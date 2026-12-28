@@ -1,4 +1,6 @@
 export * from './dive.rules';
+export * from './fight.rules';
+export * from './sheet-stat.rules';
 export * from './specialization.rules';
 export * from './stat-changes.hook';
 export * from './stat-changes.rules';

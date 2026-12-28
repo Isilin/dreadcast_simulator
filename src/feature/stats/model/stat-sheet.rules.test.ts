@@ -6,6 +6,7 @@ import {
   computeBaseStats,
   describeFoldedLines,
   isFoldableLine,
+  showsItsChange,
 } from './stat-sheet.rules';
 
 import { StatValues, type Stat } from '@/domain';
@@ -103,6 +104,42 @@ describe('stat groups', () => {
   });
 });
 
+describe('fight group', () => {
+  it('sits before the bonuses of the equipment', () => {
+    expect(
+      buildStatSheet(statsOf({}), statsOf({})).map(({ label }) => label),
+    ).toEqual([
+      'Attributs',
+      'Condition',
+      'Combat',
+      'Bonus de combat',
+      'Plongée',
+    ]);
+  });
+
+  it('follows the attributes, equipment included', () => {
+    const fight = buildStatSheet(
+      statsOf({ strength: 145, agility: 120, robustness: 125 }),
+      statsOf({ strength: 100, agility: 100, robustness: 100 }),
+    ).find(({ id }) => id === 'fight');
+
+    expect(
+      fight?.lines.map((line) => [
+        line.label,
+        line.base,
+        line.bonus,
+        line.total,
+      ]),
+    ).toEqual([
+      ['Encaissement CaC', 16, 4, 20],
+      ['Encaissement Tir', 23, 5.8, 28.8],
+      ['Critiques CaC', 1, 0.5, 1.5],
+      ['Critiques Tir', 0, 0, 0],
+      ['Chances critique', 5.5, 1.1, 6.6],
+    ]);
+  });
+});
+
 describe('dive group', () => {
   const diveOf = (total: number, base: number) =>
     buildStatSheet(statsOf({ computing: total }), statsOf({ computing: base }))
@@ -150,6 +187,22 @@ describe('folded lines', () => {
       lines.filter((line) => !isFoldableLine(line)).map(({ stat }) => stat),
     ).toEqual(['hitDamages']);
     expect(describeFoldedLines(lines)).toBe('7 autres peu utiles à ce build');
+  });
+
+  it('keeps a folded fight line folded when an attribute moves', () => {
+    const [melee] = linesOf(
+      'fight',
+      { robustness: 100 },
+      new Set(['meleeAbsorption']),
+    );
+    const [bonus] = linesOf(
+      'combat',
+      { cacDamage: 0.1 },
+      new Set(['cacDamage']),
+    );
+
+    expect(showsItsChange(melee)).toBe(false);
+    expect(showsItsChange(bonus)).toBe(true);
   });
 
   it('says how many lines are at zero', () => {

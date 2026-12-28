@@ -4,8 +4,17 @@ import {
   DiveStatValues,
   isDiveStat,
   type DiveStat,
-  type SheetStat,
 } from './dive.rules';
+import {
+  computeFightStat,
+  FightStatValues,
+  formatFightChange,
+  formatFightValue,
+  isFightStat,
+  roundToTenth,
+  type FightStat,
+} from './fight.rules';
+import { isDerivedStat, type SheetStat } from './sheet-stat.rules';
 
 import {
   formatStatChange,
@@ -15,7 +24,12 @@ import {
 } from '@/domain';
 import { countOf } from '@/utils/french';
 
-export type StatGroupId = 'attributes' | 'vitality' | 'combat' | 'dive';
+export type StatGroupId =
+  | 'attributes'
+  | 'vitality'
+  | 'fight'
+  | 'combat'
+  | 'dive';
 
 interface StatGroupDefinition {
   id: StatGroupId;
@@ -94,10 +108,45 @@ export interface StatLine {
   isRelevant: boolean;
 }
 
-const DIVE_LABELS: Record<
-  DiveStat,
-  Pick<StatLine, 'label' | 'fullLabel' | 'shortLabel' | 'hint'>
-> = {
+type DerivedLabels = Pick<
+  StatLine,
+  'label' | 'fullLabel' | 'shortLabel' | 'hint'
+>;
+
+const FIGHT_LABELS: Record<FightStat, DerivedLabels> = {
+  meleeAbsorption: {
+    label: 'Encaissement CaC',
+    fullLabel: 'Encaissement contre le CaC',
+    shortLabel: 'ENC CAC',
+    hint: 'Encaissement contre le CaC : 0,16 % par point de résistance',
+  },
+  shotAbsorption: {
+    label: 'Encaissement Tir',
+    fullLabel: 'Encaissement contre le Tir',
+    shortLabel: 'ENC TIR',
+    hint: 'Encaissement contre le Tir : 0,23 % par point de résistance',
+  },
+  meleeCritical: {
+    label: 'Critiques CaC',
+    fullLabel: 'Multiplicateur des coups critiques au CaC',
+    shortLabel: 'MULT CAC',
+    hint: 'Multiplicateur des coups critiques au CaC : 0,01 par point de force',
+  },
+  shotCritical: {
+    label: 'Critiques Tir',
+    fullLabel: 'Multiplicateur des coups critiques au Tir',
+    shortLabel: 'MULT TIR',
+    hint: 'Multiplicateur des coups critiques au Tir : 0,009 par point de perception',
+  },
+  criticalChance: {
+    label: 'Chances critique',
+    fullLabel: 'Chances de coup critique',
+    shortLabel: 'CRIT',
+    hint: 'Chances de coup critique : 0,055 % par point d’agilité, sans les bonus de combat',
+  },
+};
+
+const DIVE_LABELS: Record<DiveStat, DerivedLabels> = {
   diveStorage: {
     label: 'Stockage',
     fullLabel: 'Classes de stockage en plongée',
@@ -162,6 +211,23 @@ const buildDiveLines = (
   }));
 };
 
+/** Fight lines, on the total attributes: the equipment raises them too. */
+const buildFightLines = (
+  totals: Record<Stat, number>,
+  bases: Record<Stat, number>,
+): Omit<StatLine, 'isRelevant'>[] =>
+  FightStatValues.map((stat) => {
+    const base = computeFightStat(stat, bases);
+    const total = computeFightStat(stat, totals);
+    return {
+      stat,
+      ...FIGHT_LABELS[stat],
+      base,
+      bonus: roundToTenth(total - base),
+      total,
+    };
+  });
+
 /**
  * Final stats split into groups, each line with its base and its bonus.
  * `littleUsed` are the stats that do not matter to this build.
@@ -171,12 +237,8 @@ export const buildStatSheet = (
   bases: Record<Stat, number>,
   littleUsed: ReadonlySet<SheetStat> = new Set(),
 ): StatSheetGroup[] => {
-  const groups: Array<{
-    id: StatGroupId;
-    label: string;
-    lines: Omit<StatLine, 'isRelevant'>[];
-  }> = [
-    ...STAT_GROUPS.map(({ id, label, stats }) => ({
+  const [attributes, vitality, combat] = STAT_GROUPS.map(
+    ({ id, label, stats }) => ({
       id,
       label,
       lines: stats.map((stat) => ({
@@ -188,7 +250,18 @@ export const buildStatSheet = (
         bonus: totals[stat] - bases[stat],
         total: totals[stat],
       })),
-    })),
+    }),
+  );
+  const groups: Array<{
+    id: StatGroupId;
+    label: string;
+    lines: Omit<StatLine, 'isRelevant'>[];
+  }> = [
+    attributes,
+    vitality,
+    // What the attributes give in a fight, then the bonuses on top of it.
+    { id: 'fight', label: 'Combat', lines: buildFightLines(totals, bases) },
+    combat,
     { id: 'dive', label: 'Plongée', lines: buildDiveLines(totals, bases) },
   ];
 
@@ -216,6 +289,14 @@ export const isZeroLine = ({
 export const isFoldableLine = (line: StatLine): boolean =>
   !line.isRelevant || (isZeroLine(line) && !isDiveStat(line.stat));
 
+/**
+ * A folded line an edit moved shows for a moment, except the fight ones that
+ * do not matter to the build: they follow the attributes, which move at
+ * nearly every edit.
+ */
+export const showsItsChange = (line: StatLine): boolean =>
+  line.isRelevant || !isFightStat(line.stat);
+
 /** What the button of the folded lines says, before they are opened. */
 export const describeFoldedLines = (lines: StatLine[]): string => {
   const folded = lines.filter(isFoldableLine);
@@ -224,18 +305,22 @@ export const describeFoldedLines = (lines: StatLine[]): string => {
   if (!folded.every(isZeroLine)) {
     return `${count} peu ${folded.length > 1 ? 'utiles' : 'utile'} à ce build`;
   }
-  // The dive has classes, not bonuses.
-  return isWholeGroup && !folded.some(({ stat }) => isDiveStat(stat))
+  // The derived groups have values of their own, not bonuses.
+  return isWholeGroup && !folded.some(({ stat }) => isDerivedStat(stat))
     ? `Aucun bonus (${count} à 0)`
     : `${count} à 0`;
 };
 
 /** Dive stats are counts, written like the skill they come from. */
-const formatKeyOf = (stat: SheetStat): Stat =>
+const formatKeyOf = (stat: Stat | DiveStat): Stat =>
   isDiveStat(stat) ? 'computing' : stat;
 
 export const formatSheetValue = (stat: SheetStat, value: number): string =>
-  formatStatValue(formatKeyOf(stat), value);
+  isFightStat(stat)
+    ? formatFightValue(stat, value)
+    : formatStatValue(formatKeyOf(stat), value);
 
 export const formatSheetChange = (stat: SheetStat, value: number): string =>
-  formatStatChange(formatKeyOf(stat), value);
+  isFightStat(stat)
+    ? formatFightChange(stat, value)
+    : formatStatChange(formatKeyOf(stat), value);

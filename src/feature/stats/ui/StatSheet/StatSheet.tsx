@@ -6,6 +6,7 @@ import {
   formatSheetValue,
   isFoldableLine,
   isZeroLine,
+  showsItsChange,
   useStatChanges,
   useStatSheet,
   type StatChange,
@@ -56,13 +57,20 @@ export const StatSheet = ({ buildKey }: StatSheetProps) => {
           const isOpen = openGroups.includes(group.id);
           const foldable = group.lines.filter(isFoldableLine);
           const visible = group.lines.filter(
-            (line) => isOpen || !isFoldableLine(line) || changes[line.stat],
+            (line) =>
+              isOpen ||
+              !isFoldableLine(line) ||
+              (changes[line.stat] && showsItsChange(line)),
           );
           // Every line folded: the column names would head nothing, and
           // the group name takes the whole row.
           const isFolded = visible.length === 0;
           return (
-            <table key={group.id} className={styles.group}>
+            <table
+              key={group.id}
+              className={styles.group}
+              data-group={group.id}
+            >
               <thead>
                 <tr>
                   <th

@@ -45,6 +45,16 @@
   width: 40px;
 }
 
+/* Rates in every column ("−10,5 %"), under names shorter than the bonuses:
+   without the room they run into each other. */
+.group[data-group='fight'] .columnName {
+  width: 50px;
+}
+
+.group[data-group='fight'] .columnName:nth-child(3) {
+  width: 54px;
+}
+
 /* One column header is enough while the groups stack: the others keep
    theirs for assistive technologies only. */
 .group:not(:first-child) .columnName {

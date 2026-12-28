@@ -140,8 +140,20 @@ describe('getLittleUsedStats', () => {
     ].sort();
 
   const DIVE = ['diveCpu', 'diveStorage'];
-  const CAC = ['cacDamage', 'criticalCacChance', 'criticalCacDamage'];
-  const SHOT = ['criticalHitDamage', 'hitDamages'];
+  const CAC = [
+    'cacDamage',
+    'criticalCacChance',
+    'criticalCacDamage',
+    'meleeCritical',
+  ];
+  const SHOT = ['criticalHitDamage', 'hitDamages', 'shotCritical'];
+  const ABSORPTION = ['meleeAbsorption', 'shotAbsorption'];
+  const FIGHT = [
+    ...ABSORPTION,
+    'criticalChance',
+    'meleeCritical',
+    'shotCritical',
+  ];
 
   it('sets the dive and the melee aside for a shooter', () => {
     expect(littleUsed({ perception: 220 }, ['2handsShot'])).toEqual(
@@ -157,7 +169,15 @@ describe('getLittleUsedStats', () => {
 
   it('keeps the dive only for an unarmed hacker', () => {
     expect(littleUsed({ computing: 240 })).toEqual(
-      [...CAC, ...SHOT, 'hitRating', 'raceDamage', 'teamHeal'].sort(),
+      [
+        ...CAC,
+        ...SHOT,
+        ...ABSORPTION,
+        'criticalChance',
+        'hitRating',
+        'raceDamage',
+        'teamHeal',
+      ].sort(),
     );
   });
 
@@ -171,6 +191,7 @@ describe('getLittleUsedStats', () => {
     const stats = { robustness: 250 };
 
     expect(littleUsed(stats)).toEqual(expect.arrayContaining(CAC));
+    expect(littleUsed(stats)).not.toContain('meleeAbsorption');
     expect(littleUsed(stats, ['1handMelee'])).toEqual(
       [...SHOT, ...DIVE, 'teamHeal'].sort(),
     );
@@ -184,12 +205,22 @@ describe('getLittleUsedStats', () => {
   });
 
   it('keeps everything without a marked specialization, once it can dive', () => {
-    expect(littleUsed({})).toEqual(DIVE);
+    expect(littleUsed({})).toEqual([...DIVE, ...FIGHT].sort());
     expect(littleUsed({ computing: 155 }, [], false, 150)).not.toContain(
       'diveCpu',
     );
     expect(
       littleUsed({ medicine: 180, computing: 180, engineering: 175 }),
-    ).toEqual([]);
+    ).toEqual([...FIGHT].sort());
+  });
+
+  it('shows the fight of an unmarked build with the weapon it holds', () => {
+    expect(littleUsed({}, ['1handMelee'])).toEqual(
+      [...DIVE, 'shotCritical'].sort(),
+    );
+    expect(littleUsed({}, ['1handMelee', '1handShot'])).toEqual(DIVE);
+    expect(littleUsed({}, ['2handsMelee'], true)).toEqual(
+      expect.arrayContaining(FIGHT),
+    );
   });
 });

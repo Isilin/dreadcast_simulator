@@ -45,6 +45,11 @@ const GLOSSARY: GlossaryEntry[] = [
       'Base : race et implants. Bonus : équipement, kits et drogue. Total : la somme, votre valeur effective.',
   },
   {
+    term: 'Combat',
+    definition:
+      'Ce que donnent les attributs, équipement compris. Encaissement : selon la résistance. Critiques : le multiplicateur des coups critiques, selon la force (CaC) ou la perception (Tir). Chances critique : selon l’agilité. Les bonus de combat de l’équipement ne sont pas comptés dedans.',
+  },
+  {
     term: 'Plongée',
     definition:
       'Les classes en plus que donne l’informatique. Stockage : celles à embarquer, selon le total. CPU : celles actives en même temps, selon la base seule (race et implants).',

@@ -38,8 +38,14 @@ export const StatStrip = ({ buildKey }: StatStripProps) => {
                     !isFoldableLine(line) &&
                     (line.total !== 0 || isDiveStat(line.stat)),
                 );
-          // Not a diver: nothing to say, not even that there is nothing.
-          if (group.id === 'dive' && lines.length === 0) return null;
+          // Not a fighter nor a diver: nothing to say, not even that there
+          // is nothing.
+          if (
+            (group.id === 'fight' || group.id === 'dive') &&
+            lines.length === 0
+          ) {
+            return null;
+          }
           return (
             <div key={group.id} className={styles.group}>
               <span className={styles.groupName}>{group.label}</span>

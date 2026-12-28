@@ -1,4 +1,5 @@
-import { isDiveStat, type SheetStat } from './dive.rules';
+import { isFightStat } from './fight.rules';
+import { isDerivedStat, type SheetStat } from './sheet-stat.rules';
 import type { StatSheetGroup } from './stat-sheet.rules';
 
 import type { Stat } from '@/domain';
@@ -23,6 +24,9 @@ export const totalsOf = (groups: StatSheetGroup[]): StatTotals =>
     ),
   );
 
+/** Rates are decimals: without the float noise, 0.3 − 0.1 − 0.2 is zero. */
+const clean = (delta: number): number => Math.round(delta * 1e6) / 1e6;
+
 /** Stats whose total moved, with the signed difference. */
 export const diffTotals = (
   previous: StatTotals,
@@ -33,14 +37,14 @@ export const diffTotals = (
       .filter(
         (stat) => previous[stat] !== undefined && previous[stat] !== next[stat],
       )
-      .map((stat) => [stat, (next[stat] ?? 0) - (previous[stat] ?? 0)]),
+      .map((stat) => [stat, clean((next[stat] ?? 0) - (previous[stat] ?? 0))]),
   );
 
 /** Adds two sets of differences; a stat back to where it was disappears. */
 export const addDiffs = (current: StatTotals, diff: StatTotals): StatTotals => {
   const sum: StatTotals = { ...current };
   (Object.keys(diff) as SheetStat[]).forEach((stat) => {
-    const delta = (sum[stat] ?? 0) + (diff[stat] ?? 0);
+    const delta = clean((sum[stat] ?? 0) + (diff[stat] ?? 0));
     if (delta === 0) {
       delete sum[stat];
     } else {
@@ -61,7 +65,7 @@ export const mergeChanges = (
 ): StatChanges => {
   const merged: StatChanges = { ...current };
   (Object.keys(diff) as SheetStat[]).forEach((stat) => {
-    const delta = (merged[stat]?.delta ?? 0) + (diff[stat] ?? 0);
+    const delta = clean((merged[stat]?.delta ?? 0) + (diff[stat] ?? 0));
     if (delta === 0) {
       delete merged[stat];
     } else {
@@ -81,7 +85,8 @@ const MAX_ANNOUNCED = 4;
 
 /**
  * Spoken summary of an edit for screen readers: "Force 118, plus 8 ;
- * Résistance 95, moins 5".
+ * Résistance 95, moins 5". Without the fight stats: they follow from the
+ * attributes, already spoken.
  */
 export const describeChanges = (
   diff: StatTotals,
@@ -89,7 +94,7 @@ export const describeChanges = (
 ): string => {
   const lines = groups
     .flatMap(({ lines: groupLines }) => groupLines)
-    .filter(({ stat }) => diff[stat] !== undefined);
+    .filter(({ stat }) => diff[stat] !== undefined && !isFightStat(stat));
   const spoken = lines
     .slice(0, MAX_ANNOUNCED)
     .map(({ stat, fullLabel, total }) => {
@@ -112,9 +117,10 @@ export interface StatImpactEntry {
   delta: number;
 }
 
-/** Stats an edit moved, without the dive ones: they follow from computing. */
+/** Stats an edit moved, without those that follow from an attribute. */
 export const countChangedStats = (diff: StatTotals): number =>
-  (Object.keys(diff) as SheetStat[]).filter((stat) => !isDiveStat(stat)).length;
+  (Object.keys(diff) as SheetStat[]).filter((stat) => !isDerivedStat(stat))
+    .length;
 
 /**
  * The biggest moves of one edit, for a one-line readout: largest first,
@@ -129,7 +135,7 @@ export const summarizeImpact = (
     .flatMap(({ lines }) => lines)
     .flatMap(({ stat, shortLabel, fullLabel }) => {
       const delta = diff[stat] ?? 0;
-      return delta === 0 || isDiveStat(stat)
+      return delta === 0 || isDerivedStat(stat)
         ? []
         : [{ stat, shortLabel, fullLabel, delta }];
     })
