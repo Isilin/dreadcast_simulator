@@ -91,6 +91,12 @@ Joue apres les autres seeds, ce fichier genere impose le catalogue de la prod,
 suppressions comprises. Ne pas le modifier a la main, et ne plus ecrire de
 seed d'equilibrage pour les items, les kits ou les races.
 
+Exception: un ajout en masse, trop long a saisir dans l'admin (les kits de rue
+de `030_street_kits.sql`). Le seed est joue une fois en prod, comme ceux des
+implants, et l'instantane est regenere avec lui dans la meme PR. Le jouer en
+prod sans attendre apres la fusion: d'ici la, `catalog-sync` proposerait de
+retirer ces lignes.
+
 Les implants et les drogues ne sont pas dans l'admin: leurs changements
 passent encore par un seed (`UPDATE`, `ON CONFLICT ... DO UPDATE`, `DELETE`
 des lignes qui tombent a 0). Une fois la version deployee, l'executer une
