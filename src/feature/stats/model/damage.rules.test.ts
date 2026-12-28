@@ -91,7 +91,7 @@ describe('buildDamageLines', () => {
     ).toEqual([['Dégâts', '50–90', 8, '58–98']]);
   });
 
-  it('gives the whole round of a weapon that hits several times', () => {
+  it('gives the whole burst of a weapon that hits several times', () => {
     const sulfateuse = weapon({
       type: '2handsShot',
       hands: 2,
@@ -102,14 +102,14 @@ describe('buildDamageLines', () => {
 
     expect(read(itemsOf({ leftArm: sulfateuse }))).toEqual([
       ['Dégâts', '4–16', 0, '4–16'],
-      ['Tour (×5)', '20–80', 0, '20–80'],
+      ['Rafale ×5', '20–80', 0, '20–80'],
     ]);
     // Every bullet gets the bonus.
     expect(
       read(itemsOf({ leftArm: sulfateuse }), kitsOf({ leftArm: [[2, 1]] })),
     ).toEqual([
       ['Dégâts', '4–16', 2, '6–18'],
-      ['Tour (×5)', '20–80', 10, '30–90'],
+      ['Rafale ×5', '20–80', 10, '30–90'],
     ]);
   });
 
@@ -125,7 +125,7 @@ describe('buildDamageLines', () => {
     ).toEqual([
       ['Dégâts gauche', '10–20', 5, '15–25'],
       ['Dégâts droite', '8–16', 6, '14–22'],
-      ['Tour droite (×2)', '16–32', 12, '28–44'],
+      ['Rafale droite ×2', '16–32', 12, '28–44'],
     ]);
   });
 

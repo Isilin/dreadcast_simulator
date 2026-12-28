@@ -50,8 +50,9 @@ const handOf = (spot: ItemSpot, { hands = 1 }: Item) => {
 
 /**
  * Damage lines of the weapons held, one per weapon, and one more for the
- * whole round of a weapon that hits several times: every hit gets the bonus.
- * A heal weapon has no damage.
+ * whole burst of a weapon that hits several times: every hit gets the bonus.
+ * A heal weapon has no damage. "Rafale", never "tour": the turn is a word of
+ * the rules, not of the character's world.
  */
 export const buildDamageLines = (
   items: ItemsState,
@@ -90,11 +91,11 @@ export const buildDamageLines = (
     return [
       perHit,
       {
-        id: `${spot}-round`,
-        label: `Tour${hand.label} (×${hits})`,
-        fullLabel: `Dégâts de l’arme par tour${hand.fullLabel}`,
-        shortLabel: `TOUR${hand.shortLabel}`,
-        hint: `${item.name} : ${hits} coups par tour, si tous touchent`,
+        id: `${spot}-burst`,
+        label: `Rafale${hand.label} ×${hits}`,
+        fullLabel: `Dégâts de l’arme par rafale${hand.fullLabel}`,
+        shortLabel: `RAFALE${hand.shortLabel}`,
+        hint: `${item.name} : ${hits} coups par rafale, si tous touchent`,
         base: timesRange(base, hits),
         bonus: bonus * hits,
         total: timesRange(total, hits),
