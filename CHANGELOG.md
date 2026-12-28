@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.13.0...v1.14.0) (2026-12-28)
+
+
+### Features
+
+* add the street kits, the fight stats and the weapon damage ([#191](https://github.com/Isilin/dreadcast_simulator/issues/191)) ([5ac746a](https://github.com/Isilin/dreadcast_simulator/commit/5ac746afff0d021dfd5264cbd6874fd6e259d1db))
+
 ## [1.13.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.12.1...v1.13.0) (2026-12-26)
 
 
