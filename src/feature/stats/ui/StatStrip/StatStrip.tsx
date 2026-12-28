@@ -1,8 +1,10 @@
 import {
+  formatDamageRange,
   formatSheetChange,
   formatSheetValue,
   isDiveStat,
   isFoldableLine,
+  useDamageLines,
   useStatChanges,
   useStatSheet,
 } from '../../model';
@@ -20,6 +22,7 @@ interface StatStripProps {
  */
 export const StatStrip = ({ buildKey }: StatStripProps) => {
   const groups = useStatSheet();
+  const damageLines = useDamageLines();
   const { changes } = useStatChanges(groups, buildKey);
 
   return (
@@ -38,18 +41,17 @@ export const StatStrip = ({ buildKey }: StatStripProps) => {
                     !isFoldableLine(line) &&
                     (line.total !== 0 || isDiveStat(line.stat)),
                 );
+          const damage = group.id === 'fight' ? damageLines : [];
+          const isEmpty = lines.length === 0 && damage.length === 0;
           // Not a fighter nor a diver: nothing to say, not even that there
           // is nothing.
-          if (
-            (group.id === 'fight' || group.id === 'dive') &&
-            lines.length === 0
-          ) {
+          if (isEmpty && (group.id === 'fight' || group.id === 'dive')) {
             return null;
           }
           return (
             <div key={group.id} className={styles.group}>
               <span className={styles.groupName}>{group.label}</span>
-              {lines.length === 0 ? (
+              {isEmpty ? (
                 <p className={styles.none}>
                   {group.lines.some((line) => line.total !== 0)
                     ? 'Aucun bonus utile à ce build'
@@ -57,6 +59,22 @@ export const StatStrip = ({ buildKey }: StatStripProps) => {
                 </p>
               ) : (
                 <dl className={styles.cells}>
+                  {damage.map((line) => (
+                    <div
+                      key={line.id}
+                      className={styles.cell}
+                      title={line.fullLabel}
+                      data-wide
+                    >
+                      <dt className={styles.tag}>
+                        <span aria-hidden="true">{line.shortLabel}</span>
+                        <span className="visuallyHidden">{line.fullLabel}</span>
+                      </dt>
+                      <dd className={styles.value}>
+                        {formatDamageRange(line.total)}
+                      </dd>
+                    </div>
+                  ))}
                   {lines.map((line) => {
                     const change = changes[line.stat];
                     return (

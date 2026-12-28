@@ -1,3 +1,5 @@
+export * from './damage.rules';
+export * from './damage.selectors';
 export * from './dive.rules';
 export * from './fight.rules';
 export * from './sheet-stat.rules';
