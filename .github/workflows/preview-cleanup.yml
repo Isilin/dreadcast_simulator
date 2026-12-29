@@ -1,0 +1,44 @@
+name: 'Vercel preview cleanup'
+
+# Vercel keeps every preview, and they pile up towards the limits of the plan.
+# Each run keeps only the latest preview of each branch still alive. It runs
+# when a Git branch is deleted (GitHub does it after each merge), and weekly to
+# catch the rest (e.g. branches deleted by Dependabot, whose runs get no
+# secrets). GitHub only starts these two events from the default branch, which
+# must stay `develop`.
+#
+# Needs the VERCEL_TOKEN secret and the VERCEL_PROJECT_ID and VERCEL_TEAM_ID
+# variables; without them the job only warns.
+on:
+  delete:
+  schedule:
+    - cron: '0 5 * * 1' # Mondays, 05:00 UTC
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only list what would be deleted'
+        type: boolean
+        default: true
+
+concurrency:
+  group: preview-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.event_name != 'delete' || github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Delete the previews no longer useful
+        run: node scripts/preview-cleanup.mjs
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
