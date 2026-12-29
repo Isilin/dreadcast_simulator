@@ -298,10 +298,10 @@ INSERT INTO snapshot_item (id, name, image, tech, integrity, type, min_damage, m
   ('407', 'Cibleur', '/assets/items/Cibleur.webp', 320, 30, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('408', 'Collier en cuir', '/assets/items/Collier_en_cuir.webp', 300, 80, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('409', 'Collier tech''', '/assets/items/Collier_tech.webp', 330, 120, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-  ('410', 'Pendentif Cristal', '/assets/items/Cravate.webp', 360, 60, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('410', 'Pendentif Cristal', '/assets/items/Pendentif_cristal.webp', 360, 60, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('411', 'Déflecteur', '/assets/items/Deflecteur.webp', 250, 150, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('412', 'Epaulettes', '/assets/items/Epaulettes.webp', 350, 100, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-  ('413', 'Epaulettes en Cristal', '/assets/items/Epaulettes.webp', 380, 120, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('413', 'Epaulettes en Cristal', '/assets/items/Epaulettes_cristal.webp', 380, 120, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('414', 'Jetpack E1', '/assets/items/JET_PACK_262px.webp', 220, 40, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('415', 'Lunettes Cyber', '/assets/items/Lunettes_cyber.webp', 160, 40, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('416', 'Lunettes Cyber 2.0', '/assets/items/Lunettes_cyber_2.0.webp', 160, 60, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
@@ -330,8 +330,8 @@ INSERT INTO snapshot_item (id, name, image, tech, integrity, type, min_damage, m
   ('439', 'Anneau Or', '/assets/items/Anneau_or.webp', 0, 50, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('440', 'Bague Emeraude', '/assets/items/Bague_emeraude.webp', 0, 50, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('441', 'Chevalière Argent', '/assets/items/Chevaliere_argent.webp', 0, 50, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-  ('442', 'Bracelet Lux', '/assets/items/Bracelet.webp', 0, 40, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-  ('443', 'Bracelet impérial', '/assets/items/Bracelet_lux.webp', 0, 40, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('442', 'Bracelet Lux', '/assets/items/Bracelet_lux.webp', 0, 40, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('443', 'Bracelet impérial', '/assets/items/Bracelet_imperial.webp', 0, 40, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('444', 'Ceinture féminine', '/assets/items/Ceinture_feminine.webp', 360, 50, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('445', 'Holster', '/assets/items/Holster.webp', 400, 50, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('446', 'Collier Cyber', '/assets/items/Collier_Cyber.webp', 330, 120, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
@@ -341,7 +341,7 @@ INSERT INTO snapshot_item (id, name, image, tech, integrity, type, min_damage, m
   ('450', 'Gants Dentelles', '/assets/items/Gants_dentelle.webp', 360, 50, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('451', 'Over-A370', '/assets/items/Over-A370.webp', 240, 60, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('452', 'Vaychette Original', '/assets/items/Vaychette_original.webp', 350, 40, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-  ('453', 'Celeris K', '/assets/items/Overlongboard_5.webp', 220, 70, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('453', 'Celeris K', '/assets/items/Overlongboard_3.webp', 220, 70, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('454', 'Celeris X', '/assets/items/Overlongboard_1.webp', 220, 70, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('455', 'Celeris W', '/assets/items/Overlongboard_4.webp', 220, 70, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('456', 'Celeris Z', '/assets/items/Overlongboard_2.webp', 220, 70, 'secondary', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
@@ -1302,7 +1302,7 @@ INSERT INTO item_prerequisite_race (item_id, race)
 SELECT item_id, race FROM snapshot_item_prerequisite_race
 ON CONFLICT (item_id, race) DO NOTHING;
 
--- kit: 288 rows
+-- kit: 289 rows
 CREATE TEMP TABLE snapshot_kit (LIKE kit INCLUDING DEFAULTS) ON COMMIT DROP;
 INSERT INTO snapshot_kit (id, name, tech, type, damage_bonus, integrity_bonus, reach_bonus) VALUES
   ('0', 'Du Coach', 200, 'chest', 0, 0, 0),
@@ -1448,6 +1448,7 @@ INSERT INTO snapshot_kit (id, name, tech, type, damage_bonus, integrity_bonus, r
   ('244', 'du Neuro-Chirurgien', 260, 'head', 0, 0, 0),
   ('245', 'du Techie', 280, 'head', 0, 0, 0),
   ('246', 'du Serment', 280, 'head', 0, 0, 0),
+  ('247', 'de l''élu', 320, 'head', 0, 0, 0),
   ('300', 'Androïde', 0, 'legs', 0, 0, 0),
   ('301', 'Chirurgien', 160, 'legs', 0, 0, 0),
   ('302', 'Clouté', 120, 'legs', 0, 0, 0),
@@ -1599,7 +1600,7 @@ INSERT INTO kit (id, name, tech, type, damage_bonus, integrity_bonus, reach_bonu
 SELECT id, name, tech, type, damage_bonus, integrity_bonus, reach_bonus FROM snapshot_kit
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, tech = EXCLUDED.tech, type = EXCLUDED.type, damage_bonus = EXCLUDED.damage_bonus, integrity_bonus = EXCLUDED.integrity_bonus, reach_bonus = EXCLUDED.reach_bonus;
 
--- kit_effect: 758 rows
+-- kit_effect: 762 rows
 CREATE TEMP TABLE snapshot_kit_effect (LIKE kit_effect INCLUDING DEFAULTS) ON COMMIT DROP;
 INSERT INTO snapshot_kit_effect (kit_id, property, value) VALUES
   ('0', 'agility', -20),
@@ -2019,6 +2020,10 @@ INSERT INTO snapshot_kit_effect (kit_id, property, value) VALUES
   ('246', 'medicine', 12),
   ('246', 'engineering', 12),
   ('246', 'stamina', 10),
+  ('247', 'strength', 14),
+  ('247', 'robustness', 4),
+  ('247', 'medicine', 14),
+  ('247', 'health', 12),
   ('300', 'stamina', 20),
   ('301', 'medicine', 12),
   ('301', 'stamina', 15),
