@@ -73,7 +73,10 @@ dans libpq (chiffre, certificat non verifie).
   branches : le workflow `neon-cleanup.yml` supprime celle d'une branche Git
   des sa suppression, plus un balayage le lundi (secret `NEON_API_KEY`,
   variable `NEON_PROJECT_ID`). Sinon, le projet Neon finit plein et chaque
-  nouvelle preview echoue sur « Resource provisioning failed ».
+  nouvelle preview echoue sur « Resource provisioning failed ». De meme,
+  `preview-cleanup.yml` supprime les previews Vercel des branches disparues et
+  ne garde que la derniere de chaque branche vivante (secret `VERCEL_TOKEN`,
+  variables `VERCEL_PROJECT_ID` et `VERCEL_TEAM_ID`).
 - **Local** : `.env.local` (`vercel env pull .env.local`, environnement
   Development) vise la branche principale de Neon. `pnpm db:reset --yes`
   l'efface et la reconstruit comme une preview (Neon seulement).
