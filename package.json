@@ -53,11 +53,11 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite": "0.6.4",
     "@playwright/test": "1.66.1",
-    "@tanstack/eslint-plugin-query": "^5.108.8",
-    "@tanstack/react-query-devtools": "5.108.8",
-    "@tanstack/router-plugin": "^1.170.1",
+    "@tanstack/eslint-plugin-query": "^5.108.9",
+    "@tanstack/react-query-devtools": "5.108.9",
+    "@tanstack/router-plugin": "^1.170.3",
     "@types/node": "^26.6.12",
     "@types/pg": "8.23.1",
     "@types/react": "^19.3.4",
