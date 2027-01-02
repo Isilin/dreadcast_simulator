@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.2](https://github.com/Isilin/dreadcast_simulator/compare/v1.14.1...v1.14.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* rename the dive stat "CPU" to "Classes actives" ([#207](https://github.com/Isilin/dreadcast_simulator/issues/207)) ([1f7dc89](https://github.com/Isilin/dreadcast_simulator/commit/1f7dc89ec9e76840e176b50cffa169ff9949822f))
+
 ## [1.14.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.14.0...v1.14.1) (2027-01-02)
 
 
