@@ -32,7 +32,7 @@ INSERT INTO race (type, strength, agility, robustness, perception, stealth, comp
 SELECT type, strength, agility, robustness, perception, stealth, computing, medicine, engineering, health, stamina FROM snapshot_race
 ON CONFLICT (type) DO UPDATE SET strength = EXCLUDED.strength, agility = EXCLUDED.agility, robustness = EXCLUDED.robustness, perception = EXCLUDED.perception, stealth = EXCLUDED.stealth, computing = EXCLUDED.computing, medicine = EXCLUDED.medicine, engineering = EXCLUDED.engineering, health = EXCLUDED.health, stamina = EXCLUDED.stamina;
 
--- item: 422 rows
+-- item: 424 rows
 CREATE TEMP TABLE snapshot_item (LIKE item INCLUDING DEFAULTS) ON COMMIT DROP;
 INSERT INTO snapshot_item (id, name, image, tech, integrity, type, min_damage, max_damage, min_heal, max_heal, damage_bonus, hands, reach, hits_per_round) VALUES
   ('1', 'Bandana Jaune', '/assets/items/Bandana_jaune.webp', 300, 90, 'head', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
@@ -219,8 +219,8 @@ INSERT INTO snapshot_item (id, name, image, tech, integrity, type, min_damage, m
   ('227', 'Short Cyt', '/assets/items/Short_cyt.webp', 340, 65, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('228', 'Short Standard', '/assets/items/Short_standard.webp', 380, 70, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('229', 'Slip Écureuil', '/assets/items/Slip_ecureuil.webp', 300, 65, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-  ('230', 'String Connecté', '/assets/items/Stringconnecte.webp', 400, 100, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-  ('231', 'String Sexy', '/assets/items/Stringsexy.webp', 250, 60, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('230', 'String Connecté', '/assets/items/Stringconnecte.webp', 370, 100, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('231', 'String Sexy', '/assets/items/Stringsexy.webp', 250, 80, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('232', 'Jambières squelette', '/assets/items/Jambieresquelette.webp', 400, 130, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('233', 'Pantalon AXXXN', '/assets/items/Pantalon_01.webp', 330, 300, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('234', 'Pantalon AXXXP', '/assets/items/Pantalon_01.webp', 400, 300, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
@@ -245,7 +245,7 @@ INSERT INTO snapshot_item (id, name, image, tech, integrity, type, min_damage, m
   ('253', 'Short Sport', '/assets/items/Short_sport.webp', 350, 60, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('254', 'Short Hansen', '/assets/items/Short_hansen.webp', 340, 65, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('255', 'Short Mahx', '/assets/items/Short_mahx.webp', 340, 65, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-  ('256', 'String Ecureuil', '/assets/items/Stringecureuil.webp', 250, 60, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  ('256', 'String Ecureuil', '/assets/items/Stringecureuil.webp', 250, 80, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('257', 'Pantalon AXXXT', '/assets/items/Pantalon_01.webp', 400, 300, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('258', 'Baggy A323', '/assets/items/Bagy_A323.webp', 400, 300, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
   ('259', 'Pantalon ceinturé', '/assets/items/Pantalon_ceinture.webp', 330, 90, 'legs', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
@@ -456,14 +456,16 @@ INSERT INTO snapshot_item (id, name, image, tech, integrity, type, min_damage, m
   ('608', 'Viper F-142', '/assets/items/Viper_F-142.webp', 100, 30, '1handShot', NULL, NULL, 20, 40, NULL, 1, 4, 1),
   ('609', 'Tanto ATZ-386N', '/assets/items/Tanto_ATZ-386N.webp', 360, 300, '1handMelee', 20, 32, NULL, NULL, NULL, 1, 0, 1),
   ('610', 'Hache énergétique', '/assets/items/Hache_energetique.webp', 0, 240, '2handsMelee', 53, 83, NULL, NULL, NULL, 2, 0, 1),
-  ('611', 'Détecteur de métaux', '/assets/items/Detecteur_metaux.webp', 100, 300, '2handsMelee', 2, 6, NULL, NULL, NULL, 2, 0, 1);
+  ('611', 'Détecteur de métaux', '/assets/items/Detecteur_metaux.webp', 100, 300, '2handsMelee', 2, 6, NULL, NULL, NULL, 2, 0, 1),
+  ('612', 'Revolver Rhino 67', '/assets/items/A-317_REVOLVER_MAGNUS_BLEU_262-PX.webp', 260, 60, '2handsShot', 49, 61, NULL, NULL, NULL, 2, 4, 1),
+  ('613', 'Marteau de guerre', '/assets/items/Masse_energetique.webp', 0, 120, '2handsMelee', 62, 82, NULL, NULL, NULL, 2, NULL, NULL);
 DELETE FROM item t
 WHERE NOT EXISTS (SELECT 1 FROM snapshot_item s WHERE s.id = t.id);
 INSERT INTO item (id, name, image, tech, integrity, type, min_damage, max_damage, min_heal, max_heal, damage_bonus, hands, reach, hits_per_round)
 SELECT id, name, image, tech, integrity, type, min_damage, max_damage, min_heal, max_heal, damage_bonus, hands, reach, hits_per_round FROM snapshot_item
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, image = EXCLUDED.image, tech = EXCLUDED.tech, integrity = EXCLUDED.integrity, type = EXCLUDED.type, min_damage = EXCLUDED.min_damage, max_damage = EXCLUDED.max_damage, min_heal = EXCLUDED.min_heal, max_heal = EXCLUDED.max_heal, damage_bonus = EXCLUDED.damage_bonus, hands = EXCLUDED.hands, reach = EXCLUDED.reach, hits_per_round = EXCLUDED.hits_per_round;
 
--- item_effect: 565 rows
+-- item_effect: 568 rows
 CREATE TEMP TABLE snapshot_item_effect (LIKE item_effect INCLUDING DEFAULTS) ON COMMIT DROP;
 INSERT INTO snapshot_item_effect (item_id, property, value) VALUES
   ('1', 'strength', 8),
@@ -755,6 +757,7 @@ INSERT INTO snapshot_item_effect (item_id, property, value) VALUES
   ('229', 'agility', 10),
   ('229', 'robustness', -5),
   ('229', 'health', 6),
+  ('230', 'engineering', 5),
   ('232', 'stealth', 4),
   ('232', 'computing', 6),
   ('233', 'strength', 16),
@@ -1030,14 +1033,16 @@ INSERT INTO snapshot_item_effect (item_id, property, value) VALUES
   ('605', 'robustness', 40),
   ('605', 'speed', -2),
   ('609', 'agility', 10),
-  ('610', 'strength', 10);
+  ('610', 'strength', 10),
+  ('612', 'agility', -15),
+  ('613', 'agility', -10);
 DELETE FROM item_effect t
 WHERE NOT EXISTS (SELECT 1 FROM snapshot_item_effect s WHERE s.item_id = t.item_id AND s.property = t.property);
 INSERT INTO item_effect (item_id, property, value)
 SELECT item_id, property, value FROM snapshot_item_effect
 ON CONFLICT (item_id, property) DO UPDATE SET value = EXCLUDED.value;
 
--- item_prerequisite: 232 rows
+-- item_prerequisite: 235 rows
 CREATE TEMP TABLE snapshot_item_prerequisite (LIKE item_prerequisite INCLUDING DEFAULTS) ON COMMIT DROP;
 INSERT INTO snapshot_item_prerequisite (item_id, property, value) VALUES
   ('1', 'agility', 50),
@@ -1271,7 +1276,10 @@ INSERT INTO snapshot_item_prerequisite (item_id, property, value) VALUES
   ('604', 'agility', 120),
   ('604', 'perception', 150),
   ('606', 'medicine', 150),
-  ('608', 'medicine', 150);
+  ('608', 'medicine', 150),
+  ('612', 'strength', 120),
+  ('612', 'robustness', 120),
+  ('613', 'strength', 135);
 DELETE FROM item_prerequisite t
 WHERE NOT EXISTS (SELECT 1 FROM snapshot_item_prerequisite s WHERE s.item_id = t.item_id AND s.property = t.property);
 INSERT INTO item_prerequisite (item_id, property, value)
@@ -1553,18 +1561,18 @@ INSERT INTO snapshot_kit (id, name, tech, type, damage_bonus, integrity_bonus, r
   ('502', 'De facture naine', 240, '1handMelee', 2, 0, 0),
   ('503', 'En carbone', 80, '1handMelee', 0, 0, 0),
   ('504', 'Équilibré', 120, '1handMelee', 0, 0, 0),
-  ('505', 'Imposant', 240, '1handMelee', 0, 0, 0),
+  ('505', 'Imposant', 240, '1handMelee', 3, 0, 0),
   ('506', 'Orc', 225, '1handMelee', 0, 0, 0),
-  ('507', 'Rasoir', 80, '1handMelee', 0, 0, 0),
+  ('507', 'Rasoir', 80, '1handMelee', 1, 0, 0),
   ('508', 'Allégé', 120, '2handsMelee', -1, 0, 0),
-  ('509', 'Bricolé', 80, '2handsMelee', 0, 0, 0),
+  ('509', 'Bricolé', 80, '2handsMelee', 1, 0, 0),
   ('510', 'D''entrainement', 100, '2handsMelee', 0, 0, 0),
   ('511', 'Elfique', 0, '2handsMelee', 0, 0, 0),
-  ('512', 'Forgé en apesanteur', 240, '2handsMelee', 0, 0, 0),
+  ('512', 'Forgé en apesanteur', 240, '2handsMelee', 8, 0, 0),
   ('513', 'Gros', 60, '2handsMelee', 0, 0, 0),
   ('514', 'Orc', 120, '2handsMelee', 3, 0, 0),
-  ('515', 'Rétropropulsé', 180, '2handsMelee', 0, 0, 0),
-  ('516', 'Tranchant', 100, '2handsMelee', 0, 0, 0),
+  ('515', 'Rétropropulsé', 180, '2handsMelee', 1, 0, 0),
+  ('516', 'Tranchant', 100, '2handsMelee', 4, 0, 0),
   ('517', 'Trempé', 50, '2handsMelee', 0, 0, 0),
   ('518', 'À chargeur rotatif', 80, '1handShot', 0, 0, 0),
   ('519', 'Avec pointeur laser', 140, '1handShot', 0, 0, 0),
@@ -1572,7 +1580,7 @@ INSERT INTO snapshot_kit (id, name, tech, type, damage_bonus, integrity_bonus, r
   ('521', 'D''entrainement', 100, '1handShot', -1, 0, 0),
   ('522', 'De facture impériale', 320, '1handShot', 5, 0, 0),
   ('523', 'Elfique', 200, '1handShot', 2, 0, 0),
-  ('524', 'Interfacé', 240, '1handShot', 0, 0, 0),
+  ('524', 'Interfacé', 240, '1handShot', 4, 0, 0),
   ('525', 'Léger', 140, '1handShot', 0, 0, 0),
   ('526', 'Long', 100, '1handShot', 2, 0, 1),
   ('527', 'Résistant', 60, '1handShot', 0, 25, 0),
@@ -1582,12 +1590,12 @@ INSERT INTO snapshot_kit (id, name, tech, type, damage_bonus, integrity_bonus, r
   ('531', 'Avec chargeur couplé', 40, '2handsShot', 0, 0, 0),
   ('532', 'Avec correcteur de visée', 180, '2handsShot', 2, 0, 0),
   ('533', 'D''entrainement', 100, '2handsShot', 0, 0, 0),
-  ('534', 'De bonne facture', 200, '2handsShot', 0, 0, 0),
+  ('534', 'De bonne facture', 200, '2handsShot', 8, 0, 0),
   ('535', 'Éclairant', 60, '2handsShot', 0, 0, 0),
-  ('536', 'Elfique', 230, '2handsShot', 0, 0, 0),
-  ('537', 'En titane', 100, '2handsShot', 0, 0, 0),
+  ('536', 'Elfique', 230, '2handsShot', 5, 0, 0),
+  ('537', 'En titane', 100, '2handsShot', 2, 0, 0),
   ('538', 'Renforcé', 60, '2handsShot', 0, 0, 0),
-  ('539', 'instable', 140, '2handsShot', 0, 0, 0),
+  ('539', 'instable', 140, '2handsShot', 8, 0, 0),
   ('540', 'De la Fédération', 320, '1handShot', 5, 0, 0),
   ('541', 'De la Fédération', 320, '1handMelee', 3, 0, 0),
   ('542', 'du Pragar', 120, '1handMelee', 3, 0, 0),
