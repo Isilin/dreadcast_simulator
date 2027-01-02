@@ -52,7 +52,7 @@ const GLOSSARY: GlossaryEntry[] = [
   {
     term: 'Plongée',
     definition:
-      'Les classes en plus que donne l’informatique. Stockage : celles à embarquer, selon le total. CPU : celles actives en même temps, selon la base seule (race et implants).',
+      'Les classes en plus que donne l’informatique. Stockage : celles à embarquer, selon le total. Classes actives : celles utilisables en même temps, selon la base seule (race et implants).',
   },
   {
     term: 'Lignes peu utiles',

@@ -139,7 +139,7 @@ describe('getLittleUsedStats', () => {
       }),
     ].sort();
 
-  const DIVE = ['diveCpu', 'diveStorage'];
+  const DIVE = ['diveActive', 'diveStorage'];
   const CAC = [
     'cacDamage',
     'criticalCacChance',
@@ -207,7 +207,7 @@ describe('getLittleUsedStats', () => {
   it('keeps everything without a marked specialization, once it can dive', () => {
     expect(littleUsed({})).toEqual([...DIVE, ...FIGHT].sort());
     expect(littleUsed({ computing: 155 }, [], false, 150)).not.toContain(
-      'diveCpu',
+      'diveActive',
     );
     expect(
       littleUsed({ medicine: 180, computing: 180, engineering: 175 }),
