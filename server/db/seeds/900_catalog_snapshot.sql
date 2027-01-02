@@ -458,7 +458,7 @@ INSERT INTO snapshot_item (id, name, image, tech, integrity, type, min_damage, m
   ('610', 'Hache énergétique', '/assets/items/Hache_energetique.webp', 0, 240, '2handsMelee', 53, 83, NULL, NULL, NULL, 2, 0, 1),
   ('611', 'Détecteur de métaux', '/assets/items/Detecteur_metaux.webp', 100, 300, '2handsMelee', 2, 6, NULL, NULL, NULL, 2, 0, 1),
   ('612', 'Revolver Rhino 67', '/assets/items/Revolver_Rhino_67.webp', 260, 60, '2handsShot', 49, 61, NULL, NULL, NULL, 2, 4, 1),
-  ('613', 'Marteau de guerre', '/assets/items/Marteau_de_guerre.webp', 0, 120, '2handsMelee', 62, 82, NULL, NULL, NULL, 2, NULL, NULL);
+  ('613', 'Marteau de guerre', '/assets/items/Marteau_de_guerre.webp', 0, 120, '2handsMelee', 62, 82, NULL, NULL, NULL, 2, 0, 1);
 DELETE FROM item t
 WHERE NOT EXISTS (SELECT 1 FROM snapshot_item s WHERE s.id = t.id);
 INSERT INTO item (id, name, image, tech, integrity, type, min_damage, max_damage, min_heal, max_heal, damage_bonus, hands, reach, hits_per_round)
