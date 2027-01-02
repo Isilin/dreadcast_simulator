@@ -146,17 +146,17 @@ describe('dive group', () => {
       .find(({ id }) => id === 'dive')
       ?.lines.map((line) => [line.label, line.base, line.bonus, line.total]);
 
-  it('reads the storage on the total and the CPU on the natural computing', () => {
+  it('reads the storage on the total and the active classes on the natural computing', () => {
     expect(diveOf(320, 190)).toEqual([
       ['Stockage', 3, 3, 6],
-      ['CPU', 2, 0, 2],
+      ['Classes actives', 2, 0, 2],
     ]);
   });
 
-  it('gives no CPU to a computing that comes from the equipment', () => {
+  it('gives no active class to a computing that comes from the equipment', () => {
     expect(diveOf(260, 140)).toEqual([
       ['Stockage', 0, 5, 5],
-      ['CPU', 0, 0, 0],
+      ['Classes actives', 0, 0, 0],
     ]);
   });
 });
@@ -206,7 +206,7 @@ describe('folded lines', () => {
   });
 
   it('says how many lines are at zero', () => {
-    const dive = new Set(['diveStorage', 'diveCpu'] as const);
+    const dive = new Set(['diveStorage', 'diveActive'] as const);
 
     expect(describeFoldedLines(linesOf('combat', {}, new Set()))).toBe(
       'Aucun bonus (8 lignes à 0)',

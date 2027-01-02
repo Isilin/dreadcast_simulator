@@ -1,5 +1,5 @@
 import {
-  computeDiveCpu,
+  computeDiveActive,
   computeDiveStorage,
   DiveStatValues,
   isDiveStat,
@@ -153,10 +153,10 @@ const DIVE_LABELS: Record<DiveStat, DerivedLabels> = {
     shortLabel: 'STOCK',
     hint: 'Classes en plus à embarquer en plongée, selon l’informatique totale (équipement, kits et drogue compris)',
   },
-  diveCpu: {
-    label: 'CPU',
+  diveActive: {
+    label: 'Classes actives',
     fullLabel: 'Classes actives en plongée',
-    shortLabel: 'CPU',
+    shortLabel: 'ACTIVES',
     hint: 'Classes en plus actives en même temps en plongée, selon l’informatique de base (race et implants)',
   },
 };
@@ -189,19 +189,19 @@ export const computeBaseStats = (
 
 /**
  * Dive lines. The storage follows the total computing, so the equipment can
- * raise it above its base; the CPU follows the natural one and has no bonus.
+ * raise it above its base; the active classes follow the natural one and have no bonus.
  */
 const buildDiveLines = (
   totals: Record<Stat, number>,
   bases: Record<Stat, number>,
 ): Omit<StatLine, 'isRelevant'>[] => {
-  const cpu = computeDiveCpu(bases.computing);
+  const active = computeDiveActive(bases.computing);
   const values: Record<DiveStat, { base: number; total: number }> = {
     diveStorage: {
       base: computeDiveStorage(bases.computing),
       total: computeDiveStorage(totals.computing),
     },
-    diveCpu: { base: cpu, total: cpu },
+    diveActive: { base: active, total: active },
   };
   return DiveStatValues.map((stat) => ({
     stat,
@@ -284,7 +284,7 @@ export const isZeroLine = ({
 
 /**
  * Lines folded by default: of little use to the build, or at zero. A diver
- * still reads its zeros: "CPU 0" says the natural computing is short.
+ * still reads its zeros: "Classes actives 0" says the natural computing is short.
  */
 export const isFoldableLine = (line: StatLine): boolean =>
   !line.isRelevant || (isZeroLine(line) && !isDiveStat(line.stat));

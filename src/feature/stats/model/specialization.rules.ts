@@ -1,5 +1,5 @@
 import {
-  computeDiveCpu,
+  computeDiveActive,
   computeDiveStorage,
   DiveStatValues,
 } from './dive.rules';
@@ -214,7 +214,7 @@ export const getLittleUsedStats = ({
   if (code === 'polyvalent') {
     const canDive =
       computeDiveStorage(input.stats.computing) > 0 ||
-      computeDiveCpu(naturalComputing) > 0;
+      computeDiveActive(naturalComputing) > 0;
     return new Set<SheetStat>([
       ...(canDive ? [] : DiveStatValues),
       ...statsUselessTo(new Set(fightersOf(input.weapons))).filter(isFightStat),

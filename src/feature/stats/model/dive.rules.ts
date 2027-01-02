@@ -2,7 +2,7 @@
  * Stats of a dive. They follow from the computing skill: no item gives them,
  * so they are not stats of the domain (filters, catalogue, publications).
  */
-export const DiveStatValues = ['diveStorage', 'diveCpu'] as const;
+export const DiveStatValues = ['diveStorage', 'diveActive'] as const;
 export type DiveStat = (typeof DiveStatValues)[number];
 
 export const isDiveStat = (stat: string): stat is DiveStat =>
@@ -33,7 +33,7 @@ const STORAGE_TIERS: readonly DiveTier[] = [
 ];
 
 /** Additional classes active at once, on the natural computing (race and implants). */
-const CPU_TIERS: readonly DiveTier[] = [
+const ACTIVE_TIERS: readonly DiveTier[] = [
   { from: 150, classes: 1 },
   { from: 180, classes: 2 },
   { from: 225, classes: 3 },
@@ -46,5 +46,5 @@ const classesAt = (tiers: readonly DiveTier[], computing: number): number =>
 export const computeDiveStorage = (totalComputing: number): number =>
   classesAt(STORAGE_TIERS, totalComputing);
 
-export const computeDiveCpu = (naturalComputing: number): number =>
-  classesAt(CPU_TIERS, naturalComputing);
+export const computeDiveActive = (naturalComputing: number): number =>
+  classesAt(ACTIVE_TIERS, naturalComputing);

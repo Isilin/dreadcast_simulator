@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { computeDiveCpu, computeDiveStorage } from './dive.rules';
+import { computeDiveActive, computeDiveStorage } from './dive.rules';
 
 describe('computeDiveStorage', () => {
   it.each([
@@ -25,7 +25,7 @@ describe('computeDiveStorage', () => {
   });
 });
 
-describe('computeDiveCpu', () => {
+describe('computeDiveActive', () => {
   it.each([
     [149, 0],
     [150, 1],
@@ -40,6 +40,6 @@ describe('computeDiveCpu', () => {
     [297, 4],
     [320, 4],
   ])('gives %i natural computing %i active classes', (natural, classes) => {
-    expect(computeDiveCpu(natural)).toBe(classes);
+    expect(computeDiveActive(natural)).toBe(classes);
   });
 });
