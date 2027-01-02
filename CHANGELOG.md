@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.1](https://github.com/Isilin/dreadcast_simulator/compare/v1.14.0...v1.14.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* damage bonuses of ten weapon kits, two weapon images and Chameau at 5 levels ([#202](https://github.com/Isilin/dreadcast_simulator/issues/202)) ([3bcb331](https://github.com/Isilin/dreadcast_simulator/commit/3bcb331827dcbd8f6b5d717f3b00b72aaac681d5))
+
 ## [1.14.0](https://github.com/Isilin/dreadcast_simulator/compare/v1.13.0...v1.14.0) (2026-12-28)
 
 
