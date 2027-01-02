@@ -158,7 +158,6 @@ describe('catalog repository (Postgres, seeded)', () => {
     expect(kits.get('537')?.kit_effect).toEqual([
       { property: 'perception', value: 8 },
     ]);
-    expect(kits.get('516')?.damage_bonus).toBe(0);
   });
 
   it('carries the December patch', async () => {
@@ -206,6 +205,40 @@ describe('catalog repository (Postgres, seeded)', () => {
 
     expect(penalties).not.toHaveLength(0);
     expect(new Set(penalties)).toEqual(new Set([-30]));
+  });
+
+  it('has the damage bonus of the kits no patch note cites', async () => {
+    const kits = new Map(
+      (await makeCatalogRepo(testDb.db).kits()).map((kit) => [kit.id, kit]),
+    );
+
+    const bonuses = {
+      '505': 3, // Imposant
+      '509': 1, // Bricolé
+      '512': 8, // Forgé en apesanteur
+      '515': 1, // Rétropropulsé
+      '516': 4, // Tranchant
+      '524': 4, // Interfacé
+      '534': 8, // De bonne facture
+      '536': 5, // Elfique (two-handed shot)
+      '537': 2, // En titane
+      '539': 8, // instable
+    };
+    for (const [id, damage_bonus] of Object.entries(bonuses)) {
+      expect(kits.get(id)).toMatchObject({ damage_bonus });
+    }
+  });
+
+  it('caps Chameau and Monsieur Clone at 5 levels', async () => {
+    const implants = new Map(
+      (await makeCatalogRepo(testDb.db).implants()).map((implant) => [
+        implant.name,
+        implant,
+      ]),
+    );
+
+    expect(implants.get('Chameau')?.level_max).toBe(5);
+    expect(implants.get('Monsieur Clone')?.level_max).toBe(5);
   });
 
   it('drops the AXXXP speed penalty and sets the Orc kit to 120 tech', async () => {
